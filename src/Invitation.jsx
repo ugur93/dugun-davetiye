@@ -3,7 +3,8 @@ import { useLocation, useNavigate } from "react-router";
 import Book from "./components/Book.jsx";
 import { buildPages, invitePage, mapSpread } from "./components/Pages.jsx";
 import { apiEnabled, apiGet } from "./api.js";
-import { greetingName, useGuest } from "./guest.js";
+import { greetingName, isPlural, useGuest } from "./guest.js";
+import Envelope from "./components/Envelope.jsx";
 import Background, { bgReady } from "./components/Background.jsx";
 import { Rsvp, confetti, rsvpAvailable } from "./components/Extras.jsx";
 import { WEDDING } from "./content.js";
@@ -48,8 +49,10 @@ export default function Invitation() {
   const INVITE = invitePage(pages); // page index of the invitation (date, place)
   const spread = spreadFromPath(pathname, SPREADS);
 
-  // names → book. Deep links go straight to the book.
+  // envelope → book. Deep links go straight to the book.
   const [phase, setPhase] = useState(spread > 0 ? "book" : "names");
+  const [ready, setReady] = useState(false); // cover, paper and messages loaded
+  const [opening, setOpening] = useState(false); // envelope opening → cover opening
   // Tapping a page zooms the book in on it (side 0 = left, 1 = right).
   const [zoomed, setZoomed] = useState(false);
   const [side, setSide] = useState(0);
@@ -63,7 +66,6 @@ export default function Invitation() {
   const [coach, setCoach] = useState(false); // one-time "how it works" tip
   const [finished, setFinished] = useState(false);
   const storyStarted = useRef(false);
-  const autoOpened = useRef(false);
   const lastTurn = useRef(0);
   // "Yer" on the invitation rolls the book to the map; remember where to return.
   const [returnTo, setReturnTo] = useState(null);
@@ -75,21 +77,21 @@ export default function Invitation() {
   const audio = useRef(null);
   const userMuted = useRef(false);
 
-  // The names stay on screen while the cover, paper and table video load
-  // (at least 3 s, at most 7 s), so the book appears without popping in.
+  // The envelope waits while the cover, paper and table video load
+  // (at least 1.2 s, at most 6 s), so the book appears without popping in.
   useEffect(() => {
     if (phase !== "names") return;
     let done = false;
-    const show = () => !done && (done = true, setPhase("book"));
+    const show = () => !done && (done = true, setReady(true));
     const img = (file) => new Promise((r) => {
       if (!file) return r();
       const i = new Image();
       i.onload = i.onerror = r;
       i.src = import.meta.env.BASE_URL + file;
     });
-    const minimum = new Promise((r) => setTimeout(r, 3000));
+    const minimum = new Promise((r) => setTimeout(r, 1200));
     Promise.all([minimum, bgReady, messagesReady, img(WEDDING.cover), img(WEDDING.paper)]).then(show);
-    const cap = setTimeout(show, 7000);
+    const cap = setTimeout(show, 6000);
     return () => {
       done = true;
       clearTimeout(cap);
@@ -202,6 +204,15 @@ export default function Invitation() {
     unlockSfx();
     startMusic(); // called inside the tap itself, which iOS Safari requires
     go(1);
+  };
+  // Seal broken: flap opens and the card slides out (1.9 s), then the book
+  // appears on the table and opens by itself.
+  const openEnvelope = (byTap) => {
+    if (opening || phase !== "names") return;
+    if (byTap) { unlockSfx(); startMusic(); }
+    setOpening(true);
+    setTimeout(() => setPhase("book"), 1900);
+    setTimeout(() => { go(1); setOpening(false); }, 1900 + 1500);
   };
   // Turn the pages one by one (quickly) until `target` is open.
   const rollTo = (target) => {
@@ -345,13 +356,15 @@ export default function Invitation() {
     <>
       <Background />
 
-      <div className={`intro${phase !== "names" ? " hide" : ""}`} onClick={() => setPhase("book")}>
-        <div>
-          <h2>{WEDDING.bride}<em>&amp;</em>{WEDDING.groom}</h2>
-          <div className="line" />
-          {greetingName(guest) && <p className="intro-guest">{t("Sevgili", "Kjære")} {greetingName(guest)}</p>}
-        </div>
-      </div>
+      <Envelope
+        show={phase === "names"}
+        ready={ready}
+        opening={opening}
+        name={greetingName(guest)}
+        plural={isPlural(guest)}
+        onOpen={() => openEnvelope(true)}
+        onAuto={() => openEnvelope(false)}
+      />
 
       <audio
         ref={audio}
@@ -412,7 +425,7 @@ export default function Invitation() {
       </main>
 
       {!spread && (
-        <div className={`open-cta${phase === "book" ? " show" : ""}`}>
+        <div className={`open-cta${phase === "book" && !opening ? " show" : ""}`}>
           <p className="cover-date">{pick(WEDDING, "dateText", lang)} · {WEDDING.venue.split("·")[0].trim()}, {WEDDING.city}</p>
           <button className="open-btn" onClick={open}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -420,12 +433,7 @@ export default function Invitation() {
             </svg>
             {t("Davetiyeyi aç", "Åpne invitasjonen")}
           </button>
-          {phase === "book" && !autoOpened.current && (
-            <div className="auto-open">
-              <i onAnimationEnd={() => { autoOpened.current = true; open(); }} />
-            </div>
-          )}
-          <p>{t("Dokunun ya da bekleyin: masal kendiliğinden açılır", "Trykk eller vent – eventyret åpner seg selv")}</p>
+
         </div>
       )}
 

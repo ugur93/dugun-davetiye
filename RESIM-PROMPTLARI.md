@@ -102,6 +102,29 @@ scuffed edges, soft warm light, cover fills the whole image, portrait 3:4.
 
 ---
 
+## Yeni kapak resmi: `kapak.jpg` (düğün görünümü)
+
+Kapaktaki çerçeveli resim şu an piksel/kanaviçe tarzında; içerideki masal resimleriyle aynı tarzda,
+gelinlik ve damatlıkla yeni bir resim kapağı çok daha "düğün davetiyesi" gibi gösterir.
+İki fotoğrafınızı ekleyin, **ORTAK STİL** metnini değil, aşağıdakini yapıştırın:
+
+```
+Create a wide illustration (landscape, about 16:10) of the two people in the attached photos
+on their wedding day, in the same hand-painted storybook style as before: gouache and
+watercolor with fine warm-brown ink outlines and soft paper texture, NOT pixel art.
+She wears an elegant ivory wedding gown with delicate lace and a short veil, holding a small
+bouquet of blush roses and sage greenery; he wears a dark navy suit with a blush rose
+boutonniere. They stand close, smiling at each other, his hand in hers.
+Around them: an arch of blush and ivory roses with sage leaves, two white doves above,
+a few falling rose petals, soft golden light.
+Palette: ivory, cream, blush pink, dusty rose, sage green, soft gold, dusty navy.
+Plain flat cream parchment background, no text, no letters, no frame.
+Keep their faces recognisable from the photos.
+```
+Çıkan resmi `kapak.jpg` olarak `public/resimler/` klasörüne koyun (eskisinin yerine). Başka bir şey yapmanız gerekmez.
+
+---
+
 ## Hareketli son sayfa: `5-kral-kralice.mp4`
 
 **Araç:** Resimden video üreten bir araç, ör. Kling, Runway (Gen-4), Luma Dream Machine, Google Veo (Gemini) ya da Sora.
