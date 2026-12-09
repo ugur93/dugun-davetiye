@@ -169,21 +169,22 @@ export default function Invitation() {
     return () => removeEventListener("rsvp:open", on);
   }, []);
 
-  // Opened straight on a page (e.g. a /sayfa/1 link)? Browsers only allow
-  // sound after a tap, so start the music on the first interaction.
+  // Music from the very start: browsers only allow sound after a touch, so it
+  // starts on the first interaction anywhere (also when the lily is dragged,
+  // or the page was opened straight on a /sayfa/1 link).
   useEffect(() => {
-    if (!spread) return;
-    const events = ["pointerdown", "touchend", "keydown"];
+    const events = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
     const off = () => events.forEach((ev) => document.removeEventListener(ev, onTap, true));
     function onTap(e) {
       if (e.target.closest?.(".music")) return off(); // the music button decides itself
+      if (userMuted.current || (audio.current && !audio.current.paused)) return off();
+      // iOS only lets some events start sound, so keep trying until it plays
       unlockSfx();
       startMusic();
-      off();
     }
     events.forEach((ev) => document.addEventListener(ev, onTap, true));
     return off;
-  }, [spread > 0]);
+  }, []);
 
   const go = (n) => {
     const next = Math.min(Math.max(n, 0), SPREADS);

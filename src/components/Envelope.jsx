@@ -83,7 +83,7 @@ export function Lily() {
 
 const TURN_MS = 1300;
 const STAY_MS = 6000; // the opened card waits this long before the book comes
-const CLOSED_SCALE = 1.244; // closed, the flower is drawn a bit bigger to cover the card
+const CLOSED_SCALE = 1.193; // closed, the flower is drawn a bit bigger to cover the card
 
 // How far the flower has been turned (0 = closed, 1 = open) for a turn of `d` degrees.
 const progress = (d) => Math.min(Math.abs(d), 180) / 180;
@@ -95,7 +95,7 @@ export default function Envelope({ show, ready, name, sen, plural, onTurn, onPro
   const [stage, setStage] = useState("closed"); // closed → turning → turned → leaving
   // The lily can also be turned by hand: drag it round its pin.
   const [turnDeg, setTurnDeg] = useState(0);
-  const [mode, setMode] = useState("idle"); // idle (swaying) | drag | held (left part-way) | anim
+  const [mode, setMode] = useState("idle"); // idle (swaying) | drag | anim
   const drag = useRef(null);
   const pin = useRef(null);
   const timers = useRef([]);
@@ -125,7 +125,7 @@ export default function Envelope({ show, ready, name, sen, plural, onTurn, onPro
     if (stage !== "closed" || !ready) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
     const a = angleAt(e);
-    drag.current = { last: a, d: turnDeg, x: e.clientX, y: e.clientY, moved: false };
+    drag.current = { last: a, d: turnDeg, x: e.clientX, y: e.clientY, moved: false, v: 0, tm: e.timeStamp };
   };
   const onMove = (e) => {
     const g = drag.current;
@@ -137,17 +137,24 @@ export default function Envelope({ show, ready, name, sen, plural, onTurn, onPro
     if (step > 180) step -= 360;
     if (step < -180) step += 360;
     g.last = a;
+    g.v = step / Math.max(1, e.timeStamp - g.tm); // degrees per ms, for a flick
+    g.tm = e.timeStamp;
     g.d = Math.max(-180, Math.min(180, g.d + step));
     setTurnDeg(g.d);
-    // all the way round: the card opens
-    if (Math.abs(g.d) >= 172) { drag.current = null; turn(true, g.d); }
+    // pushed far enough: it slides round by itself and the card opens
+    if (Math.abs(g.d) >= 70) { drag.current = null; turn(true, g.d); }
   };
   const onUp = () => {
     const g = drag.current;
     drag.current = null;
     if (!g) return;
     if (!g.moved) return turn(true, turnDeg || 1); // a tap turns it by itself
-    setMode(g.d === 0 ? "idle" : "held"); // stays where it was left
+    // a push past the threshold (or a flick) finishes the turn by itself
+    if (Math.abs(g.d) >= 30 || (Math.abs(g.v) > 0.3 && Math.sign(g.v) === Math.sign(g.d))) return turn(true, g.d);
+    // a tiny nudge: it settles back
+    setMode("anim");
+    setTurnDeg(0);
+    later(() => setMode("idle"), 900);
   };
 
   const p = stage === "closed" ? progress(turnDeg) : 1;
