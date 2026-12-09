@@ -63,6 +63,13 @@ const mock = (() => {
         };
         return wait({ ok: true });
       }
+      if (d.action === "rsvpOpen") {
+        if (!d.isim || d.isim.trim().length < 2) return wait({ error: "isim gerekli" });
+        const kod = Math.random().toString(36).slice(2, 7);
+        const kisi = d.katilim === "Evet" ? Math.min(Math.max(+d.kisi || 1, 1), 10) : 1;
+        guests.push({ kod, tur: kisi > 1 ? "aile" : "kişi", isim: d.isim.trim(), max: kisi, hitap: "siz" });
+        return this.post({ ...d, action: "rsvp", code: kod, kisi }).then((r) => (r.error ? r : { ok: true, kod }));
+      }
       if (d.key !== "test") return wait({ error: "yetkisiz" });
       if (d.action === "guests") {
         const list = guests.map((g) => ({ ...g, ...(answers[g.kod] || { katilim: "", kisi: 0, gelenler: "", mesaj: "" }) }));

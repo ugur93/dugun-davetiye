@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import Book from "./components/Book.jsx";
-import { buildPages, mapSpread } from "./components/Pages.jsx";
+import { buildPages, invitePage, mapSpread } from "./components/Pages.jsx";
 import { apiEnabled, apiGet } from "./api.js";
 import { greetingName, useGuest } from "./guest.js";
 import Background, { bgReady } from "./components/Background.jsx";
@@ -42,6 +42,7 @@ export default function Invitation() {
   const pages = useMemo(() => buildPages(messages || []), [messages]);
   const SPREADS = pages.length / 2;
   const MAP_SPREAD = mapSpread(pages); // map (left) + countdown (right)
+  const INVITE = invitePage(pages); // page index of the invitation (date, place)
   const spread = spreadFromPath(pathname, SPREADS);
 
   // names → book. Deep links go straight to the book.
@@ -49,7 +50,7 @@ export default function Invitation() {
   // Tapping a page zooms the book in on it (side 0 = left, 1 = right).
   const [zoomed, setZoomed] = useState(false);
   const [side, setSide] = useState(0);
-  const [zoomFit, setZoomFit] = useState({ s: 2, dy: 0 });
+  const [zoomFit, setZoomFit] = useState({ s: 2, dy: 0, pw: 0, ph: 0, cy: 0 });
   const pendingSide = useRef(null);
   const focusRef = useRef(null);
   // Story mode: the book zooms in on one page at a time and turns by itself.
@@ -64,6 +65,7 @@ export default function Invitation() {
   // "Yer" on the invitation rolls the book to the map; remember where to return.
   const [returnTo, setReturnTo] = useState(null);
   const roll = useRef(null); // { target, dir } while pages are rolling
+  const zoomAfterRoll = useRef(null); // page to zoom in on when a roll ends
   const [rolling, setRolling] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [hasMusic, setHasMusic] = useState(false);
@@ -115,7 +117,9 @@ export default function Invitation() {
     const s = Math.min((innerWidth * 0.96) / (w / 2), (innerHeight - TOP - BOTTOM - 12) / h);
     const r = el.parentElement.getBoundingClientRect(); // the stage is never zoomed
     const centre = r.top + r.height / 2;
-    setZoomFit({ s, dy: (TOP + innerHeight - BOTTOM) / 2 - centre });
+    const cy = (TOP + innerHeight - BOTTOM) / 2;
+    // pw/ph/cy: where the zoomed page sits on screen, for the spotlight around it
+    setZoomFit({ s, dy: cy - centre, pw: (w / 2) * s, ph: h * s, cy });
   };
   useEffect(() => {
     if (!zoomed) return;
@@ -211,6 +215,11 @@ export default function Invitation() {
     if (s === r.target) {
       roll.current = null;
       setRolling(false);
+      if (zoomAfterRoll.current != null) {
+        const page = zoomAfterRoll.current;
+        zoomAfterRoll.current = null;
+        setTimeout(() => zoomTo(page), 150);
+      }
     } else setTimeout(() => go(s + r.dir), 80);
   };
   const goToMap = () => {
@@ -218,6 +227,17 @@ export default function Invitation() {
     setAuto(false);
     setReturnTo(spread);
     rollTo(MAP_SPREAD);
+  };
+  // "Davetiyeye geç": jump over the story to the page with the date and place,
+  // then carry on reading from there.
+  const skipToInvite = () => {
+    setCoach(false);
+    const target = Math.floor(INVITE / 2) + 1;
+    setAuto(true);
+    setPaused(false);
+    if (target === spread) return zoomTo(INVITE);
+    zoomAfterRoll.current = INVITE;
+    rollTo(target);
   };
   const goBack = () => {
     const back = returnTo;
@@ -383,6 +403,7 @@ export default function Invitation() {
 
       {!spread && (
         <div className={`open-cta${phase === "book" ? " show" : ""}`}>
+          <p className="cover-date">{WEDDING.dateText} · {WEDDING.venue.split("·")[0].trim()}, {WEDDING.city}</p>
           <button className="open-btn" onClick={open}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13" />
@@ -414,6 +435,21 @@ export default function Invitation() {
             </span>
           ))}
         </div>
+      )}
+
+      {/* spotlight: everything around the page being read is dimmed */}
+      {spread > 0 && zoomed && zoomFit.pw > 0 && (
+        <div
+          className={`spotlight${rolling ? " off" : ""}`}
+          style={{ width: zoomFit.pw, height: zoomFit.ph, left: (innerWidth - zoomFit.pw) / 2, top: zoomFit.cy - zoomFit.ph / 2 }}
+        />
+      )}
+
+      {spread > 0 && pageIdx >= 0 && pageIdx < INVITE && !rolling && (
+        <button className="skip" onClick={skipToInvite}>
+          Davetiyeye geç
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 6l6 6-6 6M13 6l6 6-6 6" /></svg>
+        </button>
       )}
 
       {/* footer: what to do now, and big page controls everyone can see */}

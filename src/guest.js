@@ -6,11 +6,15 @@ import { WEDDING } from "./content.js";
 
 const KEY = "davet-kodu";
 
+// Answers sent from the general link get their own code; it is kept on the
+// device so the visitor sees (and can change) their answer when they come back.
+const OPEN_KEY = "genel-yanit-kodu";
+
 function readCode() {
   const fromUrl = new URLSearchParams(location.search).get("d");
   try {
     if (fromUrl) sessionStorage.setItem(KEY, fromUrl);
-    return fromUrl || sessionStorage.getItem(KEY) || "";
+    return fromUrl || sessionStorage.getItem(KEY) || localStorage.getItem(OPEN_KEY) || "";
   } catch {
     return fromUrl || "";
   }
@@ -36,6 +40,13 @@ export async function loadGuest() {
 loadGuest();
 
 export const refreshGuest = loadGuest;
+
+export function adoptCode(code) {
+  if (!code) return;
+  try { localStorage.setItem(OPEN_KEY, code); } catch {}
+  set({ code });
+  return loadGuest();
+}
 
 export function useGuest() {
   return useSyncExternalStore(

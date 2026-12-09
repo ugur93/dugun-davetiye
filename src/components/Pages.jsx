@@ -423,5 +423,8 @@ export function buildPages(messages = []) {
 // Spread with the map (left page) and the countdown (right page).
 export const mapSpread = (pages) => pages.indexOf(MapPage) / 2 + 1;
 
+// Index (in `pages`) of the invitation page with the date and place.
+export const invitePage = (pages) => pages.indexOf(InvitePage);
+
 // Pages ask the book to roll to the map spread.
 export const goToMap = () => window.dispatchEvent(new Event("goto:map"));

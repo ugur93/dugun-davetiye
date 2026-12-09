@@ -10,6 +10,9 @@
  *   GET  ?action=messages          → onaylanmış mesajlar [{isim, mesaj}]
  *   GET  ?action=guest&code=xxxx   → davetli bilgisi + varsa önceki yanıtı
  *   POST {action:"rsvp", code, katilim, kisi, gelenler, mesaj, izin}
+ *   POST {action:"rsvpOpen", isim, katilim, kisi, gelenler, mesaj, izin}
+ *        → kişiye özel kodu olmayan (genel link) yanıtlar: davetli satırı açılır,
+ *          yanıt kaydedilir ve yeni kod döner {ok, kod}; aynı isim tekrar gelirse güncellenir.
  * Yönetici uçları (ADMIN_KEY gerekir):
  *   POST {action:"guests", key}                    → davetli listesi + yanıtlar + toplamlar
  *   POST {action:"addGuest", key, tur, isim, max, hitap}
@@ -72,6 +75,7 @@ function doPost(e) {
     return json({ error: "geçersiz istek" });
   }
   if (d.action === "rsvp") return json(rsvp(d));
+  if (d.action === "rsvpOpen") return json(rsvpOpen(d));
   if (d.action === "guests" || d.action === "addGuest") {
     if (!isAdmin(d.key)) return json({ error: "yetkisiz" });
     return json(d.action === "guests" ? listGuests() : addGuest(d));
@@ -142,6 +146,39 @@ function rsvp(d) {
   }
   CacheService.getScriptCache().remove(MESSAGES_CACHE);
   return { ok: true };
+}
+
+// Someone answering from the general link (no personal code). They are added to
+// "Davetliler" with the note below, so they show up in /davetliler like everyone else.
+const OPEN_NOTE = "Genel linkten yanıt";
+function rsvpOpen(d) {
+  if (d.web) return { ok: true, kod: "" }; // hidden honeypot field: filled only by bots
+  const isim = clean(d.isim, 60);
+  if (isim.length < 2) return { error: "isim gerekli" };
+  const evet = d.katilim === "Evet";
+  const kisi = evet ? clamp(parseInt(d.kisi, 10) || 1, 1, 10) : 1;
+  let kod;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = SpreadsheetApp.getActive().getSheetByName(GUESTS);
+    const data = sh.getDataRange().getValues();
+    const key = isim.toLocaleLowerCase("tr");
+    const i = data.findIndex((r, n) => n > 0 && r[G.not] === OPEN_NOTE && String(r[G.isim]).toLocaleLowerCase("tr") === key);
+    const tur = kisi > 1 ? "aile" : "kişi";
+    if (i > 0) {
+      kod = data[i][G.kod];
+      sh.getRange(i + 1, G.tur + 1, 1, 4).setValues([[tur, isim, Math.max(kisi, Number(data[i][G.max]) || 1), "siz"]]);
+    } else {
+      const taken = new Set(data.map((r) => r[G.kod]));
+      do kod = randomCode(5); while (taken.has(kod));
+      sh.appendRow([kod, tur, isim, kisi, "siz", OPEN_NOTE]);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  const r = rsvp({ ...d, code: kod, kisi });
+  return r.error ? r : { ok: true, kod };
 }
 
 /* ---------- admin ---------- */

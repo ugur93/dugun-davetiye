@@ -58,6 +58,11 @@ Bir kez yapılır, yaklaşık 10 dakika sürer. Sonunda iki şey elinizde olacak
 ### Toplamlar
 **Özet** sekmesinde: davet sayısı, yanıt veren, gelecek kişi sayısı, yanıt bekleyen ve onay bekleyen mesaj sayısı.
 
+### Genel linkten gelen yanıtlar
+Kişiye özel kodu olmadan (ör. gruba atılan genel link) yanıt veren misafirler **Davetliler** sekmesine
+*Not: Genel linkten yanıt* ile eklenir ve yanıtları **Yanıtlar** sekmesine düşer. Aynı isim tekrar yanıtlarsa
+yeni satır açılmaz, yanıtı güncellenir. Bu özellik için `Code.gs`'in güncel halini yayınlamanız gerekir (aşağıya bakın).
+
 ### Script'i güncellemek gerekirse
 Yeni `Code.gs`'i yapıştırıp kaydedin → **Dağıt → Dağıtımları yönet** → ✏️ → **Sürüm: Yeni sürüm** → **Dağıt**.
 URL aynı kalır; sitede bir şey değiştirmeniz gerekmez.

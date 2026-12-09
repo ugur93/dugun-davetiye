@@ -670,3 +670,31 @@ main {
 
 /* in story mode a tap turns the page */
 .tilt.zoomed .page { cursor: pointer; }
+.rsvp .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+/* ---------- key facts on the cover, skip button, spotlight ---------- */
+.open-cta .cover-date {
+  font: 600 17px "Cormorant Garamond", serif; letter-spacing: .04em; color: var(--gold-2);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .9); margin-bottom: 4px; opacity: 1;
+  padding: 3px 14px; border-radius: 999px; background: rgba(10, 6, 3, .55);
+}
+.skip {
+  position: fixed; z-index: 30; left: 50%; translate: -50% 0; top: calc(22px + env(safe-area-inset-top));
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 16px; border-radius: 999px;
+  font: 700 15px "Cormorant Garamond", serif; color: var(--text);
+  background: rgba(20, 14, 8, .72); border: 1px solid rgba(227, 194, 122, .5);
+  animation: fadeUp .5s ease;
+}
+.skip svg { width: 16px; height: 16px; color: var(--gold-2); }
+.spotlight {
+  position: fixed; z-index: 2; pointer-events: none; border-radius: 10px;
+  box-shadow: 0 0 0 200vmax rgba(10, 6, 3, .82), 0 0 40px 10px rgba(10, 6, 3, .5);
+  transition: opacity .6s ease; animation: spotIn .9s ease both;
+}
+.spotlight.off { opacity: 0; }
+@keyframes spotIn { from { opacity: 0; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .open-cta .cover-date { font-size: 14px; margin: 0; }
+  .open-cta p:not(.cover-date) { display: none; }
+  .open-btn { padding: 10px 24px; font-size: 18px; }
+}
