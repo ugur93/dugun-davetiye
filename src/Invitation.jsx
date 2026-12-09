@@ -154,7 +154,7 @@ export default function Invitation() {
   }, [phase, spread > 0]);
   useEffect(() => {
     if (!coach) return;
-    const t = setTimeout(() => setCoach(false), 7000);
+    const t = setTimeout(() => setCoach(false), 5000);
     return () => clearTimeout(t);
   }, [coach]);
   useEffect(() => {
@@ -484,7 +484,9 @@ export default function Invitation() {
                 ? t("Masalın sonu… katılımınızı bildirmeyi unutmayın", "Slutten på eventyret … husk å svare på invitasjonen")
                 : t("Masalın sonu… takviminize eklemeyi unutmayın", "Slutten på eventyret … husk å legge det i kalenderen")
               : running
-                ? t("Sayfalar kendiliğinden çevrilir", "Sidene blar seg selv")
+                ? coach
+                  ? t("Sağa dokun: ileri · sol kenar: geri", "Trykk høyre: neste · venstre kant: tilbake")
+                  : t("Sayfalar kendiliğinden çevrilir", "Sidene blar seg selv")
                 : t("Durduruldu · devam etmek için ▶", "Pause · trykk ▶ for å fortsette")}
         </p>
         {spread > 0 && (
@@ -518,16 +520,6 @@ export default function Invitation() {
           </button>
         ))}
       </nav>
-
-      {coach && zoomed && spread > 0 && (
-        <div className="coach" onClick={() => setCoach(false)}>
-          <b>{t("Masal kendiliğinden ilerler", "Eventyret blar seg selv")}</b>
-          {lang === "no"
-            ? <span>Vil du ikke vente? Trykk på siden: <em>høyre</em> for neste, <em>venstre kant</em> for tilbake.</span>
-            : <span>Beklemek istemezseniz sayfaya dokunun: <em>sağ</em> ileri, <em>sol kenar</em> geri.</span>}
-          <span>{t("❚❚ ile durdurabilirsiniz.", "❚❚ setter på pause.")}</span>
-        </div>
-      )}
 
       {zoomed && spread > 0 && (
         <button className="unzoom" onClick={unzoom} aria-label={t("Kitabın tamamını göster", "Vis hele boken")}>
