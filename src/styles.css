@@ -786,34 +786,31 @@ main {
 .pc-text { font: italic 600 4.9cqw/1.25 "Cormorant Garamond", serif; color: #4d3a4a; margin-top: 2cqw; }
 .pc-date { font: 600 4.3cqw "Cormorant Garamond", serif; color: #7a5a6e; margin-top: 2cqw; letter-spacing: .04em; }
 .lily {
-  /* the pin sits at (50%, 17.5%) of the lily box, i.e. at the eyelet. While
-     closed the flower is drawn bigger and centred on the card so it covers it. */
-  --closed: translate(calc(var(--w) * -.022), calc(var(--w) * -.301)) rotate(0deg) scale(1.45);
-  position: absolute; z-index: 2; width: calc(var(--w) * 1.05); left: calc(var(--w) * -.025); top: calc(var(--w) * .746); aspect-ratio: 1;
-  transform-origin: 50% 17.5%; transform: var(--closed);
+  /* The pin goes through a lower petal at (47.7%, 85.2%) of the lily box, i.e.
+     at the eyelet. Closed, the flower is upside down and drawn bigger so it
+     covers the whole card; turning it half round its pin brings it to the top. */
+  --closed: rotate(180deg) scale(1.32);
+  position: absolute; z-index: 2; width: calc(var(--w) * .911); left: calc(var(--w) * .0655); top: calc(var(--w) * .0754); aspect-ratio: 1;
+  transform-origin: 47.7% 85.2%; transform: var(--closed);
   filter: drop-shadow(0 10px 12px rgba(70, 30, 50, .4));
   animation: lilyIn 1.1s cubic-bezier(.2, .8, .25, 1) .5s both, lilySway 4s ease-in-out 1.6s infinite;
 }
 .lily svg, .lily img { width: 100%; height: 100%; display: block; -webkit-user-drag: none; user-select: none; }
 .lily:disabled { cursor: default; }
-@keyframes lilyIn { from { opacity: 0; transform: translate(calc(var(--w) * -.022), calc(var(--w) * -.301)) rotate(-8deg) scale(1.3); } }
-@keyframes lilySway {
-  0%, 100% { transform: translate(calc(var(--w) * -.022), calc(var(--w) * -.301)) rotate(-2deg) scale(1.45); }
-  50% { transform: translate(calc(var(--w) * -.022), calc(var(--w) * -.301)) rotate(2deg) scale(1.45); }
-}
+@keyframes lilyIn { from { opacity: 0; transform: rotate(170deg) scale(1.2); } }
+@keyframes lilySway { 0%, 100% { transform: rotate(178deg) scale(1.32); } 50% { transform: rotate(182deg) scale(1.32); } }
 .eyelet {
-  position: absolute; z-index: 3; left: 50%; top: calc(var(--w) * .93); width: calc(var(--w) * .045); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  position: absolute; z-index: 3; left: 50%; top: calc(var(--w) * .852); width: calc(var(--w) * .045); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
   background: radial-gradient(circle, #e8dfe9 0 28%, #f3dfa2 34%, #c9a24b 55%, #8a6a25 78%, #c9a24b 100%);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .45); opacity: 0; transition: opacity .4s ease 1.3s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .45); animation: fadeUp 1s ease .9s both;
 }
-.place-scene:not(.closed) .eyelet { opacity: 1; }
 /* turning: the lily swings round its pin and settles on top of the card */
 .place-scene:not(.closed) .lily { animation: lilyTurn 1.5s cubic-bezier(.45, 0, .2, 1) forwards; }
 @keyframes lilyTurn {
   0% { transform: var(--closed); }
-  15% { transform: translate(calc(var(--w) * -.02), calc(var(--w) * -.33)) rotate(-10deg) scale(1.42); }
-  85% { transform: translate(0, 0) rotate(188deg) scale(1.01); }
-  100% { transform: translate(0, 0) rotate(180deg) scale(1); }
+  15% { transform: rotate(168deg) scale(1.36); }
+  85% { transform: rotate(368deg) scale(1.01); }
+  100% { transform: rotate(360deg) scale(1); }
 }
 .place-scene.leaving { animation: placeOut .8s ease forwards; }
 @keyframes placeOut { to { opacity: 0; transform: scale(1.05); } }
