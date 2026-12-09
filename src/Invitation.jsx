@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import Book from "./components/Book.jsx";
 import { buildPages, invitePage, mapSpread } from "./components/Pages.jsx";
 import { apiEnabled, apiGet } from "./api.js";
-import { greetingName, isPlural, useGuest } from "./guest.js";
+import { greetingName, isPlural, isSen, useGuest } from "./guest.js";
 import Envelope from "./components/Envelope.jsx";
 import Background, { bgReady } from "./components/Background.jsx";
 import { Rsvp, confetti, rsvpAvailable } from "./components/Extras.jsx";
@@ -205,14 +205,17 @@ export default function Invitation() {
     startMusic(); // called inside the tap itself, which iOS Safari requires
     go(1);
   };
-  // Seal broken: flap opens and the card slides out (1.9 s), then the book
-  // appears on the table and opens by itself.
-  const openEnvelope = (byTap) => {
+  // The lily is turned (music starts if it was a tap); when the card has been
+  // read, it fades away, the book appears on the table and its cover opens.
+  const turnFlower = (byTap) => {
+    if (byTap) { unlockSfx(); startMusic(); }
+  };
+  const enterBook = (byTap) => {
     if (opening || phase !== "names") return;
     if (byTap) { unlockSfx(); startMusic(); }
     setOpening(true);
-    setTimeout(() => setPhase("book"), 1900);
-    setTimeout(() => { go(1); setOpening(false); }, 1900 + 1500);
+    setTimeout(() => setPhase("book"), 800);
+    setTimeout(() => { go(1); setOpening(false); }, 800 + 1500);
   };
   // Turn the pages one by one (quickly) until `target` is open.
   const rollTo = (target) => {
@@ -359,11 +362,11 @@ export default function Invitation() {
       <Envelope
         show={phase === "names"}
         ready={ready}
-        opening={opening}
         name={greetingName(guest)}
         plural={isPlural(guest)}
-        onOpen={() => openEnvelope(true)}
-        onAuto={() => openEnvelope(false)}
+        sen={isSen(guest)}
+        onTurn={turnFlower}
+        onProceed={enterBook}
       />
 
       <audio

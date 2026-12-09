@@ -1,86 +1,153 @@
-// The first thing guests see: a sealed envelope on the table. A tap on the
-// wax seal (or ~9 s of waiting) breaks it, the flap opens, the card slides
-// out and the book appears.
+// The first thing guests see: a round lilac invitation card with a lily
+// pinned to it by a little gold eyelet. The lily hangs over the card and hides
+// the text; a tap (or ~10 s of waiting) turns it around its pin, like in real
+// life, and the invitation shows. Then the card fades into the book, which opens.
+import { useEffect, useRef, useState } from "react";
 import { WEDDING } from "../content.js";
 import { pick, useLang, useTx } from "../i18n.js";
 
-// Wax blob: a circle with a few soft bulges, like poured sealing wax.
-const blob = (() => {
-  const pts = [];
-  const n = 18;
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const r = 44 + (i % 3 === 0 ? 3.5 : i % 2 ? -1.2 : 1.6);
-    pts.push([50 + r * Math.cos(a), 50 + r * Math.sin(a)]);
-  }
-  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-  for (let i = 0; i < n; i++) {
-    const [x1, y1] = pts[(i + 1) % n];
-    const [x0, y0] = pts[i];
-    d += ` Q${((x0 + x1) / 2 + (x1 - x0) * 0.1).toFixed(1)} ${((y0 + y1) / 2 + (y1 - y0) * 0.1).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-  }
-  return d + "Z";
-})();
+// Deterministic "random" so the lily looks the same on every visit.
+const rand = (n) => {
+  const x = Math.sin(n * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+};
 
-export function WaxSeal() {
+// One petal pointing straight up from the centre (100,100); slightly wavy edges, curled tip.
+const PETAL_BACK = "M100 100C84 88 70 62 74 38C77 20 90 8 100 4C110 8 123 20 126 38C130 62 116 88 100 100Z";
+const PETAL_FRONT = "M100 100C88 86 78 62 81 40C83 24 93 12 100 6C107 12 117 24 119 40C122 62 112 86 100 100Z";
+
+function Petal({ angle, d, front, seed }) {
+  const spots = [];
+  for (let i = 0; i < 16; i++) {
+    const r = rand(seed * 31 + i);
+    const y = 92 - r * 46; // from the throat outwards
+    const spread = (100 - y) * 0.28;
+    const x = 100 + (rand(seed * 17 + i) - 0.5) * 2 * spread;
+    spots.push(<ellipse key={i} cx={x} cy={y} rx={0.7 + rand(i + seed) * 1.1} ry={1 + rand(i * 3 + seed) * 1.4} fill="#9c0f4a" opacity={0.55 + rand(i * 7) * 0.4} />);
+  }
   return (
-    <svg viewBox="0 0 100 100" aria-hidden="true">
+    <g transform={`rotate(${angle} 100 100)`}>
+      <path d={d} fill="url(#lilyPetal)" stroke="#e5c6d3" strokeWidth=".6" />
+      {/* soft shading along one side, like a curved petal */}
+      <path d={d} fill="url(#lilyShade)" opacity={front ? 0.55 : 0.8} />
+      {/* pale midrib */}
+      <path d="M100 96C99 70 99 40 100 12" stroke="#fff" strokeWidth={front ? 2.2 : 1.6} opacity=".7" fill="none" strokeLinecap="round" />
+      {spots}
+    </g>
+  );
+}
+
+export function Lily() {
+  return (
+    <svg viewBox="0 0 200 200" aria-hidden="true">
       <defs>
-        <radialGradient id="wax" cx="38%" cy="32%" r="75%">
-          <stop offset="0" stopColor="#c45a6c" />
-          <stop offset=".55" stopColor="#8e2f43" />
-          <stop offset="1" stopColor="#5e1a2a" />
+        <radialGradient id="lilyPetal" cx="100" cy="100" r="98" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#f2d36b" />
+          <stop offset=".08" stopColor="#c21d63" />
+          <stop offset=".3" stopColor="#d9467f" />
+          <stop offset=".5" stopColor="#efa9c4" />
+          <stop offset=".7" stopColor="#fbe7ef" />
+          <stop offset="1" stopColor="#ffffff" />
         </radialGradient>
+        <linearGradient id="lilyShade" x1="0" x2="1">
+          <stop offset="0" stopColor="#7a5a7a" stopOpacity=".28" />
+          <stop offset=".45" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#fff" stopOpacity=".25" />
+        </linearGradient>
       </defs>
-      <path d={blob} fill="url(#wax)" />
-      <circle cx="50" cy="50" r="31" fill="none" stroke="#5e1a2a" strokeWidth="2.4" opacity=".55" />
-      <circle cx="50" cy="50" r="31" fill="none" stroke="#e7a3ae" strokeWidth="1" opacity=".35" transform="translate(.8 .8)" />
-      <text x="50" y="60" textAnchor="middle" fontFamily="'Pinyon Script', cursive" fontSize="30" fill="#5e1a2a" opacity=".75">
-        {WEDDING.bride[0]}<tspan fontSize="18" dy="-3">&amp;</tspan><tspan dy="3">{WEDDING.groom[0]}</tspan>
-      </text>
-      <text x="50" y="60" textAnchor="middle" fontFamily="'Pinyon Script', cursive" fontSize="30" fill="#f0b9c2" opacity=".45" transform="translate(-.8 -.8)">
-        {WEDDING.bride[0]}<tspan fontSize="18" dy="-3">&amp;</tspan><tspan dy="3">{WEDDING.groom[0]}</tspan>
-      </text>
-      <ellipse cx="36" cy="30" rx="10" ry="5" fill="#fff" opacity=".18" transform="rotate(-30 36 30)" />
+      {/* stem and two leaves, running up to the pin */}
+      <path d="M100 100C98 80 101 56 100 28" stroke="#6f8f52" strokeWidth="4.2" fill="none" strokeLinecap="round" />
+      <path d="M100 58C88 50 74 50 62 58C74 62 88 62 100 58Z" fill="#7d9a5e" stroke="#5e7b46" strokeWidth=".8" />
+      <path d="M100 46C112 36 128 34 140 40C128 46 112 48 100 46Z" fill="#8aa86a" stroke="#5e7b46" strokeWidth=".8" />
+      {[30, 150, 270].map((a, i) => <Petal key={a} angle={a} d={PETAL_BACK} seed={i + 1} />)}
+      {[90, 210, 330].map((a, i) => <Petal key={a} angle={a} d={PETAL_FRONT} front seed={i + 7} />)}
+      {/* stamens and pistil */}
+      <g fill="none" strokeLinecap="round">
+        {[-62, -30, 4, 38, 70, 104].map((a, i) => {
+          const r = 34 + (i % 2) * 6;
+          const rad = ((a - 90) * Math.PI) / 180;
+          const x = 100 + r * Math.cos(rad), y = 100 + r * Math.sin(rad);
+          return (
+            <g key={a}>
+              <path d={`M100 100Q${100 + (x - 100) * 0.45 + 4} ${100 + (y - 100) * 0.45 - 6} ${x} ${y}`} stroke="#d9e2b0" strokeWidth="1.4" />
+              <ellipse cx={x} cy={y} rx="4.2" ry="1.7" fill="#a8461f" transform={`rotate(${a} ${x} ${y})`} />
+            </g>
+          );
+        })}
+        <path d="M100 100Q108 84 104 66" stroke="#b9cf8a" strokeWidth="2" />
+        <circle cx="104" cy="65" r="2.6" fill="#7c9a4d" />
+      </g>
     </svg>
   );
 }
 
-export default function Envelope({ show, ready, opening, name, plural, onOpen, onAuto }) {
+const TURN_MS = 1500;
+const STAY_MS = 6000; // the opened card waits this long before the book comes
+
+export default function Envelope({ show, ready, name, sen, plural, onTurn, onProceed }) {
   const t = useTx();
   const l = useLang();
-  return (
-    <div className={`envelope-scene${show ? "" : " hide"}${opening ? " opening" : ""}`}>
-      <div className="env-head">
-        <h2>{WEDDING.bride}<em>&amp;</em>{WEDDING.groom}</h2>
-        <p className="env-date">{pick(WEDDING, "dateText", l)} · {WEDDING.city}</p>
-      </div>
+  const [stage, setStage] = useState("closed"); // closed → turning → turned → leaving
+  const timers = useRef([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
 
-      <div className="envelope">
-        <div className="env-back" />
-        <div className="env-letter">
-          <div className="env-card">
-            <span>{t("Davetlisiniz", plural ? "Dere er invitert" : "Du er invitert")}</span>
-            <b>{WEDDING.bride} &amp; {WEDDING.groom}</b>
+  const turn = (byTap) => {
+    if (stage !== "closed" || !ready) return;
+    onTurn(byTap);
+    setStage("turning");
+    later(() => setStage("turned"), TURN_MS);
+  };
+  const proceed = (byTap) => {
+    if (stage === "leaving" || stage === "closed") return;
+    setStage("leaving");
+    onProceed(byTap);
+  };
+
+  const invited = t(sen ? "Düğünümüze davetlisin" : "Düğünümüze davetlisiniz", plural ? "Dere er invitert til bryllupet vårt" : "Du er invitert til bryllupet vårt");
+  const open = stage !== "closed";
+  return (
+    <div className={`place-scene ${stage}${show ? "" : " hide"}`}>
+      <div className="place-wrap">
+        <div className="place-card" onClick={() => (stage === "closed" ? turn(true) : stage === "turned" && proceed(true))}>
+          <div className="pc-body" aria-hidden={!open}>
+            <h2>{WEDDING.bride}<em>&amp;</em>{WEDDING.groom}</h2>
+            <svg className="pc-orn" viewBox="0 0 120 12" aria-hidden="true">
+              <path d="M4 6h44M72 6h44" stroke="#8a5a6e" strokeWidth=".8" />
+              <path d="M48 6c4-5 8-5 12 0 4 5 8 5 12 0-4-5-8-5-12 0-4 5-8 5-12 0z" fill="none" stroke="#8a5a6e" strokeWidth=".9" />
+            </svg>
+            <p className="pc-title">{invited}</p>
+            {name
+              ? <p className="pc-text">{t("Sevgili", "Kjære")} {name},<br />{t(sen ? "bu masalda seni de görmek istiyoruz." : "bu masalda sizi de görmek istiyoruz.", plural ? "vi vil så gjerne ha dere med i eventyret." : "vi vil så gjerne ha deg med i eventyret.")}</p>
+              : <p className="pc-text">{t("Bu güzel günde sizi de aramızda görmek istiyoruz.", "Vi vil så gjerne ha dere med på den store dagen.")}</p>}
+            <p className="pc-date">{pick(WEDDING, "dateText", l)} · {WEDDING.city}</p>
           </div>
         </div>
-        <svg className="env-front" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 0L150 112L0 200Z" fill="#f2e9d9" />
-          <path d="M300 0L150 112L300 200Z" fill="#efe5d3" />
-          <path d="M0 200L150 98L300 200Z" fill="#f7f0e3" />
-          <path d="M0 200L150 98L300 200M0 0L150 112L300 0" fill="none" stroke="rgba(140, 110, 70, .22)" strokeWidth="1" />
-        </svg>
-        <div className="env-flap"><i className="out" /><i className="in" /></div>
-        <button className="seal" onClick={onOpen} disabled={!ready || opening} aria-label={t("Mührü kır ve davetiyeyi aç", "Bryt seglet og åpne invitasjonen")}>
-          <WaxSeal />
+        <button className="lily" onClick={() => turn(true)} disabled={!ready || open} aria-label={t("Çiçeği çevir ve davetiyeyi gör", "Snu blomsten og se invitasjonen")}>
+          <Lily />
         </button>
+        <span className="eyelet" aria-hidden="true" />
       </div>
-
-      <div className="env-foot">
-        {name && <p className="env-to">{t("Sevgili", "Kjære")} {name},</p>}
-        <p className="env-hint">{t("Davetiyeyi açmak için mühre dokunun", "Trykk på seglet for å åpne invitasjonen")}</p>
-        {ready && !opening && (
-          <div className="auto-open"><i onAnimationEnd={onAuto} /></div>
+      <div className="place-foot">
+        {stage === "closed" && (
+          <>
+            <p className="pc-hint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20 12a8 8 0 1 1-2.4-5.7" /><path d="M20 4v4.5h-4.5" />
+              </svg>
+              {t("Davetiyeyi görmek için çiçeği çevirin", "Snu blomsten for å se invitasjonen")}
+            </p>
+            {ready && <div className="auto-open"><i onAnimationEnd={() => turn(false)} /></div>}
+          </>
+        )}
+        {(stage === "turned" || stage === "leaving") && (
+          <>
+            <button className="open-btn" onClick={() => proceed(true)}>
+              {t("Masalı aç", "Åpne eventyret")}
+              <span aria-hidden="true">›</span>
+            </button>
+            <div className="auto-open stay"><i style={{ animationDuration: `${STAY_MS}ms` }} onAnimationEnd={() => proceed(false)} /></div>
+          </>
         )}
       </div>
     </div>
