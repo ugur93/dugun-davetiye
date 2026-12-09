@@ -8,6 +8,7 @@ import Background, { bgReady } from "./components/Background.jsx";
 import { Rsvp, confetti, rsvpAvailable } from "./components/Extras.jsx";
 import { WEDDING } from "./content.js";
 import { setSfxMuted, unlockSfx } from "./sound.js";
+import { pick, setLang, useLang, useTx } from "./i18n.js";
 
 // Approved guestbook messages, fetched once while the names intro is showing.
 const messagesReady = apiEnabled
@@ -35,6 +36,8 @@ export default function Invitation() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const guest = useGuest();
+  const lang = useLang();
+  const t = useTx();
   const [messages, setMessages] = useState(null); // null until loaded
   useEffect(() => {
     messagesReady.then(setMessages);
@@ -336,7 +339,7 @@ export default function Invitation() {
     setCoach(false);
     x < innerWidth * 0.28 ? prev() : next();
   };
-  const playLabel = !zoomed || !auto ? "Oynat" : paused ? "Devam" : "Durdur";
+  const playLabel = !zoomed || !auto ? t("Oynat", "Spill av") : paused ? t("Devam", "Fortsett") : t("Durdur", "Pause");
 
   return (
     <>
@@ -346,7 +349,7 @@ export default function Invitation() {
         <div>
           <h2>{WEDDING.bride}<em>&amp;</em>{WEDDING.groom}</h2>
           <div className="line" />
-          {greetingName(guest) && <p className="intro-guest">Sevgili {greetingName(guest)}</p>}
+          {greetingName(guest) && <p className="intro-guest">{t("Sevgili", "Kjære")} {greetingName(guest)}</p>}
         </div>
       </div>
 
@@ -371,11 +374,18 @@ export default function Invitation() {
         ))}
       </audio>
       {hasMusic && (
-        <button className={`music${playing ? "" : " muted"}`} onClick={toggleMusic} aria-label="Müziği aç/kapat">
+        <button className={`music${playing ? "" : " muted"}`} onClick={toggleMusic} aria-label={t("Müziği aç/kapat", "Musikk av/på")}>
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" /></svg>
           {!playing && <span className="slash" />}
         </button>
       )}
+
+      {/* language: Türkçe / Norsk */}
+      <div className={`lang${zoomed && spread ? " hide" : ""}`} role="group" aria-label="Dil / Språk">
+        {[["tr", "TR"], ["no", "NO"]].map(([code, label]) => (
+          <button key={code} className={lang === code ? "on" : ""} onClick={() => setLang(code)} aria-pressed={lang === code}>{label}</button>
+        ))}
+      </div>
 
       <main>
         <div className={`stage${phase === "book" ? " show" : ""}`}>
@@ -403,19 +413,19 @@ export default function Invitation() {
 
       {!spread && (
         <div className={`open-cta${phase === "book" ? " show" : ""}`}>
-          <p className="cover-date">{WEDDING.dateText} · {WEDDING.venue.split("·")[0].trim()}, {WEDDING.city}</p>
+          <p className="cover-date">{pick(WEDDING, "dateText", lang)} · {WEDDING.venue.split("·")[0].trim()}, {WEDDING.city}</p>
           <button className="open-btn" onClick={open}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13" />
             </svg>
-            Davetiyeyi aç
+            {t("Davetiyeyi aç", "Åpne invitasjonen")}
           </button>
           {phase === "book" && !autoOpened.current && (
             <div className="auto-open">
               <i onAnimationEnd={() => { autoOpened.current = true; open(); }} />
             </div>
           )}
-          <p>Dokunun ya da bekleyin: masal kendiliğinden açılır</p>
+          <p>{t("Dokunun ya da bekleyin: masal kendiliğinden açılır", "Trykk eller vent – eventyret åpner seg selv")}</p>
         </div>
       )}
 
@@ -445,9 +455,9 @@ export default function Invitation() {
         />
       )}
 
-      {spread > 0 && pageIdx >= 0 && pageIdx < INVITE && !rolling && (
+      {spread > 0 && zoomed && pageIdx >= 0 && pageIdx < INVITE && !rolling && (
         <button className="skip" onClick={skipToInvite}>
-          Davetiyeye geç
+          {t("Davetiyeye geç", "Hopp til invitasjonen")}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 6l6 6-6 6M13 6l6 6-6 6" /></svg>
         </button>
       )}
@@ -456,16 +466,18 @@ export default function Invitation() {
       <nav className={`ui${spread ? " show" : ""}${zoomed && spread ? " zoomed" : ""}`}>
         <p className="hint">
           {!zoomed
-            ? "Okumak için bir sayfaya dokunun"
+            ? t("Okumak için bir sayfaya dokunun", "Trykk på en side for å lese")
             : finished && Current?.stop
-              ? rsvpAvailable(guest) ? "Masalın sonu… katılımınızı bildirmeyi unutmayın" : "Masalın sonu… takviminize eklemeyi unutmayın"
+              ? rsvpAvailable(guest)
+                ? t("Masalın sonu… katılımınızı bildirmeyi unutmayın", "Slutten på eventyret … husk å svare på invitasjonen")
+                : t("Masalın sonu… takviminize eklemeyi unutmayın", "Slutten på eventyret … husk å legge det i kalenderen")
               : running
-                ? "Sayfalar kendiliğinden çevrilir"
-                : "Durduruldu · devam etmek için ▶"}
+                ? t("Sayfalar kendiliğinden çevrilir", "Sidene blar seg selv")
+                : t("Durduruldu · devam etmek için ▶", "Pause · trykk ▶ for å fortsette")}
         </p>
         {spread > 0 && (
           <div className="controls">
-            <button className="ctl" onClick={() => { setCoach(false); prev(); }} aria-label="Önceki sayfa">
+            <button className="ctl" onClick={() => { setCoach(false); prev(); }} aria-label={t("Önceki sayfa", "Forrige side")}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
             <button className={`ctl play${running ? "" : " off"}`} onClick={togglePlay} aria-label={playLabel}>
@@ -473,38 +485,40 @@ export default function Invitation() {
                 ? <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1" /><rect x="13.5" y="5" width="4" height="14" rx="1" /></svg>
                 : <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></svg>}
             </button>
-            <button className={`ctl next${last ? " dim" : ""}${!running && !last ? " glow" : ""}`} onClick={() => { setCoach(false); next(); }} disabled={last} aria-label="Sonraki sayfa">
-              İleri
+            <button className={`ctl next${last ? " dim" : ""}${!running && !last ? " glow" : ""}`} onClick={() => { setCoach(false); next(); }} disabled={last} aria-label={t("Sonraki sayfa", "Neste side")}>
+              {t("İleri", "Neste")}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
             </button>
           </div>
         )}
         {spread > 0 && (
-          <p className="counter">Sayfa {Math.max(pageIdx, 0) + 1} / {pages.length}</p>
+          <p className="counter">{t("Sayfa", "Side")} {Math.max(pageIdx, 0) + 1} / {pages.length}</p>
         )}
         {!zoomed && (spread === MAP_SPREAD ? (
           <a className="btn" href={WEDDING.mapsUrl} target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 21s-6.5-6.2-6.5-11.5a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.3" /></svg>
-            Yol tarifi al
+            {t("Yol tarifi al", "Veibeskrivelse")}
           </a>
         ) : (
           <button className="btn" onClick={goToMap}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 21s-6.5-6.2-6.5-11.5a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.3" /></svg>
-            Yol tarifi al
+            {t("Yol tarifi al", "Veibeskrivelse")}
           </button>
         ))}
       </nav>
 
       {coach && zoomed && spread > 0 && (
         <div className="coach" onClick={() => setCoach(false)}>
-          <b>Masal kendiliğinden ilerler</b>
-          <span>Beklemek istemezseniz sayfaya dokunun: <em>sağ</em> ileri, <em>sol kenar</em> geri.</span>
-          <span>❚❚ ile durdurabilirsiniz.</span>
+          <b>{t("Masal kendiliğinden ilerler", "Eventyret blar seg selv")}</b>
+          {lang === "no"
+            ? <span>Vil du ikke vente? Trykk på siden: <em>høyre</em> for neste, <em>venstre kant</em> for tilbake.</span>
+            : <span>Beklemek istemezseniz sayfaya dokunun: <em>sağ</em> ileri, <em>sol kenar</em> geri.</span>}
+          <span>{t("❚❚ ile durdurabilirsiniz.", "❚❚ setter på pause.")}</span>
         </div>
       )}
 
       {zoomed && spread > 0 && (
-        <button className="unzoom" onClick={unzoom} aria-label="Kitabın tamamını göster">
+        <button className="unzoom" onClick={unzoom} aria-label={t("Kitabın tamamını göster", "Vis hele boken")}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
             <circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5M8 10.5h5" />
           </svg>
@@ -516,7 +530,7 @@ export default function Invitation() {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M10 6l-6 6 6 6M4 12h16" />
           </svg>
-          Kaldığın yere dön
+          {t("Kaldığın yere dön", "Tilbake dit du var")}
         </button>
       )}
 

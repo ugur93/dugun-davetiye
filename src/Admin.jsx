@@ -12,10 +12,15 @@ const store = {
   set: (v) => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch {} },
 };
 
-const linkFor = (kod) => `${WEDDING.siteUrl}?d=${kod}`;
-const shareText = (g) =>
-  `Sevgili ${g.isim}, bir masal başlıyor ve ${g.hitap === "sen" ? "senin de içinde olmanı" : "sizin de içinde olmanızı"} çok istiyoruz 💌\n` +
-  `${WEDDING.bride} & ${WEDDING.groom} · ${WEDDING.dateText}\n${linkFor(g.kod)}`;
+// Links point to the version this page runs on (main site or /yeni/).
+const siteBase = import.meta.env.DEV ? WEDDING.siteUrl : location.origin + import.meta.env.BASE_URL;
+const linkFor = (kod, lng) => `${siteBase}?d=${kod}${lng === "no" ? "&lang=no" : ""}`;
+const shareText = (g, lng) =>
+  lng === "no"
+    ? `Kjære ${g.isim}, et eventyr begynner, og vi ønsker oss så gjerne at ${g.tur === "aile" ? "dere" : "du"} blir med 💌\n` +
+      `${WEDDING.bride} & ${WEDDING.groom} · ${WEDDING.no.dateText}\n${linkFor(g.kod, lng)}`
+    : `Sevgili ${g.isim}, bir masal başlıyor ve ${g.hitap === "sen" ? "senin de içinde olmanı" : "sizin de içinde olmanızı"} çok istiyoruz 💌\n` +
+      `${WEDDING.bride} & ${WEDDING.groom} · ${WEDDING.dateText}\n${linkFor(g.kod, lng)}`;
 
 function Qr({ text }) {
   const qr = qrcode(0, "M");
@@ -47,6 +52,9 @@ export default function Admin() {
   const [copied, setCopied] = useState(null);
   const [form, setForm] = useState({ tur: "aile", isim: "", max: 4, plusOne: false, hitap: "siz", not: "" });
   const [busy, setBusy] = useState(false);
+  // Language of the links and WhatsApp texts below (remembered on this device)
+  const [lng, setLng] = useState(() => { try { return localStorage.getItem("davet-link-dili") || "tr"; } catch { return "tr"; } });
+  const chooseLng = (v) => { setLng(v); try { localStorage.setItem("davet-link-dili", v); } catch {} };
 
   useEffect(() => {
     const meta = document.createElement("meta");
@@ -99,11 +107,11 @@ export default function Admin() {
 
   const copy = async (g) => {
     try {
-      await navigator.clipboard.writeText(linkFor(g.kod));
+      await navigator.clipboard.writeText(linkFor(g.kod, lng));
       setCopied(g.kod);
       setTimeout(() => setCopied(null), 1500);
     } catch {
-      prompt("Linki kopyalayın:", linkFor(g.kod));
+      prompt("Linki kopyalayın:", linkFor(g.kod, lng));
     }
   };
 
@@ -178,6 +186,11 @@ export default function Admin() {
 
       <div className="adm-card">
         <h2>Liste</h2>
+        <div className="adm-seg">
+          {[["tr", "Türkçe link"], ["no", "Norveççe link (Norsk)"]].map(([v, label]) => (
+            <button type="button" key={v} className={lng === v ? "on" : ""} onClick={() => chooseLng(v)}>{label}</button>
+          ))}
+        </div>
         {!data && !error && <p>Yükleniyor…</p>}
         {data?.guests.length === 0 && <p>Henüz davet yok.</p>}
         <ul className="adm-list">
@@ -191,13 +204,13 @@ export default function Admin() {
               </div>
               <div className="adm-actions">
                 <button className="adm-btn" onClick={() => copy(g)}>{copied === g.kod ? "Kopyalandı ✓" : "Linki kopyala"}</button>
-                <a className="adm-btn wa" href={`https://wa.me/?text=${encodeURIComponent(shareText(g))}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                <a className="adm-btn wa" href={`https://wa.me/?text=${encodeURIComponent(shareText(g, lng))}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
                 <button className="adm-btn" onClick={() => setOpen(open === g.kod ? null : g.kod)}>QR</button>
               </div>
               {open === g.kod && (
                 <div className="adm-qrbox">
-                  <Qr text={linkFor(g.kod)} />
-                  <code>{linkFor(g.kod)}</code>
+                  <Qr text={linkFor(g.kod, lng)} />
+                  <code>{linkFor(g.kod, lng)}</code>
                 </div>
               )}
             </li>

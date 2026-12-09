@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { WEDDING } from "../content.js";
 import { apiEnabled, apiPost } from "../api.js";
-import { adoptCode, refreshGuest, useGuest } from "../guest.js";
+import { adoptCode, isPlural, refreshGuest, useGuest } from "../guest.js";
+import { tx, useTx } from "../i18n.js";
 
 /* ---------- confetti ---------- */
 const COLORS = ["#e3c27a", "#b8352c", "#24459a", "#1f7a45", "#fbf3dc", "#f0a3b5"];
@@ -27,6 +28,7 @@ export function confetti(count = 110) {
 
 /* ---------- countdown ---------- */
 export function Countdown() {
+  const t = useTx();
   const target = new Date(WEDDING.dateISO).getTime();
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -35,10 +37,10 @@ export function Countdown() {
   }, []);
   const s = Math.max(0, Math.floor((target - now) / 1000));
   const parts = [
-    [Math.floor(s / 86400), "gün"],
-    [Math.floor((s % 86400) / 3600), "saat"],
-    [Math.floor((s % 3600) / 60), "dakika"],
-    [s % 60, "saniye"],
+    [Math.floor(s / 86400), t("gün", "dager")],
+    [Math.floor((s % 86400) / 3600), t("saat", "timer")],
+    [Math.floor((s % 3600) / 60), t("dakika", "min")],
+    [s % 60, t("saniye", "sek")],
   ];
   return (
     <div className="countdown">
@@ -54,7 +56,7 @@ const stamp = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")
 function eventTimes() {
   const start = new Date(WEDDING.dateISO);
   const end = new Date(start.getTime() + WEDDING.durationHours * 3600e3);
-  return { start, end, title: `${WEDDING.bride} & ${WEDDING.groom} Düğünü`, place: `${WEDDING.venue}, ${WEDDING.address}` };
+  return { start, end, title: tx(`${WEDDING.bride} & ${WEDDING.groom} Düğünü`, `Bryllupet til ${WEDDING.bride} & ${WEDDING.groom}`), place: `${WEDDING.venue}, ${WEDDING.address}` };
 }
 export function googleCalendarUrl() {
   const { start, end, title, place } = eventTimes();
@@ -110,7 +112,9 @@ export function Rsvp() {
 }
 
 function SheetRsvp({ guest, close }) {
+  const tl = useTx();
   const sen = guest.hitap === "sen";
+  const du = !isPlural({ info: guest });
   const family = guest.tur === "aile";
   const prev = guest.yanit;
   const prevNames = prev?.gelenler ? prev.gelenler.split(",").map((x) => x.trim()) : [];
@@ -124,7 +128,8 @@ function SheetRsvp({ guest, close }) {
   const [allow, setAllow] = useState(prev ? prev.izin : true);
   const [status, setStatus] = useState("form"); // form | sending | done | error
 
-  const t = (senText, sizText) => (sen ? senText : sizText);
+  // t(sen, siz, du, dere): Turkish by sen/siz, Norwegian by du/dere
+  const t = (senText, sizText, duText = senText, dereText = sizText) => tl(sen ? senText : sizText, du ? duText : dereText);
 
   const send = async (e) => {
     e.preventDefault();
@@ -145,52 +150,55 @@ function SheetRsvp({ guest, close }) {
   if (status === "done") {
     return (
       <div className="rsvp" onClick={(e) => e.stopPropagation()}>
-        <h3>Teşekkür ederiz!</h3>
+        <h3>{tl("Teşekkür ederiz!", "Tusen takk!")}</h3>
         <p className="rsvp-sub">
           {coming
-            ? t("Masalın en sıcak köşesinde yerin hazır; seni görmek için sabırsızlanıyoruz.", "Masalın en sıcak köşesinde yeriniz hazır; sizi görmek için sabırsızlanıyoruz.")
-            : t("Yokluğun hissedilecek; o gece bir mumu da senin için yakacağız.", "Yokluğunuz hissedilecek; o gece bir mumu da sizin için yakacağız.")}
+            ? t("Masalın en sıcak köşesinde yerin hazır; seni görmek için sabırsızlanıyoruz.", "Masalın en sıcak köşesinde yeriniz hazır; sizi görmek için sabırsızlanıyoruz.",
+                "Plassen din i eventyrets varmeste hjørne står klar; vi gleder oss til å se deg.", "Plassen deres i eventyrets varmeste hjørne står klar; vi gleder oss til å se dere.")
+            : t("Yokluğun hissedilecek; o gece bir mumu da senin için yakacağız.", "Yokluğunuz hissedilecek; o gece bir mumu da sizin için yakacağız.",
+                "Vi kommer til å savne deg; den kvelden tenner vi et lys for deg.", "Vi kommer til å savne dere; den kvelden tenner vi et lys for dere.")}
         </p>
-        <p className="rsvp-note">{t("Yanıtını bu linkle istediğin zaman değiştirebilirsin.", "Yanıtınızı bu linkle istediğiniz zaman değiştirebilirsiniz.")}</p>
-        <button className="send" type="button" onClick={close}>Davetiyeye dön</button>
+        <p className="rsvp-note">{t("Yanıtını bu linkle istediğin zaman değiştirebilirsin.", "Yanıtınızı bu linkle istediğiniz zaman değiştirebilirsiniz.",
+          "Du kan endre svaret ditt når som helst med denne lenken.", "Dere kan endre svaret deres når som helst med denne lenken.")}</p>
+        <button className="send" type="button" onClick={close}>{tl("Davetiyeye dön", "Tilbake til invitasjonen")}</button>
       </div>
     );
   }
 
   return (
     <form className="rsvp" onClick={(e) => e.stopPropagation()} onSubmit={send}>
-      <h3>Katılım bildirimi</h3>
-      <p className="rsvp-sub">Sevgili {guest.isim}{prev ? t(", yanıtını güncelleyebilirsin", ", yanıtınızı güncelleyebilirsiniz") : ""}</p>
+      <h3>{tl("Katılım bildirimi", "Svar på invitasjonen")}</h3>
+      <p className="rsvp-sub">{tl("Sevgili", "Kjære")} {guest.isim}{prev ? t(", yanıtını güncelleyebilirsin", ", yanıtınızı güncelleyebilirsiniz", ", du kan oppdatere svaret ditt", ", dere kan oppdatere svaret deres") : ""}</p>
 
       <div className="choice">
         <button type="button" className={coming ? "on" : ""} onClick={() => setComing(true)}>
-          {family ? "Katılıyoruz" : "Katılıyorum"}
+          {family ? tl("Katılıyoruz", "Vi kommer") : tl("Katılıyorum", "Jeg kommer")}
         </button>
         <button type="button" className={!coming ? "on" : ""} onClick={() => setComing(false)}>
-          {family ? "Katılamıyoruz" : "Katılamıyorum"}
+          {family ? tl("Katılamıyoruz", "Vi kan dessverre ikke") : tl("Katılamıyorum", "Jeg kan dessverre ikke")}
         </button>
       </div>
 
       {coming && family && (
         <>
           <label>
-            Kaç kişi geliyorsunuz?
+            <span>{tl("Kaç kişi geliyorsunuz?", "Hvor mange kommer dere?")}</span>
             <div className="stepper">
               <button type="button" onClick={() => setCount(Math.max(1, count - 1))}>−</button>
               <b>{count}</b>
               <button type="button" onClick={() => setCount(Math.min(guest.max, count + 1))}>+</button>
-              <span className="max">en fazla {guest.max}</span>
+              <span className="max">{tl("en fazla", "maks")} {guest.max}</span>
             </div>
           </label>
           <label>
-            Gelenlerin isimleri <i>(isteğe bağlı)</i>
+            <span>{tl("Gelenlerin isimleri", "Navn på de som kommer")} <i>{tl("(isteğe bağlı)", "(valgfritt)")}</i></span>
             <div className="names">
               {Array.from({ length: count }, (_, i) => (
                 <input
                   key={i}
                   value={names[i] || ""}
                   maxLength={40}
-                  placeholder={`${i + 1}. kişi`}
+                  placeholder={tl(`${i + 1}. kişi`, `Person ${i + 1}`)}
                   onChange={(e) => setNames(Object.assign([...names], { [i]: e.target.value }))}
                 />
               ))}
@@ -203,40 +211,49 @@ function SheetRsvp({ guest, close }) {
         <>
           <label className="check">
             <input type="checkbox" checked={plusOne} onChange={(e) => setPlusOne(e.target.checked)} />
-            +1 ile geleceğim
+            {tl("+1 ile geleceğim", "Jeg tar med +1")}
           </label>
           {plusOne && (
             <label>
-              +1'in adı <i>(isteğe bağlı)</i>
-              <input value={plusName} maxLength={40} onChange={(e) => setPlusName(e.target.value)} placeholder="Ad Soyad" />
+              <span>{tl("+1'in adı", "Navnet til +1")} <i>{tl("(isteğe bağlı)", "(valgfritt)")}</i></span>
+              <input value={plusName} maxLength={40} onChange={(e) => setPlusName(e.target.value)} placeholder={tl("Ad Soyad", "Fornavn og etternavn")} />
             </label>
           )}
         </>
       )}
 
       <label>
-        {t("Bize bir dilek bırak", "Bize bir dilek bırakın")} <i>(isteğe bağlı)</i>
-        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} placeholder="Dilekler, anılar, güzel sözler…" />
+        <span>{t("Bize bir dilek bırak", "Bize bir dilek bırakın", "Legg igjen et ønske til oss", "Legg igjen et ønske til oss")} <i>{tl("(isteğe bağlı)", "(valgfritt)")}</i></span>
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} placeholder={tl("Dilekler, anılar, güzel sözler…", "Ønsker, minner, fine ord …")} />
       </label>
-      {note.trim() && (
-        <label className="check small">
-          <input type="checkbox" checked={allow} onChange={(e) => setAllow(e.target.checked)} />
-          Mesajım, Fatma ile Uğur'un onayıyla davetiyedeki Dilek Defteri'nde gösterilebilir
-        </label>
-      )}
+      {note.trim() && <ConsentBox allow={allow} setAllow={setAllow} />}
 
       <button className="send" type="submit" disabled={status === "sending"}>
-        {status === "sending" ? "Gönderiliyor…" : prev ? "Yanıtı güncelle" : "Gönder"}
+        {status === "sending" ? tl("Gönderiliyor…", "Sender …") : prev ? tl("Yanıtı güncelle", "Oppdater svaret") : tl("Gönder", "Send")}
       </button>
-      {status === "error" && <p className="rsvp-error">Gönderilemedi, lütfen biraz sonra tekrar deneyin.</p>}
-      <button className="close" type="button" onClick={close} aria-label="Kapat">×</button>
+      {status === "error" && <p className="rsvp-error">{tl("Gönderilemedi, lütfen biraz sonra tekrar deneyin.", "Kunne ikke sendes. Prøv igjen litt senere.")}</p>}
+      <button className="close" type="button" onClick={close} aria-label={tl("Kapat", "Lukk")}>×</button>
     </form>
   );
 }
 
 // General link: name + answer go to the Sheet (action rsvpOpen). The returned
 // code is remembered, so next time the personal form opens with the answer.
+function ConsentBox({ allow, setAllow }) {
+  const t = useTx();
+  return (
+    <label className="check small">
+      <input type="checkbox" checked={allow} onChange={(e) => setAllow(e.target.checked)} />
+      {t(
+        `Mesajım, ${WEDDING.bride} ile ${WEDDING.groom}'un onayıyla davetiyedeki Dilek Defteri'nde gösterilebilir`,
+        `Meldingen min kan vises i Ønskeboken i invitasjonen når ${WEDDING.bride} og ${WEDDING.groom} har godkjent den`
+      )}
+    </label>
+  );
+}
+
 function OpenRsvp({ close }) {
+  const t = useTx();
   const [name, setName] = useState(WEDDING.guest);
   const [coming, setComing] = useState(true);
   const [count, setCount] = useState(1);
@@ -267,32 +284,32 @@ function OpenRsvp({ close }) {
   if (status === "done") {
     return (
       <div className="rsvp" onClick={(e) => e.stopPropagation()}>
-        <h3>Teşekkür ederiz!</h3>
+        <h3>{t("Teşekkür ederiz!", "Tusen takk!")}</h3>
         <p className="rsvp-sub">
           {coming
-            ? "Masalın en sıcak köşesinde yeriniz hazır; sizi görmek için sabırsızlanıyoruz."
-            : "Yokluğunuz hissedilecek; o gece bir mumu da sizin için yakacağız."}
+            ? t("Masalın en sıcak köşesinde yeriniz hazır; sizi görmek için sabırsızlanıyoruz.", "Plassen din i eventyrets varmeste hjørne står klar; vi gleder oss til å se deg.")
+            : t("Yokluğunuz hissedilecek; o gece bir mumu da sizin için yakacağız.", "Vi kommer til å savne deg; den kvelden tenner vi et lys for deg.")}
         </p>
-        <p className="rsvp-note">Fikriniz değişirse bu cihazdan davetiyeyi açıp yanıtınızı güncelleyebilirsiniz.</p>
-        <button className="send" type="button" onClick={close}>Davetiyeye dön</button>
+        <p className="rsvp-note">{t("Fikriniz değişirse bu cihazdan davetiyeyi açıp yanıtınızı güncelleyebilirsiniz.", "Hvis planene endrer seg, kan du åpne invitasjonen på denne enheten og oppdatere svaret.")}</p>
+        <button className="send" type="button" onClick={close}>{t("Davetiyeye dön", "Tilbake til invitasjonen")}</button>
       </div>
     );
   }
 
   return (
     <form className="rsvp" onClick={(e) => e.stopPropagation()} onSubmit={send}>
-      <h3>Katılım bildirimi</h3>
+      <h3>{t("Katılım bildirimi", "Svar på invitasjonen")}</h3>
       <label>
-        Adınız soyadınız
-        <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={60} placeholder="ör. Ayşe Yılmaz" autoComplete="name" />
+        {t("Adınız soyadınız", "Fornavn og etternavn")}
+        <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={60} placeholder={t("ör. Ayşe Yılmaz", "f.eks. Kari Nordmann")} autoComplete="name" />
       </label>
       <div className="choice">
-        <button type="button" className={coming ? "on" : ""} onClick={() => setComing(true)}>Katılıyorum</button>
-        <button type="button" className={!coming ? "on" : ""} onClick={() => setComing(false)}>Katılamıyorum</button>
+        <button type="button" className={coming ? "on" : ""} onClick={() => setComing(true)}>{t("Katılıyorum", "Jeg kommer")}</button>
+        <button type="button" className={!coming ? "on" : ""} onClick={() => setComing(false)}>{t("Katılamıyorum", "Jeg kan dessverre ikke")}</button>
       </div>
       {coming && (
         <label>
-          <span>Kaç kişi geleceksiniz? <i>(siz dahil)</i></span>
+          <span>{t("Kaç kişi geleceksiniz?", "Hvor mange kommer?")} <i>{t("(siz dahil)", "(deg selv medregnet)")}</i></span>
           <div className="stepper">
             <button type="button" onClick={() => setCount(Math.max(1, count - 1))}>−</button>
             <b>{count}</b>
@@ -302,33 +319,32 @@ function OpenRsvp({ close }) {
       )}
       {coming && count > 1 && (
         <label>
-          <span>Yanınızdakilerin isimleri <i>(isteğe bağlı)</i></span>
-          <input value={names} onChange={(e) => setNames(e.target.value)} maxLength={300} placeholder="ör. Mehmet, Elif" />
+          <span>{t("Yanınızdakilerin isimleri", "Navn på dem du tar med")} <i>{t("(isteğe bağlı)", "(valgfritt)")}</i></span>
+          <input value={names} onChange={(e) => setNames(e.target.value)} maxLength={300} placeholder={t("ör. Mehmet, Elif", "f.eks. Ola, Ingrid")} />
         </label>
       )}
       <label>
-        <span>Bize bir dilek bırakın <i>(isteğe bağlı)</i></span>
-        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} placeholder="Dilekler, anılar, güzel sözler…" />
+        <span>{t("Bize bir dilek bırakın", "Legg igjen et ønske til oss")} <i>{t("(isteğe bağlı)", "(valgfritt)")}</i></span>
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} placeholder={t("Dilekler, anılar, güzel sözler…", "Ønsker, minner, fine ord …")} />
       </label>
-      {note.trim() && (
-        <label className="check small">
-          <input type="checkbox" checked={allow} onChange={(e) => setAllow(e.target.checked)} />
-          Mesajım, Fatma ile Uğur'un onayıyla davetiyedeki Dilek Defteri'nde gösterilebilir
-        </label>
-      )}
+      {note.trim() && <ConsentBox allow={allow} setAllow={setAllow} />}
       <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={web} onChange={(e) => setWeb(e.target.value)} />
       <button className="send" type="submit" disabled={status === "sending"}>
-        {status === "sending" ? "Gönderiliyor…" : "Gönder"}
+        {status === "sending" ? t("Gönderiliyor…", "Sender …") : t("Gönder", "Send")}
       </button>
       {status === "error" && (
-        <p className="rsvp-error">Gönderilemedi. Lütfen biraz sonra tekrar deneyin ya da {WEDDING.bride} veya {WEDDING.groom}'a doğrudan haber verin.</p>
+        <p className="rsvp-error">{t(
+          `Gönderilemedi. Lütfen biraz sonra tekrar deneyin ya da ${WEDDING.bride} veya ${WEDDING.groom}'a doğrudan haber verin.`,
+          `Kunne ikke sendes. Prøv igjen litt senere, eller gi beskjed direkte til ${WEDDING.bride} eller ${WEDDING.groom}.`
+        )}</p>
       )}
-      <button className="close" type="button" onClick={close} aria-label="Kapat">×</button>
+      <button className="close" type="button" onClick={close} aria-label={t("Kapat", "Lukk")}>×</button>
     </form>
   );
 }
 
 function WhatsAppRsvp({ close }) {
+  const t = useTx();
   const [name, setName] = useState(WEDDING.guest);
   const [coming, setComing] = useState(true);
   const [count, setCount] = useState(1);
@@ -337,10 +353,10 @@ function WhatsAppRsvp({ close }) {
   const send = (e) => {
     e.preventDefault();
     const lines = [
-      `${WEDDING.bride} & ${WEDDING.groom} düğünü – katılım bildirimi`,
-      `İsim: ${name.trim()}`,
-      coming ? `Katılıyorum 🎉 (${count} kişi)` : "Maalesef katılamıyorum 💌",
-      note.trim() && `Not: ${note.trim()}`,
+      t(`${WEDDING.bride} & ${WEDDING.groom} düğünü – katılım bildirimi`, `Bryllupet til ${WEDDING.bride} & ${WEDDING.groom} – svar`),
+      `${t("İsim", "Navn")}: ${name.trim()}`,
+      coming ? t(`Katılıyorum 🎉 (${count} kişi)`, `Jeg kommer 🎉 (${count} pers.)`) : t("Maalesef katılamıyorum 💌", "Dessverre kan jeg ikke komme 💌"),
+      note.trim() && `${t("Not", "Melding")}: ${note.trim()}`,
     ].filter(Boolean);
     window.open(`https://wa.me/${WEDDING.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
     if (coming) confetti();
@@ -349,18 +365,18 @@ function WhatsAppRsvp({ close }) {
 
   return (
     <form className="rsvp" onClick={(e) => e.stopPropagation()} onSubmit={send}>
-      <h3>Katılım bildirimi</h3>
+      <h3>{t("Katılım bildirimi", "Svar på invitasjonen")}</h3>
       <label>
-        Adınız
-        <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} placeholder="Ad Soyad" />
+        {t("Adınız", "Navn")}
+        <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} placeholder={t("Ad Soyad", "Fornavn og etternavn")} />
       </label>
       <div className="choice">
-        <button type="button" className={coming ? "on" : ""} onClick={() => setComing(true)}>Katılıyorum</button>
-        <button type="button" className={!coming ? "on" : ""} onClick={() => setComing(false)}>Katılamıyorum</button>
+        <button type="button" className={coming ? "on" : ""} onClick={() => setComing(true)}>{t("Katılıyorum", "Jeg kommer")}</button>
+        <button type="button" className={!coming ? "on" : ""} onClick={() => setComing(false)}>{t("Katılamıyorum", "Jeg kan dessverre ikke")}</button>
       </div>
       {coming && (
         <label>
-          Kaç kişi?
+          {t("Kaç kişi?", "Hvor mange?")}
           <div className="stepper">
             <button type="button" onClick={() => setCount(Math.max(1, count - 1))}>−</button>
             <b>{count}</b>
@@ -369,11 +385,11 @@ function WhatsAppRsvp({ close }) {
         </label>
       )}
       <label>
-        Notunuz (isteğe bağlı)
+        {t("Notunuz (isteğe bağlı)", "Melding (valgfritt)")}
         <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={300} />
       </label>
-      <button className="send" type="submit">WhatsApp ile gönder</button>
-      <button className="close" type="button" onClick={close} aria-label="Kapat">×</button>
+      <button className="send" type="submit">{t("WhatsApp ile gönder", "Send med WhatsApp")}</button>
+      <button className="close" type="button" onClick={close} aria-label={t("Kapat", "Lukk")}>×</button>
     </form>
   );
 }

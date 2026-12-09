@@ -60,3 +60,6 @@ export const greetingName = (s) => s.info?.isim || WEDDING.guest;
 
 // "sen" for personal invites, "siz" for families (can be overridden per invite).
 export const isSen = (s) => s.info?.hitap === "sen";
+
+// Norwegian: "dere" for families and for the general link, "du" for one person.
+export const isPlural = (s) => (s.info ? s.info.tur === "aile" : true);

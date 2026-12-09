@@ -43,6 +43,13 @@ export const WEDDING = {
   whatsapp: "",
   // Kişiye özel link: …/dugun-davetiye/?misafir=Ayşe%20Teyze → "Sevgili Ayşe Teyze"
   guest: new URLSearchParams(window.location.search).get("misafir")?.trim().slice(0, 40) || "",
+  // Norsk (bokmål): linkin sonuna ?lang=no eklenirse ya da telefon Norveççe ise bu metinler çıkar
+  no: {
+    dateText: "Søndag 4. juli 2027",
+    timeText: "Kl. 19.00",
+    event: "På bryllupskvelden vår",
+    directions: "Ta første til høyre i lyskrysset rett overfor Örnekköy tennisbaner og kjør ca. 500 meter. Seyirtepe ligger på høyre side, på åsen med utsikt over bukten.",
+  },
 };
 
 // Masalın sayfaları. Her sayfada bir resim (public/resimler/…) ya da
@@ -54,6 +61,10 @@ export const STORY = [
     title: "Bir varmış, bir yokmuş…",
     text:
       "Uzak, çok uzak diyarlarda, dağınık saçlı, kocaman gülüşlü bir delikanlı yaşarmış: Uğur. Şapkasını ters takar, kulübesinin önündeki gölün sessizliğini dinlermiş. Ama kalbinin en gizli köşesinde, henüz adını bilmediği bir masal beklermiş.",
+    no: {
+      title: "Det var en gang …",
+      text: "Langt, langt borte bodde en ung mann med bustete hår og et stort smil: Uğur. Han bar luen bak frem og lyttet til stillheten ved vannet utenfor hytta si. Men innerst i hjertet ventet et eventyr han ennå ikke visste navnet på.",
+    },
   },
   {
     scene: "garden",
@@ -61,6 +72,10 @@ export const STORY = [
     title: "Çiçekli bahçenin prensesi",
     text:
       "Aynı diyarın bir başka köşesinde, kıvırcık saçlarıyla rüzgârı dans ettiren, gülüşüyle güneşi kıskandıran bir prenses varmış: Fatma. Begonvillerin arasında dolaşır, yıldızlara fısıldadığı dileklerin bir gün gerçek olacağına inanırmış.",
+    no: {
+      title: "Prinsessen i blomsterhagen",
+      text: "I et annet hjørne av det samme riket bodde en prinsesse med krøller som fikk vinden til å danse, og et smil som gjorde selv solen misunnelig: Fatma. Hun vandret blant bougainvilleaene og trodde at ønskene hun hvisket til stjernene, en dag skulle gå i oppfyllelse.",
+    },
   },
   {
     scene: "meet",
@@ -68,6 +83,10 @@ export const STORY = [
     title: "Kaderin ördüğü patika",
     text:
       "Derken bir gün kader, iki yolu aynı patikada usulca birleştirmiş. Delikanlı prensesi görünce bütün yolları unutmuş; prenses ise o kocaman gülüşün ardında, gülüşünden de büyük bir kalp olduğunu sezmiş. İki ayrı masal, o gün tek bir kitapta buluşmuş.",
+    no: {
+      title: "Stien skjebnen flettet",
+      text: "Så en dag lot skjebnen de to veiene møtes, stille, på den samme stien. Da den unge mannen så prinsessen, glemte han alle andre veier, og prinsessen ante at bak det store smilet fantes et hjerte som var enda større. Den dagen ble to eventyr til én bok.",
+    },
   },
   {
     scene: "sea",
@@ -75,6 +94,10 @@ export const STORY = [
     title: "Rüzgâr, deniz ve bir soru",
     text:
       "Birlikte denizler aşmışlar, rüzgârlı kıyılarda saçlarını dalgalara emanet etmişler, gün batımlarını tek tek biriktirmişler. Her macera masallarına yeni bir sayfa eklemiş. Ve bir akşam delikanlı dizinin üstüne çökmüş, o soruyu sormuş; prensesin gözleri parlamış: “Evet!”",
+    no: {
+      title: "Vind, hav og et spørsmål",
+      text: "Sammen seilte de over hav, lot håret flagre i vinden på forblåste strender og samlet solnedganger, én etter én. Hvert eventyr la en ny side til historien deres. Og en kveld gikk den unge mannen ned på kne og stilte spørsmålet. Prinsessens øyne lyste: «Ja!»",
+    },
   },
   {
     scene: "royal",

@@ -698,3 +698,14 @@ main {
   .open-cta p:not(.cover-date) { display: none; }
   .open-btn { padding: 10px 24px; font-size: 18px; }
 }
+
+/* ---------- language switch ---------- */
+.lang {
+  position: fixed; z-index: 30; top: calc(16px + env(safe-area-inset-top)); right: 64px;
+  display: flex; height: 40px; padding: 3px; border-radius: 999px;
+  border: 1px solid rgba(233, 220, 196, .35); background: rgba(20, 15, 10, .55);
+}
+.lang button { min-width: 34px; border-radius: 999px; font: 700 13px "Cormorant Garamond", serif; letter-spacing: .06em; opacity: .6; }
+.lang button.on { background: rgba(227, 194, 122, .9); color: #2a1a08; opacity: 1; }
+.lang { transition: opacity .4s ease; }
+.lang.hide { opacity: 0; pointer-events: none; }

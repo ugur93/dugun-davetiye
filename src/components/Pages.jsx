@@ -4,7 +4,8 @@ import { INK } from "./Characters.jsx";
 import { SCENES } from "./Scenes.jsx";
 import { STORY, WEDDING } from "../content.js";
 import { Countdown, downloadIcs, googleCalendarUrl, openRsvp, rsvpAvailable } from "./Extras.jsx";
-import { greetingName, isSen, useGuest } from "../guest.js";
+import { greetingName, isPlural, isSen, useGuest } from "../guest.js";
+import { pick, useLang, useTx } from "../i18n.js";
 
 const GOLD = "#e3c27a";
 const RED = "#b8352c";
@@ -172,12 +173,13 @@ function Illustration({ chapter }) {
 
 /* ---------- pages ---------- */
 function StoryPage({ chapter }) {
-  const [first, ...rest] = chapter.text;
+  const l = useLang();
+  const [first, ...rest] = pick(chapter, "text", l);
   return (
     <>
       <BandTop />
       <div className="body">
-        <h3 className="chapter">{chapter.title}</h3>
+        <h3 className="chapter">{pick(chapter, "title", l)}</h3>
         <p className="story"><Dropcap letter={first} />{rest.join("")}</p>
       </div>
       <div className="scene"><Illustration chapter={chapter} /></div>
@@ -187,14 +189,15 @@ function StoryPage({ chapter }) {
 }
 
 function FinalePage({ chapter }) {
+  const no = useLang() === "no";
   return (
     <>
       <BandTop />
       <div className="finale-head">
-        <Dropcap letter="V" />
+        <Dropcap letter={no ? "O" : "V"} />
         <div className="lead">
-          <span className="red">e Sonsuza Kadar</span>
-          <span className="blue">Mutlu Yaşadılar.</span>
+          <span className="red">{no ? "g de levde lykkelig" : "e Sonsuza Kadar"}</span>
+          <span className="blue">{no ? "alle sine dager." : "Mutlu Yaşadılar."}</span>
         </div>
         <QrBox />
       </div>
@@ -219,18 +222,20 @@ const stop = (e) => e.stopPropagation();
 function InvitePage() {
   const W = WEDDING;
   const g = useGuest();
+  const t = useTx();
+  const l = useLang();
   const name = greetingName(g);
-  const [first, ...rest] = W.event;
+  const [first, ...rest] = pick(W, "event", l);
   return (
     <>
       <BandTop />
       <Swallow className="bird b1" flip />
       <Swallow className="bird b2" flip />
       <div className="invite-head">
-        {name && <div className="greeting">Sevgili {name},</div>}
+        {name && <div className="greeting">{t("Sevgili", "Kjære")} {name},</div>}
         <div className="line1"><Dropcap letter={first} color={GREEN} /><span className="red">{rest.join("")}</span></div>
-        <div className="blue">{isSen(g) ? "seni de yanımızda görmek" : "sizleri de yanımızda görmek"}</div>
-        <div className="red">masalımızın en tatlı dileği.</div>
+        <div className="blue">{t(isSen(g) ? "seni de yanımızda görmek" : "sizleri de yanımızda görmek", isPlural(g) ? "å ha dere hos oss" : "å ha deg hos oss")}</div>
+        <div className="red">{t("masalımızın en tatlı dileği.", "er eventyrets kjæreste ønske.")}</div>
         <div className="divider">
           <GoldFlower size={14} /><Lozenge /><GoldFlower size={14} /><Lozenge /><GoldFlower size={14} />
         </div>
@@ -249,15 +254,15 @@ function InvitePage() {
           <Tile frame={RED}>
             <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="1.5" fill="#fbf3dc" stroke={INK} /><path d="M4 10h16" stroke={INK} /><path d="M8 4v4M16 4v4" stroke={INK} strokeWidth="1.6" /><path d="M8 17l1-4 3 2 3-2 1 4z" fill={GOLD} stroke={INK} strokeWidth=".6" /></svg>
           </Tile>
-          <div>{W.dateText}<br />{W.timeText}</div>
+          <div>{pick(W, "dateText", l)}<br />{pick(W, "timeText", l)}</div>
         </li>
         <li>
           <Tile frame={GREEN}>
             <svg viewBox="0 0 24 24"><path d="M12 3a6.5 6.5 0 0 0-6.5 6.5c0 4.9 6.5 12 6.5 12s6.5-7.1 6.5-12A6.5 6.5 0 0 0 12 3z" fill={RED} stroke={INK} /><circle cx="12" cy="9.5" r="2.4" fill="#fbf3dc" /></svg>
           </Tile>
           <button className="venue-link" onClick={(e) => { e.stopPropagation(); goToMap(); }}>
-            Yer: {W.venue}
-            <small>Yol tarifi ve harita ›</small>
+            {t("Yer", "Sted")}: {W.venue}
+            <small>{t("Yol tarifi ve harita ›", "Veibeskrivelse og kart ›")}</small>
           </button>
         </li>
         <li>
@@ -265,8 +270,8 @@ function InvitePage() {
             <svg viewBox="0 0 20 22"><path d={FLEUR} fill={RED} stroke={RED} strokeWidth="1.2" strokeLinejoin="round" /></svg>
           </Tile>
           <div>
-            Adres: {W.address}{" "}
-            <a className="maplink" href={W.mapsUrl} target="_blank" rel="noopener noreferrer" onClick={stop}>(haritada aç)</a>
+            {t("Adres", "Adresse")}: {W.address}{" "}
+            <a className="maplink" href={W.mapsUrl} target="_blank" rel="noopener noreferrer" onClick={stop}>{t("(haritada aç)", "(åpne i kart)")}</a>
           </div>
         </li>
       </ul>
@@ -277,19 +282,21 @@ function InvitePage() {
 
 function MapPage() {
   const W = WEDDING;
+  const t = useTx();
+  const l = useLang();
   const apple = `https://maps.apple.com/?q=${encodeURIComponent("Seyirtepe Düğün")}&address=${encodeURIComponent(W.address)}`;
   return (
     <>
       <BandTop />
-      <h3 className="chapter map-title">Masal diyarının haritası</h3>
+      <h3 className="chapter map-title">{t("Masal diyarının haritası", "Kart over eventyrlandet")}</h3>
       <div className="scene map-scene"><Illustration chapter={{ scene: "map", image: W.map }} /></div>
       <div className="map-info">
         <p className="map-place"><b>{W.venue}</b><br />{W.address}</p>
-        <p className="map-dir">{W.directions}</p>
+        <p className="map-dir">{pick(W, "directions", l)}</p>
         <div className="actions travel-actions" onClick={stop}>
-          <a className="act" href={W.mapsUrl} target="_blank" rel="noopener noreferrer">Google Haritalar</a>
-          <a className="act" href={apple} target="_blank" rel="noopener noreferrer">Apple Haritalar</a>
-          <a className="act" href={W.venueUrl} target="_blank" rel="noopener noreferrer">Mekânın sitesi</a>
+          <a className="act" href={W.mapsUrl} target="_blank" rel="noopener noreferrer">{t("Google Haritalar", "Google Maps")}</a>
+          <a className="act" href={apple} target="_blank" rel="noopener noreferrer">{t("Apple Haritalar", "Apple Kart")}</a>
+          <a className="act" href={W.venueUrl} target="_blank" rel="noopener noreferrer">{t("Mekânın sitesi", "Stedets nettside")}</a>
         </div>
       </div>
       <BandBottom />
@@ -300,30 +307,34 @@ function MapPage() {
 
 
 function CelebratePage() {
-  const W = WEDDING;
   const g = useGuest();
+  const t = useTx();
+  const du = !isPlural(g);
   const name = greetingName(g);
   const answered = g.info?.yanit;
   return (
     <>
       <BandTop />
       <div className="celebrate">
-        <h3 className="chapter">{name ? `Sevgili ${name},` : "Bu masalda siz de olur musunuz?"}</h3>
-        <p className="cel-sub">Birlikte yazacağımız nice mutlu günün ilkine</p>
+        <h3 className="chapter">{name ? `${t("Sevgili", "Kjære")} ${name},` : t("Bu masalda siz de olur musunuz?", "Blir dere med i eventyret?")}</h3>
+        <p className="cel-sub">{t("Birlikte yazacağımız nice mutlu günün ilkine", "Det er bare")}</p>
         <Countdown />
-        <p className="cel-sub">kaldı</p>
+        <p className="cel-sub">{t("kaldı", "igjen til den første av mange lykkelige dager")}</p>
         <div className="actions" onClick={stop}>
           {rsvpAvailable(g) && (
             <button className="act primary" onClick={openRsvp}>
-              {isSen(g)
-                ? answered ? "Yanıtın alındı ✓ · değiştir" : "Katılımını bildir"
-                : answered ? "Yanıtınız alındı ✓ · değiştir" : "Katılımınızı bildirin"}
+              {t(
+                isSen(g)
+                  ? answered ? "Yanıtın alındı ✓ · değiştir" : "Katılımını bildir"
+                  : answered ? "Yanıtınız alındı ✓ · değiştir" : "Katılımınızı bildirin",
+                answered ? `${du ? "Svaret ditt" : "Svaret deres"} er mottatt ✓ · endre` : "Svar på invitasjonen"
+              )}
             </button>
           )}
-          <button className="act" onClick={downloadIcs}>Takvime ekle</button>
-          <a className="act" href={googleCalendarUrl()} target="_blank" rel="noopener noreferrer">Google Takvim</a>
+          <button className="act" onClick={downloadIcs}>{t("Takvime ekle", "Legg i kalenderen")}</button>
+          <a className="act" href={googleCalendarUrl()} target="_blank" rel="noopener noreferrer">{t("Google Takvim", "Google Kalender")}</a>
         </div>
-        <div className="ever">{isSen(g) ? "Gel, masalın devamını birlikte yazalım." : "Gelin, masalın devamını birlikte yazalım."}</div>
+        <div className="ever">{t(isSen(g) ? "Gel, masalın devamını birlikte yazalım." : "Gelin, masalın devamını birlikte yazalım.", "Kom, la oss skrive resten av eventyret sammen.")}</div>
       </div>
       <BandBottom />
     </>
@@ -350,11 +361,12 @@ function packMessages(messages) {
 }
 
 function GuestbookPage({ messages, first }) {
+  const t = useTx();
   return (
     <>
       <BandTop />
-      <h3 className="chapter gb-title">Dilek Defteri</h3>
-      {first && <p className="gb-sub">Sevdiklerimizin masalımıza serptiği dilekler</p>}
+      <h3 className="chapter gb-title">{t("Dilek Defteri", "Ønskeboken")}</h3>
+      {first && <p className="gb-sub">{t("Sevdiklerimizin masalımıza serptiği dilekler", "Ønsker våre kjære har strødd over eventyret vårt")}</p>}
       <div className="notes">
         {messages.map((m, i) => (
           <figure key={i} className={`note n${i % 3}`}>
@@ -370,22 +382,26 @@ function GuestbookPage({ messages, first }) {
 
 function WriteToUsPage() {
   const g = useGuest();
+  const t = useTx();
   const sen = isSen(g);
+  const du = !isPlural(g);
   return (
     <>
       <BandTop />
       <div className="celebrate">
-        <h3 className="chapter">{sen ? "Bir dilek de sen bırak" : "Bir dilek de siz bırakın"}</h3>
+        <h3 className="chapter">{t(sen ? "Bir dilek de sen bırak" : "Bir dilek de siz bırakın", du ? "Legg igjen et ønske, du også" : "Legg igjen et ønske, dere også")}</h3>
         <p className="cel-sub">
-          {sen ? "Katılımını bildirirken bize bir dilek fısılda;" : "Katılımınızı bildirirken bize bir dilek fısıldayın;"}
-          {" "}en güzelleri bu sayfalara mürekkeple işlenecek.
+          {t(
+            (sen ? "Katılımını bildirirken bize bir dilek fısılda;" : "Katılımınızı bildirirken bize bir dilek fısıldayın;") + " en güzelleri bu sayfalara mürekkeple işlenecek.",
+            `Hvisk oss et ønske når ${du ? "du" : "dere"} svarer på invitasjonen; de vakreste blir skrevet med blekk på disse sidene.`
+          )}
         </p>
         {rsvpAvailable(g) && (
           <div className="actions" onClick={stop}>
-            <button className="act primary" onClick={openRsvp}>Dilek bırak</button>
+            <button className="act primary" onClick={openRsvp}>{t("Dilek bırak", "Legg igjen et ønske")}</button>
           </div>
         )}
-        <div className="ever">…ve sonsuza kadar mutlu yaşadılar.</div>
+        <div className="ever">{t("…ve sonsuza kadar mutlu yaşadılar.", "…og de levde lykkelig alle sine dager.")}</div>
       </div>
       <BandBottom />
     </>

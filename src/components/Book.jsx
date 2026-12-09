@@ -2,12 +2,14 @@ import { useEffect, useRef } from "react";
 import { PageFlip } from "page-flip";
 import { WEDDING } from "../content.js";
 import { coverCreak, pageFlip, unlockSfx } from "../sound.js";
+import { useTx } from "../i18n.js";
 
 // page-flip indices: 0 = cover, then pages[i] is page i + 1, so spread n
 // shows pages 2n-1 (left) and 2n (right); the last index is the back cover.
 const spreadToIndex = (s) => (s ? 2 * s - 1 : 0);
 
 function Cover() {
+  const t = useTx();
   return (
     <div className="cover-front">
       <div className="emboss" />
@@ -22,11 +24,21 @@ function Cover() {
             <img src={import.meta.env.BASE_URL + WEDDING.cover} alt="" draggable="false" />
           </div>
         )}
-        <p>Bir varmış, bir yokmuş…</p>
+        <p>{t("Bir varmış, bir yokmuş…", "Det var en gang …")}</p>
         <svg className="orn" viewBox="0 0 120 16" fill="none" stroke="currentColor" strokeWidth="1.2" style={{ marginTop: "2cqw" }}>
           <path d="M2 8c20 0 28-6 40-6s14 6 18 6 6-6 18-6 20 6 40 6" />
         </svg>
       </div>
+    </div>
+  );
+}
+
+function BackCover() {
+  const t = useTx();
+  return (
+    <div className="cover-front back-cover">
+      <div className="emboss" />
+      <div className="cover-text"><p>{t("…ve sonsuza kadar", "…og de levde lykkelig")}<br />{t("mutlu yaşadılar.", "alle sine dager.")}</p></div>
     </div>
   );
 }
@@ -133,12 +145,7 @@ export default function Book({ pages, spread, zoomed, fast, onOpen, onZoom, onTa
             <div className={`page ${i % 2 ? "right" : "left"}`}><Content /></div>
           </div>
         ))}
-        <div className="pf-page" data-density="hard">
-          <div className="cover-front back-cover">
-            <div className="emboss" />
-            <div className="cover-text"><p>…ve sonsuza kadar<br />mutlu yaşadılar.</p></div>
-          </div>
-        </div>
+        <div className="pf-page" data-density="hard"><BackCover /></div>
       </div>
     </div>
   );
