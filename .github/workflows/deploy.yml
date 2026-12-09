@@ -1,9 +1,15 @@
 name: Deploy to GitHub Pages
 
+# One Pages site holds two versions:
+#   /dugun-davetiye/       → the main branch (the invitation guests already have)
+#   /dugun-davetiye/yeni/  → the trial branch below (guided "story mode")
 on:
   push:
-    branches: [main]
+    branches: [main, claude/pensive-mendel-u6ljiz]
   workflow_dispatch:
+
+env:
+  TRIAL_BRANCH: claude/pensive-mendel-u6ljiz
 
 permissions:
   contents: read
@@ -19,15 +25,37 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: live
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TRIAL_BRANCH }}
+          path: yeni
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version-file: live/.nvmrc
           cache: npm
-      - run: npm ci
-      - run: npm run build
+          cache-dependency-path: |
+            live/package-lock.json
+            yeni/package-lock.json
+      - name: Build main (site root)
+        working-directory: live
+        run: npm ci && npm run build
+      - name: Build trial version (/yeni/)
+        working-directory: yeni
+        run: npm ci && BASE=/dugun-davetiye/yeni/ npm run build
+      - name: Combine
+        run: |
+          mkdir site
+          cp -r live/dist/. site/
+          cp -r yeni/dist site/yeni
+          # Pages serves the root 404.html for unknown paths; send /yeni/… links
+          # (e.g. a reload on /yeni/sayfa/2) back to the trial version.
+          sed -i 's#<head>#<head><script>if(location.pathname.indexOf("/dugun-davetiye/yeni/")===0)location.replace("/dugun-davetiye/yeni/"+location.search)</script>#' site/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site
 
   deploy:
     needs: build

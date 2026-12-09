@@ -5,7 +5,7 @@ import { buildPages, mapSpread } from "./components/Pages.jsx";
 import { apiEnabled, apiGet } from "./api.js";
 import { greetingName, useGuest } from "./guest.js";
 import Background, { bgReady } from "./components/Background.jsx";
-import { Rsvp } from "./components/Extras.jsx";
+import { Rsvp, confetti, rsvpAvailable } from "./components/Extras.jsx";
 import { WEDDING } from "./content.js";
 import { setSfxMuted, unlockSfx } from "./sound.js";
 
@@ -52,7 +52,15 @@ export default function Invitation() {
   const [zoomFit, setZoomFit] = useState({ s: 2, dy: 0 });
   const pendingSide = useRef(null);
   const focusRef = useRef(null);
-  const [rotateHint, setRotateHint] = useState(false);
+  // Story mode: the book zooms in on one page at a time and turns by itself.
+  const [auto, setAuto] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [hidden, setHidden] = useState(false); // tab in the background
+  const [coach, setCoach] = useState(false); // one-time "how it works" tip
+  const [finished, setFinished] = useState(false);
+  const storyStarted = useRef(false);
+  const autoOpened = useRef(false);
+  const lastTurn = useRef(0);
   // "Yer" on the invitation rolls the book to the map; remember where to return.
   const [returnTo, setReturnTo] = useState(null);
   const roll = useRef(null); // { target, dir } while pages are rolling
@@ -96,21 +104,9 @@ export default function Invitation() {
     pendingSide.current = null;
   }, [spread]);
 
-  // First time the book opens on a portrait phone, suggest turning it sideways.
-  useEffect(() => {
-    if (!spread || !matchMedia("(max-aspect-ratio: 4/5) and (max-width: 600px)").matches) return;
-    try {
-      if (sessionStorage.getItem("rotateHint")) return;
-      sessionStorage.setItem("rotateHint", "1");
-    } catch {}
-    const show = setTimeout(() => setRotateHint(true), 1600);
-    const hide = setTimeout(() => setRotateHint(false), 7000);
-    return () => { clearTimeout(show); clearTimeout(hide); };
-  }, [spread > 0]);
-
   // Zoom so one page fills the space between the top buttons and the
   // arrows at the bottom, centred in that space.
-  const TOP = 64, BOTTOM = 84;
+  const TOP = 76, BOTTOM = 150;
   const measureZoom = () => {
     const el = focusRef.current;
     const w = el?.offsetWidth;
@@ -130,8 +126,39 @@ export default function Invitation() {
     measureZoom();
     setSide(pageIndex % 2);
     setZoomed(true);
-    setRotateHint(false);
   };
+
+  // Start story mode once the book has opened (after the cover animation),
+  // or right away when the visitor arrives on a page link.
+  const startStory = (delay) => {
+    if (storyStarted.current) return;
+    storyStarted.current = true;
+    setTimeout(() => {
+      zoomTo(0);
+      setAuto(true);
+      setPaused(false);
+      setCoach(true);
+    }, delay);
+  };
+  useEffect(() => {
+    if (phase === "book" && spread > 0) startStory(spread === 1 ? 1900 : 900);
+  }, [phase, spread > 0]);
+  useEffect(() => {
+    if (!coach) return;
+    const t = setTimeout(() => setCoach(false), 7000);
+    return () => clearTimeout(t);
+  }, [coach]);
+  useEffect(() => {
+    const on = () => setHidden(document.hidden);
+    document.addEventListener("visibilitychange", on);
+    return () => document.removeEventListener("visibilitychange", on);
+  }, []);
+  // Answering the invitation stops the autoplay.
+  useEffect(() => {
+    const on = () => setAuto(false);
+    addEventListener("rsvp:open", on);
+    return () => removeEventListener("rsvp:open", on);
+  }, []);
 
   // Opened straight on a page (e.g. a /sayfa/1 link)? Browsers only allow
   // sound after a tap, so start the music on the first interaction.
@@ -188,6 +215,7 @@ export default function Invitation() {
   };
   const goToMap = () => {
     if (spread === MAP_SPREAD) return;
+    setAuto(false);
     setReturnTo(spread);
     rollTo(MAP_SPREAD);
   };
@@ -206,21 +234,30 @@ export default function Invitation() {
   }, [spread, rolling]);
 
   // While zoomed, step page by page; otherwise spread by spread.
+  const turnedJustNow = () => {
+    if (Date.now() - lastTurn.current < 700) return true;
+    lastTurn.current = Date.now();
+    return false;
+  };
   const next = () => {
     if (!spread) return open();
+    if (turnedJustNow()) return;
     if (zoomed && side === 0) return setSide(1);
-    if (zoomed) pendingSide.current = 0;
+    // set the side together with the turn so no render shows a wrong page index
+    if (zoomed) { pendingSide.current = 0; setSide(0); }
     go(spread + 1);
   };
   const prev = () => {
+    if (turnedJustNow()) return;
     if (zoomed && side === 1) return setSide(0);
-    if (zoomed) pendingSide.current = 1;
+    if (zoomed) { pendingSide.current = 1; setSide(1); }
     go(spread - 1);
   };
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === "Escape") setZoomed(false);
+      if (e.key === "Escape") unzoom();
+      if (e.key === " " && spread) { e.preventDefault(); togglePlay(); }
       if (e.key === "ArrowRight") next();
       if (e.key === "ArrowLeft") prev();
     };
@@ -241,6 +278,45 @@ export default function Invitation() {
 
 
   const last = spread === SPREADS && (!zoomed || side === 1);
+
+  // Which page is in front: index into `pages` (0-based).
+  const pageIdx = spread ? 2 * (spread - 1) + (zoomed ? side : 0) : -1;
+  const Current = pages[pageIdx];
+  const running = auto && zoomed && !paused && !hidden && !rolling && phase === "book";
+
+  // Arriving on the RSVP page ends the autoplay with a little celebration.
+  useEffect(() => {
+    if (!auto || !zoomed || rolling || !Current?.stop) return;
+    setAuto(false);
+    if (!finished) {
+      setFinished(true);
+      setTimeout(() => confetti(80), 900);
+    }
+  }, [pageIdx, auto, zoomed]);
+
+  const unzoom = () => {
+    setZoomed(false);
+    setAuto(false);
+  };
+  const togglePlay = () => {
+    setCoach(false);
+    if (!zoomed) {
+      zoomTo(Math.max(pageIdx, 0));
+      setAuto(true);
+      return setPaused(false);
+    }
+    if (!auto) {
+      setAuto(true);
+      return setPaused(false);
+    }
+    setPaused((p) => !p);
+  };
+  // Zoomed in: a tap on the left quarter of the screen goes back, anywhere else forward.
+  const onPageTap = (x) => {
+    setCoach(false);
+    x < innerWidth * 0.28 ? prev() : next();
+  };
+  const playLabel = !zoomed || !auto ? "Oynat" : paused ? "Devam" : "Durdur";
 
   return (
     <>
@@ -295,7 +371,7 @@ export default function Invitation() {
                 zoomed={zoomed && spread > 0}
                 onOpen={open}
                 onZoom={zoomTo}
-                onUnzoom={() => setZoomed(false)}
+                onTap={onPageTap}
                 onSwipe={(dir) => (dir > 0 ? next() : prev())}
                 fast={rolling}
                 onFlip={onFlipped}
@@ -306,19 +382,71 @@ export default function Invitation() {
       </main>
 
       {!spread && (
-        <button className={`open-cta${phase === "book" ? " show" : ""}`} onClick={open}>
-          Masalı aç
-        </button>
+        <div className={`open-cta${phase === "book" ? " show" : ""}`}>
+          <button className="open-btn" onClick={open}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13" />
+            </svg>
+            Davetiyeyi aç
+          </button>
+          {phase === "book" && !autoOpened.current && (
+            <div className="auto-open">
+              <i onAnimationEnd={() => { autoOpened.current = true; open(); }} />
+            </div>
+          )}
+          <p>Dokunun ya da bekleyin: masal kendiliğinden açılır</p>
+        </div>
       )}
 
-      {/* simple footer: a hint and the directions button; side arrows only for mouse users */}
+      {/* story progress: one segment per page, the current one fills while it is read */}
+      {spread > 0 && zoomed && (
+        <div className="story-bar" aria-hidden="true">
+          {pages.map((P, i) => (
+            <span key={i} className={i < pageIdx ? "done" : ""}>
+              {i === pageIdx && (
+                <i
+                  key={`${pageIdx}-${auto}`}
+                  className={auto && !P.stop ? "run" : "full"}
+                  style={{ "--d": `${P.duration || 9000}ms`, animationPlayState: running ? "running" : "paused" }}
+                  onAnimationEnd={() => auto && next()}
+                />
+              )}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* footer: what to do now, and big page controls everyone can see */}
       <nav className={`ui${spread ? " show" : ""}${zoomed && spread ? " zoomed" : ""}`}>
         <p className="hint">
-          {zoomed
-            ? "Kaydırarak sayfaları gez · küçültmek için dokun"
-            : "Yakından görmek için bir sayfaya dokun"}
+          {!zoomed
+            ? "Okumak için bir sayfaya dokunun"
+            : finished && Current?.stop
+              ? rsvpAvailable(guest) ? "Masalın sonu… katılımınızı bildirmeyi unutmayın" : "Masalın sonu… takviminize eklemeyi unutmayın"
+              : running
+                ? "Sayfalar kendiliğinden çevrilir"
+                : "Durduruldu · devam etmek için ▶"}
         </p>
-        {spread === MAP_SPREAD ? (
+        {spread > 0 && (
+          <div className="controls">
+            <button className="ctl" onClick={() => { setCoach(false); prev(); }} aria-label="Önceki sayfa">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <button className={`ctl play${running ? "" : " off"}`} onClick={togglePlay} aria-label={playLabel}>
+              {running
+                ? <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1" /><rect x="13.5" y="5" width="4" height="14" rx="1" /></svg>
+                : <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></svg>}
+            </button>
+            <button className={`ctl next${last ? " dim" : ""}${!running && !last ? " glow" : ""}`} onClick={() => { setCoach(false); next(); }} disabled={last} aria-label="Sonraki sayfa">
+              İleri
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
+        )}
+        {spread > 0 && (
+          <p className="counter">Sayfa {Math.max(pageIdx, 0) + 1} / {pages.length}</p>
+        )}
+        {!zoomed && (spread === MAP_SPREAD ? (
           <a className="btn" href={WEDDING.mapsUrl} target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 21s-6.5-6.2-6.5-11.5a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.3" /></svg>
             Yol tarifi al
@@ -328,17 +456,19 @@ export default function Invitation() {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 21s-6.5-6.2-6.5-11.5a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.3" /></svg>
             Yol tarifi al
           </button>
-        )}
+        ))}
       </nav>
-      {spread > 0 && (
-        <>
-          <button className="arrow side prev" onClick={prev} aria-label="Önceki sayfa">‹</button>
-          {!last && <button className="arrow side next" onClick={next} aria-label="Sonraki sayfa">›</button>}
-        </>
+
+      {coach && zoomed && spread > 0 && (
+        <div className="coach" onClick={() => setCoach(false)}>
+          <b>Masal kendiliğinden ilerler</b>
+          <span>Beklemek istemezseniz sayfaya dokunun: <em>sağ</em> ileri, <em>sol kenar</em> geri.</span>
+          <span>❚❚ ile durdurabilirsiniz.</span>
+        </div>
       )}
 
       {zoomed && spread > 0 && (
-        <button className="unzoom" onClick={() => setZoomed(false)} aria-label="Kitabın tamamını göster">
+        <button className="unzoom" onClick={unzoom} aria-label="Kitabın tamamını göster">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
             <circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5M8 10.5h5" />
           </svg>
@@ -353,16 +483,6 @@ export default function Invitation() {
           Kaldığın yere dön
         </button>
       )}
-
-      <div className={`rotate-hint${rotateHint ? " show" : ""}`} onClick={() => setRotateHint(false)}>
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round">
-          <rect x="15" y="6" width="18" height="32" rx="3.5" />
-          <path d="M22 33h4" strokeLinecap="round" />
-          <path d="M38 22a14 14 0 0 1-10 17" strokeLinecap="round" />
-          <path d="M25 36l3 3-3 3" strokeLinecap="round" />
-        </svg>
-        <span>Kitabı daha büyük görmek için telefonu yan çevirin</span>
-      </div>
 
       <Rsvp />
     </>

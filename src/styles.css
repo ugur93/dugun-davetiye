@@ -275,12 +275,65 @@ main {
 
 /* ---------- bottom UI ---------- */
 .open-cta {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(44px + env(safe-area-inset-bottom)); z-index: 6;
-  font-style: italic; font-size: 18px; opacity: 0; transition: opacity 1s ease; pointer-events: none;
+  position: fixed; left: 50%; translate: -50% 10px; bottom: calc(30px + env(safe-area-inset-bottom)); z-index: 6;
+  display: grid; justify-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 32px); text-align: center;
+  opacity: 0; transition: opacity 1s ease, translate 1s ease; pointer-events: none;
 }
-.open-cta::before { content: ""; display: block; width: 28px; height: 1px; background: var(--gold); margin: 0 auto 12px; opacity: .7; }
-.open-cta.show { opacity: .9; pointer-events: auto; animation: pulse 2.4s ease-in-out 1.5s infinite; }
-@keyframes pulse { 50% { opacity: .45; } }
+.open-cta.show { opacity: 1; translate: -50% 0; pointer-events: auto; }
+.open-btn {
+  display: inline-flex; align-items: center; gap: 12px; padding: 16px 34px; border-radius: 999px;
+  font: 700 21px "Cormorant Garamond", serif; letter-spacing: .02em; color: #2a1a08;
+  background: linear-gradient(#f0d58e, #c9a13b); border: 1px solid #f6e3ad;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .55), 0 0 0 0 rgba(227, 194, 122, .6);
+  animation: ctaPulse 2.2s ease-out 1.2s infinite;
+}
+.open-btn svg { width: 24px; height: 24px; }
+@keyframes ctaPulse {
+  0% { box-shadow: 0 10px 30px rgba(0, 0, 0, .55), 0 0 0 0 rgba(227, 194, 122, .55); }
+  70%, 100% { box-shadow: 0 10px 30px rgba(0, 0, 0, .55), 0 0 0 18px rgba(227, 194, 122, 0); }
+}
+.auto-open { width: 150px; height: 2px; border-radius: 2px; background: rgba(233, 220, 196, .18); overflow: hidden; }
+.auto-open i { display: block; height: 100%; width: 0; background: var(--gold-2); animation: fillBar 9s linear 1.5s forwards; }
+.open-cta p { font-size: 15px; font-style: italic; opacity: .7; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+@keyframes fillBar { to { width: 100%; } }
+
+/* ---------- story mode ---------- */
+.story-bar {
+  position: fixed; z-index: 31; left: 12px; right: 12px; top: calc(8px + env(safe-area-inset-top));
+  display: flex; gap: 4px; animation: fadeUp .5s ease;
+}
+.story-bar span { flex: 1; height: 3px; border-radius: 3px; background: rgba(233, 220, 196, .25); overflow: hidden; }
+.story-bar span.done { background: rgba(240, 213, 142, .9); }
+.story-bar i { display: block; height: 100%; background: #f0d58e; }
+.story-bar i.full { width: 100%; }
+.story-bar i.run { width: 0; animation: fillBar var(--d) linear forwards; }
+
+.controls {
+  display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 999px;
+  background: rgba(20, 14, 8, .78); border: 1px solid rgba(227, 194, 122, .35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5); backdrop-filter: blur(6px);
+}
+.ctl {
+  height: 52px; min-width: 52px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  color: var(--text); border: 1px solid rgba(233, 220, 196, .25); background: rgba(255, 240, 210, .06);
+}
+.ctl svg { width: 24px; height: 24px; }
+.ctl.play { color: #2a1a08; background: linear-gradient(#f0d58e, #c9a13b); border-color: #f6e3ad; }
+.ctl.play.off { animation: ctaPulse 2.2s ease-out infinite; }
+.ctl.next { padding: 0 14px 0 22px; font: 700 19px "Cormorant Garamond", serif; }
+.ctl.next.glow { border-color: var(--gold); background: rgba(201, 161, 59, .25); }
+.ctl.dim, .ctl:disabled { opacity: .35; cursor: default; }
+.counter { font-size: 14px; opacity: .6; letter-spacing: .05em; margin-top: -6px; }
+
+.coach {
+  position: fixed; z-index: 32; left: 50%; translate: -50% 0; bottom: calc(150px + env(safe-area-inset-bottom));
+  width: min(calc(100vw - 32px), 360px); padding: 14px 18px; display: grid; gap: 4px; text-align: center;
+  background: rgba(20, 14, 8, .92); border: 1px solid var(--gold); border-radius: 14px;
+  color: var(--text); font-size: 16px; line-height: 1.3; box-shadow: 0 12px 34px rgba(0, 0, 0, .6);
+  animation: fadeUp .6s ease .4s both;
+}
+.coach b { font: 700 19px "Almendra", serif; color: var(--gold-2); }
+.coach em { color: var(--gold-2); font-style: normal; font-weight: 700; }
 
 /* simple footer: hint + directions button, no box */
 .ui {
@@ -291,7 +344,6 @@ main {
 .ui.show { opacity: 1; translate: 0 0; }
 .ui.show > * { pointer-events: auto; }
 .hint { font-size: 15px; opacity: .75; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); padding: 0 16px; }
-.ui.zoomed .btn { display: none; }
 .arrow {
   width: 40px; height: 40px; border-radius: 50%; flex: none;
   border: 1px solid rgba(233, 220, 196, .3); background: rgba(20, 15, 10, .5); color: var(--text);
@@ -443,6 +495,9 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; transition-delay: 0s !important; }
+  /* these bars are timers (page turns, cover opening), not decoration */
+  .story-bar i.run { animation-duration: var(--d) !important; }
+  .open-cta .auto-open i { animation-duration: 9s !important; animation-delay: 1.5s !important; }
 }
 
 .book:not(.open) .flip-host { cursor: pointer; }
@@ -496,7 +551,10 @@ main {
   .book { --w: min(calc(100vw - 130px), calc((100svh - 70px) * 1.5)); --closed: 1; }
   .tilt { transform: rotateX(12deg) rotateZ(-2deg); }
   .tilt.open { transform: rotateX(5deg); }
-  .ui { bottom: 8px; gap: 8px; }
+  .ui { bottom: 6px; gap: 4px; }
+  .ui .counter { display: none; }
+  .ctl { height: 40px; min-width: 40px; }
+  .ctl.next { font-size: 16px; }
   .hint { display: none; }
   .ui > .btn { padding: 8px 16px; font-size: 13px; }
   .open-cta { bottom: 10px; }
@@ -609,3 +667,6 @@ main {
 .map-dir { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 3.4cqw; line-height: 1.15; margin: 1cqw 0 1.8cqw; color: #3a2a1a; }
 .map-info .travel-actions { padding: 0; margin: 0; gap: 1.6cqw; }
 .map-info .travel-actions .act { font-size: 3.5cqw; padding: 1.8cqw .4cqw; }
+
+/* in story mode a tap turns the page */
+.tilt.zoomed .page { cursor: pointer; }

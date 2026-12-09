@@ -36,14 +36,14 @@ function Cover() {
  * or turned via the `spread` prop (0 = closed, 1..SPREADS = open spread).
  * A short tap opens the cover, or zooms the tapped page when open.
  */
-export default function Book({ pages, spread, zoomed, fast, onOpen, onZoom, onUnzoom, onSwipe, onFlip }) {
+export default function Book({ pages, spread, zoomed, fast, onOpen, onZoom, onTap, onSwipe, onFlip }) {
   const spreads = pages.length / 2;
   const indexToSpread = (i) => (i === 0 ? 0 : Math.min(Math.ceil(i / 2), spreads));
   const host = useRef(null);
   const root = useRef(null);
   const pf = useRef(null);
   const latest = useRef({});
-  latest.current = { spread, zoomed, onOpen, onZoom, onUnzoom, onSwipe, onFlip };
+  latest.current = { spread, zoomed, onOpen, onZoom, onTap, onSwipe, onFlip };
 
   // While zoomed in on a page, swipes move between pages instead of
   // dragging page corners: keep page-flip from seeing the presses.
@@ -99,7 +99,7 @@ export default function Book({ pages, spread, zoomed, fast, onOpen, onZoom, onUn
   }, [spread]);
 
   // A tap opens the book or zooms in on the tapped page; when zoomed, a tap
-  // zooms back out and a horizontal swipe moves to the next/previous page.
+  // turns the page (left edge: back) and a horizontal swipe moves to the next/previous page.
   const down = useRef(null);
   const onPointerDown = (e) => {
     unlockSfx(); // a drag can open the book too
@@ -114,7 +114,7 @@ export default function Book({ pages, spread, zoomed, fast, onOpen, onZoom, onUn
     if (L.zoomed && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) return L.onSwipe(dx < 0 ? 1 : -1);
     if (Math.hypot(dx, dy) > 8 || Date.now() - d.t > 500) return;
     if (e.target.closest("a, button")) return;
-    if (L.zoomed) return L.onUnzoom();
+    if (L.zoomed) return L.onTap(e.clientX); // story mode: tap = next / previous page
     const { spread: s, onOpen: open, onZoom: zoom } = L;
     if (!s) return open();
     if (pf.current?.getState() !== "read") return;

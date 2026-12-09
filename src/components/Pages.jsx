@@ -395,14 +395,25 @@ function WriteToUsPage() {
 // Book content in reading order: [left, right] for each spread. After the
 // invitation comes the map (left) with the countdown (right); guestbook pages
 // (if any messages are approved) follow at the end.
+// Story mode: how long each page stays before the book turns by itself
+// (a relaxed reading pace, ~14 letters a second, plus time to look at the picture).
+const readMs = (chars, extra = 4000) => Math.round(Math.min(Math.max(chars / 14 * 1000 + extra, 7000), 26000));
+
 const storyPages = STORY.map((chapter) => {
   const P = () => (chapter.finale ? <FinalePage chapter={chapter} /> : <StoryPage chapter={chapter} />);
+  P.duration = chapter.finale ? 9000 : readMs((chapter.title + chapter.text).length);
   return P;
 });
+InvitePage.duration = 15000;
+MapPage.duration = 11000;
+CelebratePage.duration = 9000;
+CelebratePage.stop = true; // autoplay ends on the RSVP page
+WriteToUsPage.duration = 9000;
 
 export function buildPages(messages = []) {
   const book = packMessages(messages).map((list, i) => {
     const P = () => <GuestbookPage messages={list} first={i === 0} />;
+    P.duration = readMs(list.reduce((n, m) => n + m.mesaj.length + m.isim.length, 0), 3000);
     return P;
   });
   if (book.length % 2) book.push(WriteToUsPage);
