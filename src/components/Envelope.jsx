@@ -124,7 +124,7 @@ export default function Envelope({ show, ready, name, sen, plural, onTurn, onPro
           </div>
         </div>
         <button className="lily" onClick={() => turn(true)} disabled={!ready || open} aria-label={t("Çiçeği çevir ve davetiyeyi gör", "Snu blomsten og se invitasjonen")}>
-          <Lily />
+          <img src={`${import.meta.env.BASE_URL}resimler/lilyum.webp`} alt="" draggable="false" />
         </button>
         <span className="eyelet" aria-hidden="true" />
       </div>
