@@ -83,7 +83,7 @@ export function Lily() {
 
 const TURN_MS = 1300;
 const STAY_MS = 6000; // the opened card waits this long before the book comes
-const CLOSED_SCALE = 1.15; // closed, the flower is drawn a bit bigger to cover the card
+const CLOSED_SCALE = 1.244; // closed, the flower is drawn a bit bigger to cover the card
 
 // How far the flower has been turned (0 = closed, 1 = open) for a turn of `d` degrees.
 const progress = (d) => Math.min(Math.abs(d), 180) / 180;
@@ -95,7 +95,7 @@ export default function Envelope({ show, ready, name, sen, plural, onTurn, onPro
   const [stage, setStage] = useState("closed"); // closed → turning → turned → leaving
   // The lily can also be turned by hand: drag it round its pin.
   const [turnDeg, setTurnDeg] = useState(0);
-  const [mode, setMode] = useState("idle"); // idle (coming in, swaying) | drag | anim | rest (swaying)
+  const [mode, setMode] = useState("idle"); // idle (swaying) | drag | held (left part-way) | anim
   const drag = useRef(null);
   const pin = useRef(null);
   const timers = useRef([]);
@@ -124,46 +124,41 @@ export default function Envelope({ show, ready, name, sen, plural, onTurn, onPro
   const onDown = (e) => {
     if (stage !== "closed" || !ready) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    drag.current = { a0: angleAt(e), last: angleAt(e), d: 0, x: e.clientX, y: e.clientY, moved: false, v: 0, tm: e.timeStamp };
+    const a = angleAt(e);
+    drag.current = { last: a, d: turnDeg, x: e.clientX, y: e.clientY, moved: false };
   };
   const onMove = (e) => {
     const g = drag.current;
     if (!g) return;
-    if (!g.moved && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 8) return;
+    if (!g.moved && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 10) return;
     if (!g.moved) { g.moved = true; setMode("drag"); }
     const a = angleAt(e);
     let step = a - g.last;
     if (step > 180) step -= 360;
     if (step < -180) step += 360;
     g.last = a;
-    g.d = Math.max(-200, Math.min(200, g.d + step));
-    const dt = Math.max(1, e.timeStamp - g.tm);
-    g.v = step / dt; // degrees per ms, for a flick
-    g.tm = e.timeStamp;
+    g.d = Math.max(-180, Math.min(180, g.d + step));
     setTurnDeg(g.d);
+    // all the way round: the card opens
+    if (Math.abs(g.d) >= 172) { drag.current = null; turn(true, g.d); }
   };
   const onUp = () => {
     const g = drag.current;
     drag.current = null;
     if (!g) return;
-    if (!g.moved) return turn(true); // a tap
-    const flick = Math.abs(g.v) > 0.4 && Math.sign(g.v) === Math.sign(g.d);
-    if (progress(g.d) > 0.45 || flick) return turn(true, g.d);
-    // not far enough: let it fall back
-    setMode("anim");
-    setTurnDeg(0);
-    later(() => setMode("rest"), 1300);
+    if (!g.moved) return turn(true, turnDeg || 1); // a tap turns it by itself
+    setMode(g.d === 0 ? "idle" : "held"); // stays where it was left
   };
 
   const p = stage === "closed" ? progress(turnDeg) : 1;
-  const lilyStyle = mode === "idle" || mode === "rest" ? undefined : { transform: lilyTransform(turnDeg) };
+  const lilyStyle = mode === "idle" ? undefined : { transform: lilyTransform(turnDeg) };
   const invited = t(sen ? "Düğünümüze davetlisin" : "Düğünümüze davetlisiniz", plural ? "Dere er invitert til bryllupet vårt" : "Du er invitert til bryllupet vårt");
   const open = stage !== "closed";
   return (
     <div className={`place-scene ${stage}${mode === "drag" ? " dragging" : ""}${show ? "" : " hide"}`}>
       <div className="place-wrap">
         <div className="place-card" onClick={() => (stage === "closed" ? turn(true) : stage === "turned" && proceed(true))}>
-          <div className="pc-body" aria-hidden={!open} style={mode === "drag" ? { opacity: p, filter: `blur(${(1 - p) * 4}px)`, transition: "none" } : undefined}>
+          <div className="pc-body" aria-hidden={!open} style={mode === "drag" || mode === "held" ? { opacity: p, filter: `blur(${(1 - p) * 4}px)`, transition: "none" } : undefined}>
             <h2>{WEDDING.bride}<em>&amp;</em>{WEDDING.groom}</h2>
             <svg className="pc-orn" viewBox="0 0 120 12" aria-hidden="true">
               <path d="M4 6h44M72 6h44" stroke="#8a5a6e" strokeWidth=".8" />
@@ -199,7 +194,7 @@ export default function Envelope({ show, ready, name, sen, plural, onTurn, onPro
               </svg>
               {t("Davetiyeyi görmek için çiçeği çevirin", "Snu blomsten for å se invitasjonen")}
             </p>
-            {ready && <div className="auto-open"><i onAnimationEnd={() => turn(false)} /></div>}
+            {ready && mode === "idle" && <div className="auto-open"><i onAnimationEnd={() => turn(false)} /></div>}
           </>
         )}
         {(stage === "turned" || stage === "leaving") && (
