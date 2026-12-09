@@ -81,21 +81,34 @@ export function Lily() {
   );
 }
 
-const TURN_MS = 1500;
+const TURN_MS = 1300;
 const STAY_MS = 6000; // the opened card waits this long before the book comes
+const CLOSED_SCALE = 1.15; // closed, the flower is drawn a bit bigger to cover the card
+
+// How far the flower has been turned (0 = closed, 1 = open) for a turn of `d` degrees.
+const progress = (d) => Math.min(Math.abs(d), 180) / 180;
+const lilyTransform = (d) => `rotate(${180 + d}deg) scale(${CLOSED_SCALE + (1 - CLOSED_SCALE) * progress(d)})`;
 
 export default function Envelope({ show, ready, name, sen, plural, onTurn, onProceed }) {
   const t = useTx();
   const l = useLang();
   const [stage, setStage] = useState("closed"); // closed → turning → turned → leaving
+  // The lily can also be turned by hand: drag it round its pin.
+  const [turnDeg, setTurnDeg] = useState(0);
+  const [mode, setMode] = useState("idle"); // idle (coming in, swaying) | drag | anim | rest (swaying)
+  const drag = useRef(null);
+  const pin = useRef(null);
   const timers = useRef([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
 
-  const turn = (byTap) => {
+  // Finish the turn from wherever the flower is, in the direction it was going.
+  const turn = (byTap, from = 0) => {
     if (stage !== "closed" || !ready) return;
     onTurn(byTap);
     setStage("turning");
+    setMode("anim");
+    setTurnDeg(from < 0 ? -180 : 180);
     later(() => setStage("turned"), TURN_MS);
   };
   const proceed = (byTap) => {
@@ -104,13 +117,53 @@ export default function Envelope({ show, ready, name, sen, plural, onTurn, onPro
     onProceed(byTap);
   };
 
+  const angleAt = (e) => {
+    const r = pin.current.getBoundingClientRect();
+    return (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI;
+  };
+  const onDown = (e) => {
+    if (stage !== "closed" || !ready) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    drag.current = { a0: angleAt(e), last: angleAt(e), d: 0, x: e.clientX, y: e.clientY, moved: false, v: 0, tm: e.timeStamp };
+  };
+  const onMove = (e) => {
+    const g = drag.current;
+    if (!g) return;
+    if (!g.moved && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 8) return;
+    if (!g.moved) { g.moved = true; setMode("drag"); }
+    const a = angleAt(e);
+    let step = a - g.last;
+    if (step > 180) step -= 360;
+    if (step < -180) step += 360;
+    g.last = a;
+    g.d = Math.max(-200, Math.min(200, g.d + step));
+    const dt = Math.max(1, e.timeStamp - g.tm);
+    g.v = step / dt; // degrees per ms, for a flick
+    g.tm = e.timeStamp;
+    setTurnDeg(g.d);
+  };
+  const onUp = () => {
+    const g = drag.current;
+    drag.current = null;
+    if (!g) return;
+    if (!g.moved) return turn(true); // a tap
+    const flick = Math.abs(g.v) > 0.4 && Math.sign(g.v) === Math.sign(g.d);
+    if (progress(g.d) > 0.45 || flick) return turn(true, g.d);
+    // not far enough: let it fall back
+    setMode("anim");
+    setTurnDeg(0);
+    later(() => setMode("rest"), 1300);
+  };
+
+  const p = stage === "closed" ? progress(turnDeg) : 1;
+  const lilyStyle = mode === "idle" || mode === "rest" ? undefined : { transform: lilyTransform(turnDeg) };
   const invited = t(sen ? "Düğünümüze davetlisin" : "Düğünümüze davetlisiniz", plural ? "Dere er invitert til bryllupet vårt" : "Du er invitert til bryllupet vårt");
   const open = stage !== "closed";
   return (
-    <div className={`place-scene ${stage}${show ? "" : " hide"}`}>
+    <div className={`place-scene ${stage}${mode === "drag" ? " dragging" : ""}${show ? "" : " hide"}`}>
       <div className="place-wrap">
         <div className="place-card" onClick={() => (stage === "closed" ? turn(true) : stage === "turned" && proceed(true))}>
-          <div className="pc-body" aria-hidden={!open}>
+          <div className="pc-body" aria-hidden={!open} style={mode === "drag" ? { opacity: p, filter: `blur(${(1 - p) * 4}px)`, transition: "none" } : undefined}>
             <h2>{WEDDING.bride}<em>&amp;</em>{WEDDING.groom}</h2>
             <svg className="pc-orn" viewBox="0 0 120 12" aria-hidden="true">
               <path d="M4 6h44M72 6h44" stroke="#8a5a6e" strokeWidth=".8" />
@@ -123,10 +176,19 @@ export default function Envelope({ show, ready, name, sen, plural, onTurn, onPro
             <p className="pc-date">{pick(WEDDING, "dateText", l)} · {WEDDING.city}</p>
           </div>
         </div>
-        <button className="lily" onClick={() => turn(true)} disabled={!ready || open} aria-label={t("Çiçeği çevir ve davetiyeyi gör", "Snu blomsten og se invitasjonen")}>
+        <button
+          className={`lily ${mode}`}
+          style={lilyStyle}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+          onClick={(e) => e.detail === 0 && turn(true)}
+          disabled={!ready || open}
+          aria-label={t("Çiçeği çevir ve davetiyeyi gör", "Snu blomsten og se invitasjonen")}>
           <img src={`${import.meta.env.BASE_URL}resimler/lilyum.webp`} alt="" draggable="false" />
         </button>
-        <span className="eyelet" aria-hidden="true" />
+        <span className="eyelet" ref={pin} aria-hidden="true" />
       </div>
       <div className="place-foot">
         {stage === "closed" && (
