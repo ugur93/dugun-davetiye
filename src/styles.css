@@ -790,10 +790,11 @@ main {
 @keyframes lilyIn { from { opacity: 0; transform: rotate(170deg) scale(1.1); } }
 @keyframes lilySway { 0%, 100% { transform: rotate(177deg) scale(1.193); } 50% { transform: rotate(183deg) scale(1.193); } }
 /* dragged by hand, or finishing / falling back after a drag or a tap */
-.lily.drag, .lily.anim, .lily.held { animation: none; }
+.lily.drag, .lily.anim, .lily.spin { animation: none; }
 .lily.drag { cursor: grabbing; }
 .place-scene.dragging .auto-open i { animation-play-state: paused; }
 .lily.anim { transition: transform 1.3s cubic-bezier(.3, 1.25, .5, 1); }
+.lily.spin { transition: transform 1.7s cubic-bezier(.55, 0, .3, 1.12); }
 .eyelet {
   position: absolute; z-index: 3; left: 50%; top: calc(var(--w) * .80); width: calc(var(--w) * .045); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
   background: radial-gradient(circle, #e8dfe9 0 28%, #f3dfa2 34%, #c9a24b 55%, #8a6a25 78%, #c9a24b 100%);

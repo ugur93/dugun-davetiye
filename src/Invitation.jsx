@@ -113,7 +113,7 @@ export default function Invitation() {
 
   // Zoom so one page fills the space between the top buttons and the
   // arrows at the bottom, centred in that space.
-  const TOP = 76, BOTTOM = 150;
+  const TOP = 76, BOTTOM = 128;
   const measureZoom = () => {
     const el = focusRef.current;
     const w = el?.offsetWidth;
@@ -476,19 +476,18 @@ export default function Invitation() {
 
       {/* footer: what to do now, and big page controls everyone can see */}
       <nav className={`ui${spread ? " show" : ""}${zoomed && spread ? " zoomed" : ""}`}>
-        <p className="hint">
-          {!zoomed
+        {(() => {
+          const hint = !zoomed
             ? t("Okumak için bir sayfaya dokunun", "Trykk på en side for å lese")
             : finished && Current?.stop
               ? rsvpAvailable(guest)
                 ? t("Masalın sonu… katılımınızı bildirmeyi unutmayın", "Slutten på eventyret … husk å svare på invitasjonen")
                 : t("Masalın sonu… takviminize eklemeyi unutmayın", "Slutten på eventyret … husk å legge det i kalenderen")
               : running
-                ? coach
-                  ? t("Sağa dokun: ileri · sol kenar: geri", "Trykk høyre: neste · venstre kant: tilbake")
-                  : t("Sayfalar kendiliğinden çevrilir", "Sidene blar seg selv")
-                : t("Durduruldu · devam etmek için ▶", "Pause · trykk ▶ for å fortsette")}
-        </p>
+                ? null
+                : t("Durduruldu · devam etmek için ▶", "Pause · trykk ▶ for å fortsette");
+          return hint && <p className="hint">{hint}</p>;
+        })()}
         {spread > 0 && (
           <div className="controls">
             <button className="ctl" onClick={() => { setCoach(false); prev(); }} aria-label={t("Önceki sayfa", "Forrige side")}>

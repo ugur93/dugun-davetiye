@@ -81,7 +81,8 @@ export function Lily() {
   );
 }
 
-const TURN_MS = 1300;
+const TURN_MS = 1300; // finishing a push
+const SPIN_MS = 1700; // a tap: the whole half turn
 const STAY_MS = 6000; // the opened card waits this long before the book comes
 const CLOSED_SCALE = 1.193; // closed, the flower is drawn a bit bigger to cover the card
 
@@ -104,12 +105,17 @@ export default function Envelope({ show, ready, name, sen, plural, onTurn, onPro
 
   // Finish the turn from wherever the flower is, in the direction it was going.
   const turn = (byTap, from = 0) => {
-    if (stage !== "closed" || !ready) return;
+    if (stage !== "closed") return;
     onTurn(byTap);
     setStage("turning");
-    setMode("anim");
-    setTurnDeg(from < 0 ? -180 : 180);
-    later(() => setStage("turned"), TURN_MS);
+    const go = (m) => { setMode(m); setTurnDeg(from < 0 ? -180 : 180); };
+    if (mode === "idle") {
+      // pin the flower where it is first, then let it swing round slowly (a turn, not a jump)
+      setMode("spin");
+      setTurnDeg(0);
+      requestAnimationFrame(() => requestAnimationFrame(() => go("spin")));
+    } else go("anim");
+    later(() => setStage("turned"), (mode === "idle" ? SPIN_MS : TURN_MS) + 100);
   };
   const proceed = (byTap) => {
     if (stage === "leaving" || stage === "closed") return;
@@ -122,7 +128,7 @@ export default function Envelope({ show, ready, name, sen, plural, onTurn, onPro
     return (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI;
   };
   const onDown = (e) => {
-    if (stage !== "closed" || !ready) return;
+    if (stage !== "closed") return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
     const a = angleAt(e);
     drag.current = { last: a, d: turnDeg, x: e.clientX, y: e.clientY, moved: false, v: 0, tm: e.timeStamp };
@@ -186,7 +192,7 @@ export default function Envelope({ show, ready, name, sen, plural, onTurn, onPro
           onPointerUp={onUp}
           onPointerCancel={onUp}
           onClick={(e) => e.detail === 0 && turn(true)}
-          disabled={!ready || open}
+          disabled={open}
           aria-label={t("Çiçeği çevir ve davetiyeyi gör", "Snu blomsten og se invitasjonen")}>
           <img src={`${import.meta.env.BASE_URL}resimler/lilyum.webp`} alt="" draggable="false" />
         </button>
