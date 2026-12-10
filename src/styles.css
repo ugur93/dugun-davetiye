@@ -833,11 +833,14 @@ body {
 
 /* invitation page: small map beside the place (opens Google Maps) and the RSVP buttons */
 .mini-map {
-  position: relative; flex: none; display: block; width: 20cqw; height: 14cqw; overflow: hidden; margin-left: -4.5cqw;
+  position: relative; flex: none; display: block; width: 19cqw; height: 12cqw; overflow: hidden; margin-left: -4.5cqw;
   border-radius: 1.2cqw; border: .6cqw solid #c9a24b; box-shadow: 0 .5cqw 1.4cqw rgba(60, 30, 20, .22);
 }
 .mini-map > img, .mini-map > svg:not(.pin) { display: block; width: 100%; height: 100%; object-fit: cover; }
 .mini-map .pin { position: absolute; left: 50%; top: 50%; width: 7cqw; height: 7cqw; translate: -50% -70%; filter: drop-shadow(0 .4cqw .4cqw rgba(0, 0, 0, .3)); }
 .details { margin-bottom: 0; }
-.actions.invite-actions { grid-template-columns: 1.4fr 1fr; gap: 2cqw; margin: 3cqw 0 auto; padding: 0 7cqw; width: auto; }
-.invite-actions .act, .invite-actions .act.primary { grid-column: auto; font-size: 4.2cqw; padding: 2.2cqw 1cqw; }
+.actions.invite-actions { grid-template-columns: 1.4fr 1fr; gap: 2cqw; margin: 2cqw 0 0; padding: 0 7cqw; width: auto; }
+.invite-actions .act, .invite-actions .act.primary { grid-column: auto; font-size: 4.2cqw; padding: 1.7cqw 1cqw; }
+.sequel { margin: auto 0 0; padding: 1cqw 0 0; line-height: 1.1; text-align: center; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 4.6cqw; color: #5e7b60; }
+.details:has(.mini-map) { gap: 2cqw; padding-bottom: 0; }
+.couple:has(+ .details .mini-map) { padding-bottom: .5cqw; }

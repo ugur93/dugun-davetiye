@@ -281,6 +281,7 @@ function InvitePage() {
           <button className="act" onClick={downloadIcs}>{t("Takvime ekle", "Legg i kalenderen")}</button>
         </div>
       )}
+      <p className="sequel">{t("Masalın devamı 4 Temmuz’da…", "Fortsettelsen følger 4. juli …")}</p>
       <BandBottom />
     </>
   );
@@ -358,14 +359,14 @@ function WriteToUsPage() {
 // (if any messages are approved) follow at the end.
 // Story mode: how long each page stays before the book turns by itself
 // (a relaxed reading pace, ~14 letters a second, plus time to look at the picture).
-const readMs = (chars, extra = 2000) => Math.round(Math.min(Math.max(chars / 22 * 1000 + extra, 6000), 15000));
+const readMs = (chars, extra = 1500) => Math.round(Math.min(Math.max(chars / 26 * 1000 + extra, 5000), 12000));
 
 const storyPages = STORY.map((chapter) => {
   const P = () => (chapter.finale ? <FinalePage chapter={chapter} /> : <StoryPage chapter={chapter} />);
-  P.duration = chapter.finale ? 7000 : readMs((chapter.title + chapter.text).length);
+  P.duration = chapter.finale ? 6000 : readMs((chapter.title + chapter.text).length);
   return P;
 });
-InvitePage.duration = 12000;
+InvitePage.duration = 10000;
 InvitePage.stop = true; // autoplay ends on the invitation (date, place, RSVP)
 WriteToUsPage.duration = 8000;
 

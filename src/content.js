@@ -14,7 +14,7 @@ export const WEDDING = {
   music: ["muzik.mp3"],
   // Ses efektleri (public/ içinde). Dosya yoksa sayfalar sessizce çevrilir.
   sfx: { flip: "resimler/sayfa-cevirme.m4a", cover: "resimler/kapak-acilma.m4a" },
-  musicStart: 8.5, // şarkının ilk 8,5 saniyesi çok sessiz: kitap açılınca buradan başlar
+  musicStart: 0, // şarkı en baştan çalar (ör. 8.5 yazarsanız 8,5. saniyeden başlar)
   cover: "resimler/kapak.jpg", // kapağın ortasındaki resim
   // Boyanmış süs şeritleri (yoksa kodla çizilenler kullanılır)
   ornaments: { top: "resimler/serit-ust.png", bottom: "resimler/serit-alt.png" },
