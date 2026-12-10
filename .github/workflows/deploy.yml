@@ -3,8 +3,9 @@ name: Deploy to GitHub Pages
 # One Pages site holds two versions:
 #   /dugun-davetiye/       → the main branch (the invitation guests already have)
 #   /dugun-davetiye/yeni/  → the trial branch below (guided "story mode")
-#   /dugun-davetiye/yeni3d/ → the same with a 3D book (branch claude/yeni3d; Pages only
-#                            publishes from the branches above, so it goes live with their next run)
+#   /dugun-davetiye/yeni3d/ → the same with a 3D book (branch claude/yeni3d)
+# Pages only publishes from the branches in "push" below, so changes on
+# claude/yeni3d go live with the next push to main or the trial branch.
 on:
   push:
     branches: [main, claude/pensive-mendel-u6ljiz]
