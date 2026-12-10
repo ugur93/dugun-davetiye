@@ -31,13 +31,12 @@ Style line to put at the start of **every** prompt:
 |---|---|---|
 | 1 Göl / kulübe | ground, back, cottage, Uğur, front flowers, 2 swallows | full layered pop-up |
 | 2 Bahçe | ground, wall + gate, 2 bougainvilleas, Fatma, tulips, swallow | full layered pop-up |
-| 3 Tanışma | back hills, 2 trees (one mirrored), couple, vine strip, 2 swallows | full layered pop-up (no ground yet) |
+| 3 Tanışma | meadow ground, back hills, 2 trees (one mirrored), couple, vine strip, 2 swallows | full layered pop-up |
 | 4 Deniz | not sent yet | auto-cut figures |
-| 5 Kral & kraliçe | not sent yet | auto-cut figures |
+| 5 Kral & kraliçe | meadow ground, sea panel, 2 tulip columns (one mirrored), king and queen, 2 swallows | full layered pop-up |
 
-Still useful: a ground for scene 3 (a grassy meadow seen from above, a wide oval,
-like the pond ground of scene 1), and the full layer set for scenes 4 and 5,
-using the same layer list as scenes 1 to 3 (ground, back panel, middle props,
+Still useful: the full layer set for scene 4,
+using the same layer list as the other scenes (ground, back panel, middle props,
 the people, a front strip of flowers, birds).
 
 ---
