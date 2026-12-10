@@ -10,7 +10,7 @@
  *   GET  ?action=messages          → onaylanmış mesajlar [{isim, mesaj}]
  *   GET  ?action=guest&code=xxxx   → davetli bilgisi + varsa önceki yanıtı
  *   POST {action:"rsvp", code, katilim, kisi, gelenler, mesaj, izin}
- *   POST {action:"rsvpOpen", isim, katilim, kisi, gelenler, mesaj, izin}
+ *   POST {action:"rsvpOpen", isim, katilim ("Evet" | ""), kisi, gelenler, mesaj, izin}
  *        → kişiye özel kodu olmayan (genel link) yanıtlar: davetli satırı açılır,
  *          yanıt kaydedilir ve yeni kod döner {ok, kod}; aynı isim tekrar gelirse güncellenir.
  * Yönetici uçları (ADMIN_KEY gerekir):
@@ -118,6 +118,8 @@ function rsvp(d) {
   const g = findGuest(d.code);
   if (!g) return { error: "bilinmeyen kod" };
   const evet = d.katilim === "Evet";
+  // "" = only a message, no answer about coming (general link, box not ticked)
+  const katilim = evet ? "Evet" : d.katilim === "Hayır" ? "Hayır" : "";
   const kisi = evet ? clamp(parseInt(d.kisi, 10) || 1, 1, g.max) : 0;
   const gelenler = evet ? clean(d.gelenler, 300) : "";
   const mesaj = clean(d.mesaj, 500);
@@ -133,12 +135,12 @@ function rsvp(d) {
       const old = data[i];
       const changed = String(old[A.mesaj]) !== mesaj || !izin;
       sh.getRange(i + 1, 1, 1, 11).setValues([[
-        g.kod, g.tur, g.isim, evet ? "Evet" : "Hayır", kisi, gelenler, mesaj, izin,
+        g.kod, g.tur, g.isim, katilim, kisi, gelenler, mesaj, izin,
         changed ? false : old[A.goster] === true, // an edited message needs approval again
         old[A.imza] || g.isim, new Date(),
       ]]);
     } else {
-      sh.appendRow([g.kod, g.tur, g.isim, evet ? "Evet" : "Hayır", kisi, gelenler, mesaj, izin, false, g.isim, new Date()]);
+      sh.appendRow([g.kod, g.tur, g.isim, katilim, kisi, gelenler, mesaj, izin, false, g.isim, new Date()]);
       sh.getRange(sh.getLastRow(), A.goster + 1).insertCheckboxes();
     }
   } finally {
@@ -156,6 +158,7 @@ function rsvpOpen(d) {
   const isim = clean(d.isim, 60);
   if (isim.length < 2) return { error: "isim gerekli" };
   const evet = d.katilim === "Evet";
+  if (!evet && !clean(d.mesaj, 500)) return { error: "mesaj gerekli" };
   const kisi = evet ? clamp(parseInt(d.kisi, 10) || 1, 1, 10) : 1;
   let kod;
   const lock = LockService.getScriptLock();

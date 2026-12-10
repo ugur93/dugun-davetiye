@@ -119,7 +119,7 @@ function SheetRsvp({ guest, close }) {
   const prev = guest.yanit;
   const prevNames = prev?.gelenler ? prev.gelenler.split(",").map((x) => x.trim()) : [];
 
-  const [coming, setComing] = useState(prev ? prev.katilim === "Evet" : true);
+  const [coming, setComing] = useState(prev ? prev.katilim !== "Hayır" : true);
   const [count, setCount] = useState(Math.min(Math.max(prev?.kisi || (family ? guest.max : 1), 1), guest.max));
   const [names, setNames] = useState(prevNames);
   const [plusOne, setPlusOne] = useState(!family && (prev?.kisi || 0) > 1);
@@ -252,30 +252,33 @@ function ConsentBox({ allow, setAllow }) {
   );
 }
 
+// General link: a message first; ticking "I can come" also records the answer.
 function OpenRsvp({ close }) {
   const t = useTx();
   const [name, setName] = useState(WEDDING.guest);
-  const [coming, setComing] = useState(true);
+  const [note, setNote] = useState("");
+  const [coming, setComing] = useState(false);
   const [count, setCount] = useState(1);
   const [names, setNames] = useState("");
-  const [note, setNote] = useState("");
   const [allow, setAllow] = useState(true);
   const [web, setWeb] = useState(""); // honeypot, hidden from people
-  const [status, setStatus] = useState("form");
+  const [status, setStatus] = useState("form"); // form | sending | done | error
+  const empty = !note.trim() && !coming;
 
   const send = async (e) => {
     e.preventDefault();
+    if (empty) return;
     setStatus("sending");
     try {
       const r = await apiPost({
-        action: "rsvpOpen", isim: name.trim(), katilim: coming ? "Evet" : "Hayır",
+        action: "rsvpOpen", isim: name.trim(), katilim: coming ? "Evet" : "",
         kisi: coming ? count : 0, gelenler: coming && count > 1 ? names.trim() : "",
         mesaj: note.trim(), izin: allow, web,
       });
       if (r.error) throw new Error(r.error);
       setStatus("done");
       adoptCode(r.kod);
-      if (coming) confetti();
+      confetti();
     } catch {
       setStatus("error");
     }
@@ -287,10 +290,9 @@ function OpenRsvp({ close }) {
         <h3>{t("Teşekkür ederiz!", "Tusen takk!")}</h3>
         <p className="rsvp-sub">
           {coming
-            ? t("Masalın en sıcak köşesinde yeriniz hazır; sizi görmek için sabırsızlanıyoruz.", "Plassen din i eventyrets varmeste hjørne står klar; vi gleder oss til å se deg.")
-            : t("Yokluğunuz hissedilecek; o gece bir mumu da sizin için yakacağız.", "Vi kommer til å savne deg; den kvelden tenner vi et lys for deg.")}
+            ? t("Mesajınız bize ulaştı; masalın en sıcak köşesinde yeriniz hazır.", "Hilsenen din har kommet fram, og plassen din i eventyrets varmeste hjørne står klar.")
+            : t("Mesajınız bize ulaştı; güzel sözleriniz için çok teşekkürler.", "Hilsenen din har kommet fram. Tusen takk for de fine ordene.")}
         </p>
-        <p className="rsvp-note">{t("Fikriniz değişirse bu cihazdan davetiyeyi açıp yanıtınızı güncelleyebilirsiniz.", "Hvis planene endrer seg, kan du åpne invitasjonen på denne enheten og oppdatere svaret.")}</p>
         <button className="send" type="button" onClick={close}>{t("Davetiyeye dön", "Tilbake til invitasjonen")}</button>
       </div>
     );
@@ -298,15 +300,20 @@ function OpenRsvp({ close }) {
 
   return (
     <form className="rsvp" onClick={(e) => e.stopPropagation()} onSubmit={send}>
-      <h3>{t("Katılım bildirimi", "Svar på invitasjonen")}</h3>
+      <h3>{t("Bize bir mesaj bırakın", "Send oss en hilsen")}</h3>
       <label>
         {t("Adınız soyadınız", "Fornavn og etternavn")}
         <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={60} placeholder={t("ör. Ayşe Yılmaz", "f.eks. Kari Nordmann")} autoComplete="name" />
       </label>
-      <div className="choice">
-        <button type="button" className={coming ? "on" : ""} onClick={() => setComing(true)}>{t("Katılıyorum", "Jeg kommer")}</button>
-        <button type="button" className={!coming ? "on" : ""} onClick={() => setComing(false)}>{t("Katılamıyorum", "Jeg kan dessverre ikke")}</button>
-      </div>
+      <label>
+        {t("Mesajınız", "Hilsenen din")}
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} maxLength={500} placeholder={t("Dilekler, anılar, güzel sözler…", "Ønsker, minner, fine ord …")} />
+      </label>
+      {note.trim() && <ConsentBox allow={allow} setAllow={setAllow} />}
+      <label className="check">
+        <input type="checkbox" checked={coming} onChange={(e) => setComing(e.target.checked)} />
+        {t("Düğüne katılabileceğim 🎉", "Jeg kan komme i bryllupet 🎉")}
+      </label>
       {coming && (
         <label>
           <span>{t("Kaç kişi geleceksiniz?", "Hvor mange kommer?")} <i>{t("(siz dahil)", "(deg selv medregnet)")}</i></span>
@@ -323,13 +330,8 @@ function OpenRsvp({ close }) {
           <input value={names} onChange={(e) => setNames(e.target.value)} maxLength={300} placeholder={t("ör. Mehmet, Elif", "f.eks. Ola, Ingrid")} />
         </label>
       )}
-      <label>
-        <span>{t("Bize bir dilek bırakın", "Legg igjen et ønske til oss")} <i>{t("(isteğe bağlı)", "(valgfritt)")}</i></span>
-        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} placeholder={t("Dilekler, anılar, güzel sözler…", "Ønsker, minner, fine ord …")} />
-      </label>
-      {note.trim() && <ConsentBox allow={allow} setAllow={setAllow} />}
       <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={web} onChange={(e) => setWeb(e.target.value)} />
-      <button className="send" type="submit" disabled={status === "sending"}>
+      <button className="send" type="submit" disabled={status === "sending" || empty}>
         {status === "sending" ? t("Gönderiliyor…", "Sender …") : t("Gönder", "Send")}
       </button>
       {status === "error" && (

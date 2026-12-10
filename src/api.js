@@ -58,13 +58,14 @@ const mock = (() => {
         if (!g) return wait({ error: "bilinmeyen kod" });
         const evet = d.katilim === "Evet";
         answers[g.kod] = {
-          katilim: evet ? "Evet" : "Hayır", kisi: evet ? Math.min(Math.max(+d.kisi || 1, 1), g.max) : 0,
+          katilim: evet ? "Evet" : d.katilim === "Hayır" ? "Hayır" : "", kisi: evet ? Math.min(Math.max(+d.kisi || 1, 1), g.max) : 0,
           gelenler: evet ? d.gelenler || "" : "", mesaj: d.mesaj || "", izin: !!d.izin,
         };
         return wait({ ok: true });
       }
       if (d.action === "rsvpOpen") {
         if (!d.isim || d.isim.trim().length < 2) return wait({ error: "isim gerekli" });
+        if (d.katilim !== "Evet" && !String(d.mesaj || "").trim()) return wait({ error: "mesaj gerekli" });
         const kod = Math.random().toString(36).slice(2, 7);
         const kisi = d.katilim === "Evet" ? Math.min(Math.max(+d.kisi || 1, 1), 10) : 1;
         guests.push({ kod, tur: kisi > 1 ? "aile" : "kişi", isim: d.isim.trim(), max: kisi, hitap: "siz" });

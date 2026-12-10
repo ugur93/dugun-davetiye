@@ -271,11 +271,11 @@ function InvitePage() {
       {rsvpAvailable(g) && (
         <div className="actions invite-actions" onClick={stop}>
           <button className="act primary" onClick={openRsvp}>
-            {t(
+            {!g.info ? t("Bize mesaj bırakın", "Send oss en hilsen") : t(
               isSen(g)
-                ? g.info?.yanit ? "Yanıtın alındı ✓ · değiştir" : "Katılımını bildir"
-                : g.info?.yanit ? "Yanıtınız alındı ✓ · değiştir" : "Katılımınızı bildirin",
-              g.info?.yanit ? `${isPlural(g) ? "Svaret deres" : "Svaret ditt"} er mottatt ✓ · endre` : "Svar på invitasjonen"
+                ? g.info.yanit ? "Yanıtın alındı ✓ · değiştir" : "Katılımını bildir"
+                : g.info.yanit ? "Yanıtınız alındı ✓ · değiştir" : "Katılımınızı bildirin",
+              g.info.yanit ? `${isPlural(g) ? "Svaret deres" : "Svaret ditt"} er mottatt ✓ · endre` : "Svar på invitasjonen"
             )}
           </button>
           <button className="act" onClick={downloadIcs}>{t("Takvime ekle", "Legg i kalenderen")}</button>
