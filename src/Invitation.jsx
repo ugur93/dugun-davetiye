@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import Book from "./components/Book.jsx";
 import { buildPages, invitePage } from "./components/Pages.jsx";
+import { useTilt } from "./tilt.js";
 import { apiEnabled, apiGet } from "./api.js";
 import { greetingName, isPlural, isSen, useGuest } from "./guest.js";
 import Envelope from "./components/Envelope.jsx";
@@ -38,6 +39,7 @@ export default function Invitation() {
   const navigate = useNavigate();
   const guest = useGuest();
   const lang = useLang();
+  useTilt();
   const t = useTx();
   const [messages, setMessages] = useState(null); // null until loaded
   useEffect(() => {
@@ -384,6 +386,7 @@ export default function Invitation() {
             className="focus"
             style={zoomed && spread ? { transform: `translateY(${zoomFit.dy}px) scale(${zoomFit.s}) translateX(${side ? -25 : 25}%)` } : undefined}
           >
+            <div className="lean">
             <div className={`tilt${spread ? " open" : ""}${zoomed && spread ? " zoomed" : ""}`}>
               {messages && <Book
                 pages={pages}
@@ -396,6 +399,7 @@ export default function Invitation() {
                 fast={rolling}
                 onFlip={onFlipped}
               />}
+            </div>
             </div>
           </div>
         </div>

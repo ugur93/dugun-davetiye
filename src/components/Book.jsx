@@ -138,6 +138,10 @@ export default function Book({ pages, spread, zoomed, fast, onOpen, onZoom, onTa
   return (
     <div className={`book${spread ? " open" : ""}`} ref={root}>
       <div className="shadow" />
+      {/* the book's body: page block and cover edges, seen as it leans */}
+      <div className="edge bottom" />
+      <div className="edge side r" />
+      <div className="edge side l" />
       <div className="flip-host" ref={host} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
         <div className="pf-page" data-density="hard"><Cover /></div>
         {pages.map((Content, i) => (
@@ -147,6 +151,7 @@ export default function Book({ pages, spread, zoomed, fast, onOpen, onZoom, onTa
         ))}
         <div className="pf-page" data-density="hard"><BackCover /></div>
       </div>
+      <div className="sheen" />
     </div>
   );
 }
