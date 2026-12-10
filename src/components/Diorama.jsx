@@ -1,0 +1,222 @@
+import { useEffect, useMemo, useRef } from "react";
+import { TILT } from "../tilt.js";
+import { load, silhouette } from "./PopUp.jsx";
+
+// A whole pop-up scene: a ground, a back panel, trees and houses, the people and
+// a front strip of flowers, each a paper layer on a hinge in the page. While the
+// page is being read (it has the class .pop-on) the layers stand up one after the
+// other, back to front, and the birds fly in; while it turns they fold flat.
+// Seen from above and in front, like a reader bent over the book; the view sways
+// with TILT. Drawn on a canvas, row by row, because CSS 3D in the book is blurry.
+// The scenes are in src/dioramas.js.
+
+const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const easeOutBack = (t) => { const c = 1.5; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
+const easeOut = (t) => 1 - (1 - t) ** 3;
+const easeIn = (t) => t * t;
+const RAD = Math.PI / 180;
+const HEAD = 0.25; // room above the scene, for the birds
+
+// the reader's eye and where they look
+const EYE = [0, 1.0, 1.6], AT = [0, 0.25, -0.05];
+const F = (() => {
+  const v = [AT[0] - EYE[0], AT[1] - EYE[1], AT[2] - EYE[2]];
+  const n = Math.hypot(...v);
+  return [0, v[1] / n, v[2] / n];
+})();
+const U = [0, -F[2], F[1]]; // up on the screen; right is +x
+const LIGHT = [0.22, 0.32]; // a shadow moves this far sideways / back per unit of height
+
+// world point → screen units (before fitting), seen from eye e
+function project(x, y, z, e) {
+  const vx = x - e[0], vy = y - e[1], vz = z - e[2];
+  const d = vy * F[1] + vz * F[2];
+  return { x: vx / d, y: -(vy * U[1] + vz * U[2]) / d, d };
+}
+
+const sizeOf = (l) => {
+  const [pw, ph] = l.size;
+  const w = l.w ?? (l.h * pw) / ph;
+  const h = l.h && l.w ? l.h : l.h ?? (l.w * ph) / pw;
+  return { w, h };
+};
+
+// a point of a layer, t up the picture from its hinge, at angle a (radians)
+const onLayer = (l, t, a) => [t * Math.sin(a), l.d + t * Math.cos(a)];
+
+// the screen box around the standing layers, so the canvas can be fitted to it;
+// the birds fly in the room above it
+function bounds(scene) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  const add = (p) => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); };
+  for (const l of scene.layers) {
+    const { w, h } = sizeOf(l);
+    const a = (l.a ?? 90) * RAD, cx = l.x ?? 0;
+    for (const t of [0, h]) {
+      const [y, z] = onLayer(l, t, a);
+      add(project(cx - w / 2, y, z, EYE));
+      add(project(cx + w / 2, y, z, EYE));
+    }
+  }
+  const px = (x1 - x0) * 0.03, py = (y1 - y0) * 0.03;
+  return { x0: x0 - px, x1: x1 + px, y0: y0 - py, y1: y1 + py };
+}
+
+export default function Diorama({ scene, onError }) {
+  const canvas = useRef(null);
+  const failed = useRef(onError);
+  failed.current = onError;
+  const box = useMemo(() => bounds(scene), [scene]);
+  const ratio = (box.x1 - box.x0) / (box.y1 - box.y0);
+
+  useEffect(() => {
+    const cv = canvas.current;
+    const ctx = cv.getContext("2d");
+    const base = import.meta.env.BASE_URL;
+    const still = { from: 0, to: 0, t0: 0, dur: 1 };
+    let layers = scene.layers.map((l) => ({ ...l, ...sizeOf(l), anim: { ...still } }));
+    let birds = (scene.birds ?? []).map((b) => ({ ...b, h: (b.w * b.size[1]) / b.size[0], anim: { ...still } }));
+    let ready = false, active = false, raf = 0, scale = 0, dead = false;
+
+    const value = (a, now, ease) => {
+      const t = Math.min(1, Math.max(0, (now - a.t0) / a.dur));
+      return a.from + (a.to - a.from) * (a.to > a.from ? ease(t) : easeIn(t));
+    };
+    const moving = (now) => [...layers, ...birds].some((l) => now < l.anim.t0 + l.anim.dur);
+
+    const fit = () => {
+      const r = cv.getBoundingClientRect();
+      if (!cv.offsetWidth || !r.width) return false;
+      const want = Math.min(3, Math.max(1, (r.width / cv.offsetWidth) * (devicePixelRatio || 1)));
+      if (scale && Math.abs(want / scale - 1) < 0.2) return false;
+      scale = want;
+      cv.width = Math.round(cv.offsetWidth * scale);
+      cv.height = Math.round(cv.offsetHeight * scale);
+      return true;
+    };
+
+    const draw = (now) => {
+      const W = cv.width, H = cv.height, top = H - H / (1 + HEAD);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (!ready || !W) return;
+      const k = W / (box.x1 - box.x0);
+      const shift = [TILT.x * 0.22, -TILT.y * 0.08]; // the eye and what it looks at move together
+      const screen = (x, y, z) => {
+        const p = project(x - shift[0], y - shift[1], z, EYE);
+        return { x: (p.x - box.x0) * k, y: top + (p.y - box.y0) * k, d: p.d };
+      };
+
+      // a picture standing on its hinge, row by row; shadow: flattened onto the page
+      const paint = (l, img, a, shadow) => {
+        const nw = img.width, nh = img.height;
+        const cx = l.x ?? 0;
+        const at = (r) => {
+          const t = ((nh - r) / nh) * l.h;
+          let [y, z] = onLayer(l, t, a);
+          let x = cx;
+          if (shadow) { x += y * LIGHT[0]; z -= y * LIGHT[1]; y = 0; }
+          const p = screen(x - l.w / 2, y, z), q = screen(x + l.w / 2, y, z);
+          return { y: p.y, x0: p.x, x1: q.x };
+        };
+        const first = at(0), last = at(nh);
+        const rows = Math.max(1, Math.min(nh, Math.round(Math.abs(last.y - first.y) / 2.5)));
+        let prev = first;
+        for (let i = 0; i < rows; i++) {
+          const r0 = (i * nh) / rows, r1 = ((i + 1) * nh) / rows;
+          const next = at(r1);
+          const mid = at((r0 + r1) / 2);
+          const y0 = Math.min(prev.y, next.y), dh = Math.abs(next.y - prev.y) + 0.8;
+          ctx.drawImage(img, 0, r0, nw, r1 - r0, mid.x0, y0, mid.x1 - mid.x0, dh);
+          prev = next;
+        }
+      };
+
+      for (const l of layers) {
+        const p = value(l.anim, now, easeOutBack);
+        const flat = l.ground ? 180 : 0;
+        const a = (flat + ((l.a ?? 90) - flat) * p) * RAD;
+        if (!l.ground && !l.flat && p > 0.02) {
+          ctx.globalAlpha = Math.min(1, p) * 0.12;
+          paint(l, l.shadow, a, true);
+          ctx.globalAlpha = 1;
+        }
+        paint(l, l.img, a, false);
+      }
+
+      for (const [i, b] of birds.entries()) {
+        const q = value(b.anim, now, easeOut);
+        if (q <= 0.001) continue;
+        const phase = (now / 1000) * 2 * Math.PI * 1.4 + i * 2.1;
+        const away = 1 - q;
+        const x = b.x + b.from * 0.9 * away + Math.sin(phase * 0.23) * 0.01;
+        const y = b.y + 0.18 * away + Math.sin(phase * 0.5) * 0.012;
+        const c = screen(x, y, b.z), e = screen(x + b.w / 2, y, b.z);
+        const w = (e.x - c.x) * 2, h = (w * b.size[1]) / b.size[0];
+        const flap = 0.8 + 0.2 * Math.sin(phase);
+        ctx.globalAlpha = Math.min(1, q * 2.5);
+        ctx.drawImage(b.img, c.x - w / 2, c.y - (h * flap) / 2, w, h * flap);
+        ctx.globalAlpha = 1;
+      }
+    };
+
+    const loop = (now) => {
+      raf = 0;
+      fit();
+      draw(now);
+      if (!dead && (active || moving(now))) raf = requestAnimationFrame(loop);
+    };
+    const kick = () => { if (!raf && !dead) raf = requestAnimationFrame(loop); };
+
+    const setActive = (on) => {
+      if (on === active) return;
+      active = on;
+      const now = performance.now();
+      const n = layers.length;
+      layers.forEach((l, i) => {
+        const from = value(l.anim, now, easeOutBack);
+        l.anim = on
+          ? { from, to: 1, t0: now + (reduce ? 0 : 350 + (l.ground ? 0 : i * 170)), dur: reduce ? 1 : 1000 }
+          : { from, to: 0, t0: now + (reduce ? 0 : (n - 1 - i) * 40), dur: reduce ? 1 : 420 };
+      });
+      birds.forEach((b, i) => {
+        const from = value(b.anim, now, easeOut);
+        b.anim = on
+          ? { from, to: 1, t0: now + (reduce ? 0 : 350 + n * 170 + 500 + i * 350), dur: reduce ? 1 : 1800 }
+          : { from, to: 0, t0: now, dur: reduce ? 1 : 250 };
+      });
+      kick();
+    };
+
+    Promise.all([...layers, ...birds].map((l) => load(base + l.src)))
+      .then((imgs) => {
+        if (dead) return;
+        layers = layers.map((l, i) => ({ ...l, img: imgs[i], shadow: l.ground ? null : silhouette(imgs[i]) }));
+        birds = birds.map((b, i) => ({ ...b, img: imgs[layers.length + i] }));
+        ready = true;
+        kick();
+      })
+      .catch(() => !dead && failed.current());
+
+    const page = cv.closest(".page");
+    const watch = () => setActive(!!page?.classList.contains("pop-on"));
+    const mo = page && new MutationObserver(watch);
+    mo?.observe(page, { attributes: true, attributeFilter: ["class"] });
+    watch();
+    const ro = new ResizeObserver(() => { scale = 0; kick(); });
+    ro.observe(cv);
+
+    return () => {
+      dead = true;
+      cancelAnimationFrame(raf);
+      mo?.disconnect();
+      ro.disconnect();
+    };
+  }, [scene, box]);
+
+  return (
+    <div className="pop diorama" style={{ "--ar": ratio }}>
+      <canvas ref={canvas} className="pop-canvas" style={{ "--head": HEAD }} aria-hidden="true" />
+    </div>
+  );
+}

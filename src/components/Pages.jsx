@@ -1,5 +1,7 @@
 import { POPUPS } from "../popups.js";
 import PopUp from "./PopUp.jsx";
+import Diorama from "./Diorama.jsx";
+import { DIORAMAS } from "../dioramas.js";
 import { useState } from "react";
 import { INK } from "./Characters.jsx";
 import { SCENES } from "./Scenes.jsx";
@@ -157,6 +159,8 @@ function Illustration({ chapter }) {
   const [popFailed, setPopFailed] = useState(false);
   const Scene = SCENES[chapter.scene];
   const base = import.meta.env.BASE_URL;
+  const diorama = DIORAMAS[chapter.image];
+  if (diorama && !popFailed) return <Diorama scene={diorama} onError={() => setPopFailed(true)} />;
   const pop = POPUPS[chapter.image];
   if (pop && !popFailed) return <PopUp pop={pop} onError={() => setPopFailed(true)} />;
   if (chapter.video && !videoFailed) {

@@ -13,7 +13,7 @@ const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced
 const easeOutBack = (t) => { const c = 1.9; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
 const easeIn = (t) => t * t;
 
-function load(src) {
+export function load(src) {
   return new Promise((ok, fail) => {
     const img = new Image();
     img.onload = () => ok(img);
@@ -23,7 +23,7 @@ function load(src) {
 }
 
 // the figure's silhouette, small, so that drawing it big gives a soft shadow
-function silhouette(img) {
+export function silhouette(img) {
   const c = document.createElement("canvas");
   c.width = Math.max(4, Math.round(img.naturalWidth / 10));
   c.height = Math.max(4, Math.round(img.naturalHeight / 10));

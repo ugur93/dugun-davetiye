@@ -1,0 +1,55 @@
+// Layered pop-up scenes, built from cut-out paintings in public/resimler/popup/
+// (made by tools/layers.py). Drawn by components/Diorama.jsx.
+//
+// World units: the scene is about 1 wide, x from -0.5 (left) to 0.5 (right),
+// the page is the floor (y = 0), z grows toward the reader.
+// Each layer stands on a paper hinge at depth d, at angle a (degrees from the
+// page, toward the reader): 90 stands up, 180 lies flat going away (the ground).
+// Size it by w (world width) or h (world height); both stretches the picture.
+// size: the picture's pixels, so the layout is known before it loads.
+// flat: a panel the width of the scene, which casts no shadow.
+// Layers are listed back to front. Birds fly in once the layers stand.
+
+const P = "resimler/popup/";
+
+export const DIORAMAS = {
+  "resimler/1-bataklik.jpg": {
+    layers: [
+      { src: P + "1-zemin.webp", size: [1100, 348], w: 1.06, h: 0.62, d: 0.26, a: 177, ground: true },
+      { src: P + "1-arka.webp", size: [1100, 425], w: 1.06, d: -0.3, flat: true },
+      { src: P + "1-kulube.webp", size: [1100, 656], x: 0.22, w: 0.44, d: -0.16 },
+      { src: P + "1-ugur.webp", size: [373, 1100], x: -0.33, h: 0.36, d: 0.0 },
+      { src: P + "1-on.webp", size: [1100, 333], w: 1.06, d: 0.27, a: 82, flat: true },
+    ],
+    birds: [
+      { src: P + "1-kus-1.webp", size: [736, 836], x: -0.12, y: 0.46, z: -0.2, w: 0.12, from: -1 },
+      { src: P + "1-kus-2.webp", size: [739, 832], x: 0.12, y: 0.52, z: -0.24, w: 0.11, from: 1 },
+    ],
+  },
+  "resimler/2-bahce.jpg": {
+    layers: [
+      { src: P + "2-zemin.webp", size: [1100, 663], w: 1.06, h: 0.62, d: 0.26, a: 177, ground: true },
+      { src: P + "2-arka.webp", size: [1100, 362], w: 1.06, d: -0.3, flat: true },
+      { src: P + "2-begonvil-sol.webp", size: [742, 1100], x: -0.31, h: 0.5, d: -0.13 },
+      { src: P + "2-begonvil-sag.webp", size: [819, 1100], x: 0.3, h: 0.5, d: -0.11 },
+      { src: P + "2-fatma.webp", size: [467, 1100], x: 0.0, h: 0.36, d: 0.05 },
+      { src: P + "2-on.webp", size: [1100, 283], w: 1.06, d: 0.27, a: 82, flat: true },
+    ],
+    birds: [
+      { src: P + "2-kus-1.webp", size: [1074, 1100], x: 0.2, y: 0.58, z: -0.05, w: 0.13, from: 1 },
+    ],
+  },
+  "resimler/3-tanisma.jpg": {
+    layers: [
+      { src: P + "3-arka.webp", size: [1044, 486], w: 1.06, d: -0.3, flat: true },
+      { src: P + "3-agac.webp", size: [830, 1100], x: -0.34, h: 0.44, d: -0.13 },
+      { src: P + "3-agac-sag.webp", size: [830, 1100], x: 0.34, h: 0.44, d: -0.12 },
+      { src: P + "3-cift.webp", size: [649, 694], x: 0.0, h: 0.34, d: 0.04 },
+      { src: P + "3-on.webp", size: [1100, 329], w: 1.06, d: 0.27, a: 82, flat: true },
+    ],
+    birds: [
+      { src: P + "3-kus-1.webp", size: [471, 378], x: -0.11, y: 0.5, z: -0.02, w: 0.11, from: -1 },
+      { src: P + "3-kus-2.webp", size: [475, 360], x: 0.11, y: 0.5, z: -0.02, w: 0.11, from: 1 },
+    ],
+  },
+};
