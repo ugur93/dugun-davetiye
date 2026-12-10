@@ -4,28 +4,6 @@ import { apiEnabled, apiPost } from "../api.js";
 import { adoptCode, isPlural, refreshGuest, useGuest } from "../guest.js";
 import { tx, useTx } from "../i18n.js";
 
-/* ---------- confetti ---------- */
-const COLORS = ["#e3c27a", "#b8352c", "#24459a", "#1f7a45", "#fbf3dc", "#f0a3b5"];
-export function confetti(count = 110) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const box = document.createElement("div");
-  box.className = "confetti";
-  for (let i = 0; i < count; i++) {
-    const p = document.createElement("i");
-    p.style.left = 50 + (Math.random() - 0.5) * 30 + "%";
-    p.style.background = COLORS[i % COLORS.length];
-    p.style.setProperty("--x", (Math.random() - 0.5) * 120 + "vw");
-    p.style.setProperty("--y", 40 + Math.random() * 70 + "vh");
-    p.style.setProperty("--r", Math.random() * 900 - 450 + "deg");
-    p.style.animationDelay = Math.random() * 0.25 + "s";
-    p.style.animationDuration = 2.2 + Math.random() * 1.6 + "s";
-    if (i % 3 === 0) p.style.borderRadius = "50%";
-    box.appendChild(p);
-  }
-  document.body.appendChild(box);
-  setTimeout(() => box.remove(), 4500);
-}
-
 /* ---------- countdown ---------- */
 export function Countdown() {
   const t = useTx();
@@ -141,7 +119,6 @@ function SheetRsvp({ guest, close }) {
       if (r.error) throw new Error(r.error);
       setStatus("done");
       refreshGuest();
-      if (coming) confetti();
     } catch {
       setStatus("error");
     }
@@ -278,7 +255,6 @@ function OpenRsvp({ close }) {
       if (r.error) throw new Error(r.error);
       setStatus("done");
       adoptCode(r.kod);
-      confetti();
     } catch {
       setStatus("error");
     }
@@ -361,7 +337,6 @@ function WhatsAppRsvp({ close }) {
       note.trim() && `${t("Not", "Melding")}: ${note.trim()}`,
     ].filter(Boolean);
     window.open(`https://wa.me/${WEDDING.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
-    if (coming) confetti();
     close();
   };
 

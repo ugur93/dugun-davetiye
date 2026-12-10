@@ -9,10 +9,7 @@ export const WEDDING = {
   city: "İzmir",
   address: "Postacılar Mah. 7368/5 Sk. No: 15/D, Bayraklı / İzmir",
   venueUrl: "https://seyirtepedugun.com/saklivadi-bahce/",
-  // Google Haritalar'da mekânı açıp "Paylaş" ile aldığınız linki buraya yapıştırabilirsiniz
-  // (ör. "https://maps.app.goo.gl/…"); o zaman tam olarak o nokta açılır.
-  mapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Seyirtepe, Bayraklı, İzmir"),
+  mapsUrl: "https://maps.app.goo.gl/PtJ54kaioFWqGFReA",
   // public/ klasöründeki ilk bulunan dosya çalar: kendi şarkınızı muzik.mp3 olarak koyun
   music: ["muzik.mp3"],
   // Ses efektleri (public/ içinde). Dosya yoksa sayfalar sessizce çevrilir.

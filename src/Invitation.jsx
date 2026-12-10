@@ -6,7 +6,7 @@ import { apiEnabled, apiGet } from "./api.js";
 import { greetingName, isPlural, isSen, useGuest } from "./guest.js";
 import Envelope from "./components/Envelope.jsx";
 import Background, { bgReady } from "./components/Background.jsx";
-import { Rsvp, confetti, rsvpAvailable } from "./components/Extras.jsx";
+import { Rsvp, rsvpAvailable } from "./components/Extras.jsx";
 import { WEDDING } from "./content.js";
 import { setSfxMuted, unlockSfx } from "./sound.js";
 import { pick, setLang, useLang, useTx } from "./i18n.js";
@@ -63,7 +63,6 @@ export default function Invitation() {
   const [paused, setPaused] = useState(false);
   const [hidden, setHidden] = useState(false); // tab in the background
   const [coach, setCoach] = useState(false); // one-time "how it works" tip
-  const [finished, setFinished] = useState(false);
   const storyStarted = useRef(false);
   const lastTurn = useRef(0);
   // "Yer" on the invitation rolls the book to the map; remember where to return.
@@ -300,14 +299,10 @@ export default function Invitation() {
   const Current = pages[pageIdx];
   const running = auto && zoomed && !paused && !hidden && !rolling && phase === "book";
 
-  // Arriving on the RSVP page ends the autoplay with a little celebration.
+  // Arriving on the invitation page (the last one) ends the autoplay.
   useEffect(() => {
     if (!auto || !zoomed || rolling || !Current?.stop) return;
     setAuto(false);
-    if (!finished) {
-      setFinished(true);
-      setTimeout(() => confetti(80), 900);
-    }
   }, [pageIdx, auto, zoomed]);
 
   const unzoom = () => {
