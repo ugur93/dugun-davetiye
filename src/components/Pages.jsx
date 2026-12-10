@@ -1,9 +1,8 @@
 import { useState } from "react";
-import qrcode from "qrcode-generator";
 import { INK } from "./Characters.jsx";
 import { SCENES } from "./Scenes.jsx";
 import { STORY, WEDDING } from "../content.js";
-import { Countdown, downloadIcs, googleCalendarUrl, openRsvp, rsvpAvailable } from "./Extras.jsx";
+import { downloadIcs, openRsvp, rsvpAvailable } from "./Extras.jsx";
 import { greetingName, isPlural, isSen, useGuest } from "../guest.js";
 import { pick, useLang, useTx } from "../i18n.js";
 
@@ -150,24 +149,6 @@ export const Dropcap = ({ letter, color = RED }) => (
   </span>
 );
 
-/* ---------- QR code in a decorated frame ---------- */
-function QrBox() {
-  const qr = qrcode(0, "M");
-  qr.addData(WEDDING.siteUrl);
-  qr.make();
-  const n = qr.getModuleCount();
-  let d = "";
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
-  return (
-    <div className="qr">
-      <svg viewBox={`-1 -1 ${n + 2} ${n + 2}`} shapeRendering="crispEdges">
-        <rect x="-1" y="-1" width={n + 2} height={n + 2} fill="#fbf3dc" />
-        <path d={d} fill="#5a3a46" />
-      </svg>
-    </div>
-  );
-}
-
 function Illustration({ chapter }) {
   const [failed, setFailed] = useState(!chapter.image);
   const [videoFailed, setVideoFailed] = useState(!chapter.video);
@@ -220,7 +201,6 @@ function FinalePage({ chapter }) {
           <span className="red">{no ? "g de levde lykkelig" : "e Sonsuza Kadar"}</span>
           <span className="blue">{no ? "alle sine dager." : "Mutlu Yaşadılar."}</span>
         </div>
-        <QrBox />
       </div>
       <div className="scene alive">
         <Illustration chapter={chapter} />
@@ -278,85 +258,29 @@ function InvitePage() {
           <div>{pick(W, "dateText", l)}<br />{pick(W, "timeText", l)}</div>
         </li>
         <li>
-          <Tile frame={GREEN}>
-            <svg viewBox="0 0 24 24"><path d="M12 3a6.5 6.5 0 0 0-6.5 6.5c0 4.9 6.5 12 6.5 12s6.5-7.1 6.5-12A6.5 6.5 0 0 0 12 3z" fill={RED} stroke={INK} /><circle cx="12" cy="9.5" r="2.4" fill="#fbf3dc" /></svg>
-          </Tile>
-          <button className="venue-link" onClick={(e) => { e.stopPropagation(); goToMap(); }}>
-            {t("Yer", "Sted")}: {W.venue}
-            <small>{t("Yol tarifi ve harita ›", "Veibeskrivelse og kart ›")}</small>
-          </button>
-        </li>
-        <li>
-          <Tile frame={GOLD}>
-            <svg viewBox="0 0 20 22"><path d={FLEUR} fill={RED} stroke={RED} strokeWidth="1.2" strokeLinejoin="round" /></svg>
-          </Tile>
-          <div>
-            {t("Adres", "Adresse")}: {W.address}{" "}
-            <a className="maplink" href={W.mapsUrl} target="_blank" rel="noopener noreferrer" onClick={stop}>{t("(haritada aç)", "(åpne i kart)")}</a>
-          </div>
+          <a className="mini-map" href={W.mapsUrl} target="_blank" rel="noopener noreferrer" onClick={stop} aria-label={t("Haritada aç", "Åpne i kart")}>
+            <Illustration chapter={{ scene: "map", image: W.map }} />
+            <svg className="pin" viewBox="0 0 24 24"><path d="M12 3a6.5 6.5 0 0 0-6.5 6.5c0 4.9 6.5 12 6.5 12s6.5-7.1 6.5-12A6.5 6.5 0 0 0 12 3z" fill={RED} stroke={INK} /><circle cx="12" cy="9.5" r="2.4" fill="#fbf3dc" /></svg>
+          </a>
+          <a className="venue-link" href={W.mapsUrl} target="_blank" rel="noopener noreferrer" onClick={stop}>
+            {W.venue}, {W.city}
+            <small>{t("Google Haritalar’da aç ›", "Åpne i Google Maps ›")}</small>
+          </a>
         </li>
       </ul>
-      <BandBottom />
-    </>
-  );
-}
-
-function MapPage() {
-  const W = WEDDING;
-  const t = useTx();
-  const l = useLang();
-  const apple = `https://maps.apple.com/?q=${encodeURIComponent("Seyirtepe Düğün")}&address=${encodeURIComponent(W.address)}`;
-  return (
-    <>
-      <BandTop />
-      <h3 className="chapter map-title">{t("Masal diyarının haritası", "Kart over eventyrlandet")}</h3>
-      <div className="scene map-scene"><Illustration chapter={{ scene: "map", image: W.map }} /></div>
-      <div className="map-info">
-        <p className="map-place"><b>{W.venue}</b><br />{W.address}</p>
-        <p className="map-dir">{pick(W, "directions", l)}</p>
-        <div className="actions travel-actions" onClick={stop}>
-          <a className="act" href={W.mapsUrl} target="_blank" rel="noopener noreferrer">{t("Google Haritalar", "Google Maps")}</a>
-          <a className="act" href={apple} target="_blank" rel="noopener noreferrer">{t("Apple Haritalar", "Apple Kart")}</a>
-          <a className="act" href={W.venueUrl} target="_blank" rel="noopener noreferrer">{t("Mekânın sitesi", "Stedets nettside")}</a>
-        </div>
-      </div>
-      <BandBottom />
-    </>
-  );
-}
-
-
-
-function CelebratePage() {
-  const g = useGuest();
-  const t = useTx();
-  const du = !isPlural(g);
-  const name = greetingName(g);
-  const answered = g.info?.yanit;
-  return (
-    <>
-      <BandTop />
-      <div className="celebrate">
-        <h3 className="chapter">{name ? `${t("Sevgili", "Kjære")} ${name},` : t("Bu masalda siz de olur musunuz?", "Blir dere med i eventyret?")}</h3>
-        <p className="cel-sub">{t("Birlikte yazacağımız nice mutlu günün ilkine", "Det er bare")}</p>
-        <Countdown />
-        <p className="cel-sub">{t("kaldı", "igjen til den første av mange lykkelige dager")}</p>
-        <div className="actions" onClick={stop}>
-          {rsvpAvailable(g) && (
-            <button className="act primary" onClick={openRsvp}>
-              {t(
-                isSen(g)
-                  ? answered ? "Yanıtın alındı ✓ · değiştir" : "Katılımını bildir"
-                  : answered ? "Yanıtınız alındı ✓ · değiştir" : "Katılımınızı bildirin",
-                answered ? `${du ? "Svaret ditt" : "Svaret deres"} er mottatt ✓ · endre` : "Svar på invitasjonen"
-              )}
-            </button>
-          )}
+      {rsvpAvailable(g) && (
+        <div className="actions invite-actions" onClick={stop}>
+          <button className="act primary" onClick={openRsvp}>
+            {t(
+              isSen(g)
+                ? g.info?.yanit ? "Yanıtın alındı ✓ · değiştir" : "Katılımını bildir"
+                : g.info?.yanit ? "Yanıtınız alındı ✓ · değiştir" : "Katılımınızı bildirin",
+              g.info?.yanit ? `${isPlural(g) ? "Svaret deres" : "Svaret ditt"} er mottatt ✓ · endre` : "Svar på invitasjonen"
+            )}
+          </button>
           <button className="act" onClick={downloadIcs}>{t("Takvime ekle", "Legg i kalenderen")}</button>
-          <a className="act" href={googleCalendarUrl()} target="_blank" rel="noopener noreferrer">{t("Google Takvim", "Google Kalender")}</a>
         </div>
-        <div className="ever">{t(isSen(g) ? "Gel, masalın devamını birlikte yazalım." : "Gelin, masalın devamını birlikte yazalım.", "Kom, la oss skrive resten av eventyret sammen.")}</div>
-      </div>
+      )}
       <BandBottom />
     </>
   );
@@ -430,22 +354,20 @@ function WriteToUsPage() {
 }
 
 // Book content in reading order: [left, right] for each spread. After the
-// invitation comes the map (left) with the countdown (right); guestbook pages
+// invitation (date, place, map, RSVP), guestbook pages
 // (if any messages are approved) follow at the end.
 // Story mode: how long each page stays before the book turns by itself
 // (a relaxed reading pace, ~14 letters a second, plus time to look at the picture).
-const readMs = (chars, extra = 4000) => Math.round(Math.min(Math.max(chars / 14 * 1000 + extra, 7000), 26000));
+const readMs = (chars, extra = 2000) => Math.round(Math.min(Math.max(chars / 22 * 1000 + extra, 6000), 15000));
 
 const storyPages = STORY.map((chapter) => {
   const P = () => (chapter.finale ? <FinalePage chapter={chapter} /> : <StoryPage chapter={chapter} />);
-  P.duration = chapter.finale ? 9000 : readMs((chapter.title + chapter.text).length);
+  P.duration = chapter.finale ? 7000 : readMs((chapter.title + chapter.text).length);
   return P;
 });
-InvitePage.duration = 15000;
-MapPage.duration = 11000;
-CelebratePage.duration = 9000;
-CelebratePage.stop = true; // autoplay ends on the RSVP page
-WriteToUsPage.duration = 9000;
+InvitePage.duration = 12000;
+InvitePage.stop = true; // autoplay ends on the invitation (date, place, RSVP)
+WriteToUsPage.duration = 8000;
 
 export function buildPages(messages = []) {
   const book = packMessages(messages).map((list, i) => {
@@ -454,14 +376,8 @@ export function buildPages(messages = []) {
     return P;
   });
   if (book.length % 2) book.push(WriteToUsPage);
-  return [...storyPages, InvitePage, MapPage, CelebratePage, ...book];
+  return [...storyPages, InvitePage, ...book];
 }
-
-// Spread with the map (left page) and the countdown (right page).
-export const mapSpread = (pages) => pages.indexOf(MapPage) / 2 + 1;
 
 // Index (in `pages`) of the invitation page with the date and place.
 export const invitePage = (pages) => pages.indexOf(InvitePage);
-
-// Pages ask the book to roll to the map spread.
-export const goToMap = () => window.dispatchEvent(new Event("goto:map"));

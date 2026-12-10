@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import Book from "./components/Book.jsx";
-import { buildPages, invitePage, mapSpread } from "./components/Pages.jsx";
+import { buildPages, invitePage } from "./components/Pages.jsx";
 import { apiEnabled, apiGet } from "./api.js";
 import { greetingName, isPlural, isSen, useGuest } from "./guest.js";
 import Envelope from "./components/Envelope.jsx";
@@ -45,7 +45,6 @@ export default function Invitation() {
   }, []);
   const pages = useMemo(() => buildPages(messages || []), [messages]);
   const SPREADS = pages.length / 2;
-  const MAP_SPREAD = mapSpread(pages); // map (left) + countdown (right)
   const INVITE = invitePage(pages); // page index of the invitation (date, place)
   const spread = spreadFromPath(pathname, SPREADS);
 
@@ -68,7 +67,6 @@ export default function Invitation() {
   const storyStarted = useRef(false);
   const lastTurn = useRef(0);
   // "Yer" on the invitation rolls the book to the map; remember where to return.
-  const [returnTo, setReturnTo] = useState(null);
   const roll = useRef(null); // { target, dir } while pages are rolling
   const zoomAfterRoll = useRef(null); // page to zoom in on when a roll ends
   const [rolling, setRolling] = useState(false);
@@ -150,7 +148,7 @@ export default function Invitation() {
     }, delay);
   };
   useEffect(() => {
-    if (phase === "book" && spread > 0) startStory(spread === 1 ? 1900 : 900);
+    if (phase === "book" && spread > 0) startStory(spread === 1 ? 2600 : 900);
   }, [phase, spread > 0]);
   useEffect(() => {
     if (!coach) return;
@@ -216,7 +214,7 @@ export default function Invitation() {
     if (byTap) { unlockSfx(); startMusic(); }
     setOpening(true);
     setTimeout(() => setPhase("book"), 800);
-    setTimeout(() => { go(1); setOpening(false); }, 800 + 1500);
+    setTimeout(() => { go(1); setOpening(false); }, 800 + 3000);
   };
   // Turn the pages one by one (quickly) until `target` is open.
   const rollTo = (target) => {
@@ -240,12 +238,6 @@ export default function Invitation() {
       }
     } else setTimeout(() => go(s + r.dir), 80);
   };
-  const goToMap = () => {
-    if (spread === MAP_SPREAD) return;
-    setAuto(false);
-    setReturnTo(spread);
-    rollTo(MAP_SPREAD);
-  };
   // "Davetiyeye geç": jump over the story to the page with the date and place,
   // then carry on reading from there.
   const skipToInvite = () => {
@@ -257,20 +249,6 @@ export default function Invitation() {
     zoomAfterRoll.current = INVITE;
     rollTo(target);
   };
-  const goBack = () => {
-    const back = returnTo;
-    setReturnTo(null);
-    if (back) rollTo(back);
-  };
-  useEffect(() => {
-    addEventListener("goto:map", goToMap);
-    return () => removeEventListener("goto:map", goToMap);
-  });
-  // The "back" shortcut only makes sense while the map spread is open.
-  useEffect(() => {
-    if (!rolling && returnTo && spread !== MAP_SPREAD) setReturnTo(null);
-  }, [spread, rolling]);
-
   // While zoomed, step page by page; otherwise spread by spread.
   const turnedJustNow = () => {
     if (Date.now() - lastTurn.current < 700) return true;
@@ -477,15 +455,8 @@ export default function Invitation() {
       {/* footer: what to do now, and big page controls everyone can see */}
       <nav className={`ui${spread ? " show" : ""}${zoomed && spread ? " zoomed" : ""}`}>
         {(() => {
-          const hint = !zoomed
-            ? t("Okumak için bir sayfaya dokunun", "Trykk på en side for å lese")
-            : finished && Current?.stop
-              ? rsvpAvailable(guest)
-                ? t("Masalın sonu… katılımınızı bildirmeyi unutmayın", "Slutten på eventyret … husk å svare på invitasjonen")
-                : t("Masalın sonu… takviminize eklemeyi unutmayın", "Slutten på eventyret … husk å legge det i kalenderen")
-              : running
-                ? null
-                : t("Durduruldu · devam etmek için ▶", "Pause · trykk ▶ for å fortsette");
+          // Zoomed in, the page fills the space above the controls: no hint line there.
+          const hint = !zoomed && t("Okumak için bir sayfaya dokunun", "Trykk på en side for å lese");
           return hint && <p className="hint">{hint}</p>;
         })()}
         {spread > 0 && (
@@ -507,17 +478,12 @@ export default function Invitation() {
         {spread > 0 && (
           <p className="counter">{t("Sayfa", "Side")} {Math.max(pageIdx, 0) + 1} / {pages.length}</p>
         )}
-        {!zoomed && (spread === MAP_SPREAD ? (
+        {!zoomed && (
           <a className="btn" href={WEDDING.mapsUrl} target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 21s-6.5-6.2-6.5-11.5a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.3" /></svg>
             {t("Yol tarifi al", "Veibeskrivelse")}
           </a>
-        ) : (
-          <button className="btn" onClick={goToMap}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 21s-6.5-6.2-6.5-11.5a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.3" /></svg>
-            {t("Yol tarifi al", "Veibeskrivelse")}
-          </button>
-        ))}
+        )}
       </nav>
 
       {zoomed && spread > 0 && (
@@ -528,14 +494,6 @@ export default function Invitation() {
         </button>
       )}
 
-      {returnTo && spread === MAP_SPREAD && !rolling && (
-        <button className="go-back" onClick={goBack}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M10 6l-6 6 6 6M4 12h16" />
-          </svg>
-          {t("Kaldığın yere dön", "Tilbake dit du var")}
-        </button>
-      )}
 
       <Rsvp />
     </>

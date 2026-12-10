@@ -230,8 +230,8 @@ main {
   mask-composite: intersect;
 }
 
-/* finale: "Ve Sonsuza Kadar Mutlu Yaşadılar." + QR */
-.finale-head { display: flex; align-items: center; gap: 0; padding: 3cqw 5cqw 0; }
+/* finale: "Ve Sonsuza Kadar Mutlu Yaşadılar." */
+.finale-head { display: flex; align-items: center; justify-content: center; gap: 0; padding: 3cqw 5cqw 0; }
 .finale-head .dropcap { width: 16cqw; height: 16cqw; margin: 0 1.6cqw 0 0; }
 .finale-head .dropcap b { font-size: 15cqw; }
 .finale-head .lead { display: flex; flex-direction: column; font-size: 6.6cqw; line-height: 1.1; white-space: nowrap; }
@@ -559,6 +559,7 @@ main {
   font: inherit; color: inherit; text-align: left; cursor: pointer; padding: 0;
   text-decoration: underline; text-decoration-color: rgba(155, 68, 86, .5); text-underline-offset: .8cqw;
 }
+.venue-link { display: block; }
 .venue-link small { display: block; font-size: .78em; color: #9b4456; font-style: italic; text-decoration: none; }
 .go-back {
   position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top)); translate: -50% 0; z-index: 30;
@@ -841,3 +842,14 @@ body {
 .act.primary ~ .act:last-child:nth-child(odd) { grid-column: auto; }
 .details { gap: 2.6cqw; padding-bottom: 2cqw; }
 .details li { font-size: 5cqw; }
+
+/* invitation page: small map beside the place (opens Google Maps) and the RSVP buttons */
+.mini-map {
+  position: relative; flex: none; display: block; width: 20cqw; height: 14cqw; overflow: hidden; margin-left: -4.5cqw;
+  border-radius: 1.2cqw; border: .6cqw solid #c9a24b; box-shadow: 0 .5cqw 1.4cqw rgba(60, 30, 20, .22);
+}
+.mini-map > img, .mini-map > svg:not(.pin) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mini-map .pin { position: absolute; left: 50%; top: 50%; width: 7cqw; height: 7cqw; translate: -50% -70%; filter: drop-shadow(0 .4cqw .4cqw rgba(0, 0, 0, .3)); }
+.details { margin-bottom: 0; }
+.actions.invite-actions { grid-template-columns: 1.4fr 1fr; gap: 2cqw; margin: 3cqw 0 auto; padding: 0 7cqw; width: auto; }
+.invite-actions .act, .invite-actions .act.primary { grid-column: auto; font-size: 4.2cqw; padding: 2.2cqw 1cqw; }

@@ -25,7 +25,7 @@ export const WEDDING = {
   // backgroundVideo: { wide: "resimler/arka-plan.mp4", tall: "resimler/arka-plan-dikey.mp4" },
   backgroundVideo: null,
   event: "Düğün gecemizde", // davetiye sayfasındaki süslü başlık
-  siteUrl: "https://ugur93.github.io/dugun-davetiye/", // QR kod bu adrese gider
+  siteUrl: "https://ugur93.github.io/dugun-davetiye/",
   // Aile isimlerini yazarsanız davetiyede çiftin isimleri yerine bunlar çıkar, ör.
   // families: [{ parents: "Ayşe & Ali", surname: "YILMAZ" }, { parents: "Zehra & Mehmet", surname: "DEMİR" }],
   families: null,
@@ -104,6 +104,6 @@ export const STORY = [
     image: "resimler/5-kral-kralice.jpg", // yoksa kodla çizilen sahne görünür
     // Hareketli versiyon: resimler/5-kral-kralice.mp4 (ya da .webm / .gif) koyarsanız resmin yerine o oynar
     video: "resimler/5-kral-kralice.mp4",
-    finale: true, // "Ve Sonsuza Kadar Mutlu Yaşadılar." başlığı + QR kod
+    finale: true, // "Ve Sonsuza Kadar Mutlu Yaşadılar." başlığı
   },
 ];
