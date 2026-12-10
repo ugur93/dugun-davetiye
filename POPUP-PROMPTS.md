@@ -1,0 +1,80 @@
+# Pop-up book: image prompts
+
+The 3D version (`/yeni3d/`) makes figures stand up out of each story picture like a
+paper pop-up book. For now the figures are cut automatically from the current
+paintings (`public/resimler/pop/`), and a die-cut "hole" is left in the picture where
+each one stood. With hand-made layers it can look cleaner and have more depth:
+an empty background, the characters, and a few props in front.
+
+## How to make them
+
+- **Always attach the current picture** from `public/resimler/` as a reference, and say
+  *"same characters, same faces, same clothes, same art style as the reference"*.
+  The faces must stay the same as today.
+- Ask for a **transparent PNG** for every cut-out. If your tool can't do transparency,
+  ask for a **plain flat pure-white background** (#FFFFFF) with no shadow on the ground, and I'll remove it.
+- **Feet / bottom edge fully visible**, nothing cut off at the edges, a little empty space around.
+  The figure stands up from its bottom edge, so that edge must be flat on the ground.
+- Size: at least **1500 px** on the long side.
+- Put the files anywhere in the repo (or send them in chat) using the names below. I'll
+  place them and set up how high each one stands and the order they pop up.
+
+Style line to put at the start of **every** prompt:
+
+> Hand-drawn storybook illustration, fine dark-brown ink outlines, soft gouache and
+> watercolour colours, warm cream paper tones, medieval fairy-tale folk-art style with
+> swirling vines and tulips, like the reference image.
+
+---
+
+## 1. Background plates (no people)
+
+The same scene as today with the people **removed** and the space behind them painted
+in. Same framing and size as the current picture, cream background.
+
+| File | Reference | Prompt (after the style line) |
+|---|---|---|
+| `1-bataklik-bg.png` | `1-bataklik.jpg` | The same lakeside scene without the young man: the calm blue lake, distant grey mountains, the thatched cottage on the right, reeds and cattails, tulips and swirling vines in the front left, two swallows, curly clouds. Fill in the lake and grass where the man stood. |
+| `2-bahce-bg.png` | `2-bahce.jpg` | The same garden gate without the princess: the open black wrought-iron gate, white walls, pink bougainvillea arches on both sides, flower beds with tulips at the bottom. Show the garden path through the open gate where she stood. |
+| `3-tanisma-bg.png` | `3-tanisma.jpg` | The same rolling green hills without the couple: the winding cream path, the golden sun, swallows, curly clouds, tulips along the path. **Also without the two trees** (they become their own pop-ups, see section 3). |
+| `4-deniz-bg.png` | `4-deniz.jpg` | The same seaside cliff without the couple: grey-blue sea with gentle waves, the little sailing ship, the sunset sun, distant mountains, rocky cliff on the left with flowering vines. |
+| `5-kral-kralice-bg.png` | `5-kral-kralice.jpg` | The same royal background without the king and queen: swirling turquoise sea pattern, tulip and vine borders on both sides, swallows, grassy ground. |
+
+## 2. Characters (the main pop-ups)
+
+Full body, standing, facing the viewer, **transparent background**, nothing else in the picture.
+
+| File | Reference | Prompt (after the style line) |
+|---|---|---|
+| `1-ugur.png` | `1-bataklik.jpg` | Only the young man: messy dark curly hair, backwards black cap, big smile, short beard, brown medieval tunic with a belt over a cream long-sleeved shirt, standing, full body with feet. |
+| `2-fatma.png` | `2-bahce.jpg` | Only the princess: long dark curly hair, small gold tiara, long orange-red medieval dress with gold floral embroidery, hands folded, standing, full body including the hem of the dress. |
+| `3-cift.png` | `3-tanisma.jpg` | Only the couple holding hands: the young man in the brown tunic and the princess in the red dress with white ermine trim and gold crown, the small red heart between them, full bodies with feet. |
+| `4-cift.png` | `4-deniz.jpg` | Only the hugging couple: the man in the dark-blue embroidered tunic and the woman with curly hair in the orange-red dress with gold fleur-de-lis pattern, cropped at the knees with a flat straight bottom edge. |
+| `5-kral-kralice.png` | `5-kral-kralice.jpg` | Only the king and queen holding hands: king in the blue fleur-de-lis robe with ermine cape and gold crown, queen in the red and cream embroidered gown with gold crown, full bodies with the robe hems. |
+
+## 3. Extra layers (optional: more depth)
+
+Each of these stands up separately, behind or in front of the characters. Transparent background.
+
+| File | Reference | Prompt (after the style line) | Where |
+|---|---|---|---|
+| `1-kulube.png` | `1-bataklik.jpg` | Only the thatched cottage with its chimney and small door, with a little patch of grass under it. | behind |
+| `1-on-cicek.png` | `1-bataklik.jpg` | A wide low strip of foreground plants: red and blue tulips, swirling vines and cattails, flat bottom edge. | in front |
+| `2-kapi.png` | `2-bahce.jpg` | Only the open wrought-iron garden gate with the white pillars and the pink bougainvillea arching over it. | behind |
+| `3-agac-sol.png`, `3-agac-sag.png` | `3-tanisma.jpg` | Only the round fruit tree with red flowers and a thin trunk, standing on a small tuft of grass. (one file each, left and right tree) | behind |
+| `3-on-lale.png` | `3-tanisma.jpg` | A wide low strip of red tulips and green swirling vines, flat bottom edge. | in front |
+| `4-gemi.png` | `4-deniz.jpg` | Only the small sailing ship with white sails, sitting on a little bit of sea. | far behind |
+| `4-kaya.png` | `4-deniz.jpg` | Only the rocky cliff on the left with the flowering vines on it. | behind |
+| `5-lale-sol.png`, `5-lale-sag.png` | `5-kral-kralice.jpg` | A tall stem of tulips and swirling vines, like the border on the left (right) side. | in front |
+
+## 4. Other parts (optional)
+
+| File | Prompt |
+|---|---|
+| `kus.png` | Only one blue swallow in flight, wings spread, same style. Transparent background. I'll make a few of them flutter above the pop-ups. |
+| `masa.jpg` | Top-down photo-like texture of a dark warm walnut wooden table with soft candle light from the top, no objects, 2000×2000 px, seamless. (For the table the book lies on.) |
+
+---
+
+Priority if you only make some: **section 1 + 2** give the biggest improvement (clean
+figures and no visible "hole"). Section 3 adds the layered depth of a real pop-up book.
