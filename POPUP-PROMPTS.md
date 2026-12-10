@@ -25,6 +25,21 @@ Style line to put at the start of **every** prompt:
 > watercolour colours, warm cream paper tones, medieval fairy-tale folk-art style with
 > swirling vines and tulips, like the reference image.
 
+## Status
+
+| Scene | Layers | On `/yeni3d/` |
+|---|---|---|
+| 1 Göl / kulübe | ground, back, cottage, Uğur, front flowers, 2 swallows | full layered pop-up |
+| 2 Bahçe | ground, wall + gate, 2 bougainvilleas, Fatma, tulips, swallow | full layered pop-up |
+| 3 Tanışma | back hills, 2 trees (one mirrored), couple, vine strip, 2 swallows | full layered pop-up (no ground yet) |
+| 4 Deniz | not sent yet | auto-cut figures |
+| 5 Kral & kraliçe | not sent yet | auto-cut figures |
+
+Still useful: a ground for scene 3 (a grassy meadow seen from above, a wide oval,
+like the pond ground of scene 1), and the full layer set for scenes 4 and 5,
+using the same layer list as scenes 1 to 3 (ground, back panel, middle props,
+the people, a front strip of flowers, birds).
+
 ---
 
 ## 1. Background plates (no people)
