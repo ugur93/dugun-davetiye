@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import Book from "./components/Book.jsx";
 import { buildPages, invitePage } from "./components/Pages.jsx";
-import { useTilt } from "./tilt.js";
 import { apiEnabled, apiGet } from "./api.js";
 import { greetingName, isPlural, isSen, useGuest } from "./guest.js";
 import Envelope from "./components/Envelope.jsx";
@@ -39,7 +38,6 @@ export default function Invitation() {
   const navigate = useNavigate();
   const guest = useGuest();
   const lang = useLang();
-  useTilt();
   const t = useTx();
   const [messages, setMessages] = useState(null); // null until loaded
   useEffect(() => {

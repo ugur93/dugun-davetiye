@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useRef } from "react";
-import { TILT } from "../tilt.js";
 import { load, silhouette } from "./PopUp.jsx";
 
 // A whole pop-up scene: a ground, a back panel, trees and houses, the people and
 // a front strip of flowers, each a paper layer on a hinge in the page. While the
 // page is being read (it has the class .pop-on) the layers stand up one after the
 // other, back to front, and the birds fly in; while it turns they fold flat.
-// Seen from above and in front, like a reader bent over the book; the view sways
-// with TILT. Drawn on a canvas, row by row, because CSS 3D in the book is blurry.
+// Seen from above and in front, like a reader bent over the book; the view stays
+// still, only the birds move. Drawn on a canvas, row by row, because CSS 3D in the book is blurry.
 // The scenes are in src/dioramas.js.
 
 const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -101,9 +100,8 @@ export default function Diorama({ scene, onError }) {
       ctx.clearRect(0, 0, W, H);
       if (!ready || !W) return;
       const k = W / (box.x1 - box.x0);
-      const shift = [TILT.x * 0.22, -TILT.y * 0.08]; // the eye and what it looks at move together
       const screen = (x, y, z) => {
-        const p = project(x - shift[0], y - shift[1], z, EYE);
+        const p = project(x, y, z, EYE);
         return { x: (p.x - box.x0) * k, y: top + (p.y - box.y0) * k, d: p.d };
       };
 

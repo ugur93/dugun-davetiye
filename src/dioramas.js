@@ -41,6 +41,7 @@ export const DIORAMAS = {
   },
   "resimler/3-tanisma.jpg": {
     layers: [
+      { src: P + "cayir.webp", size: [890, 488], w: 1.06, h: 0.62, d: 0.26, a: 177, ground: true },
       { src: P + "3-arka.webp", size: [1044, 486], w: 1.06, d: -0.3, flat: true },
       { src: P + "3-agac.webp", size: [830, 1100], x: -0.34, h: 0.44, d: -0.13 },
       { src: P + "3-agac-sag.webp", size: [830, 1100], x: 0.34, h: 0.44, d: -0.12 },
@@ -50,6 +51,19 @@ export const DIORAMAS = {
     birds: [
       { src: P + "3-kus-1.webp", size: [471, 378], x: -0.11, y: 0.5, z: -0.02, w: 0.11, from: -1 },
       { src: P + "3-kus-2.webp", size: [475, 360], x: 0.11, y: 0.5, z: -0.02, w: 0.11, from: 1 },
+    ],
+  },
+  "resimler/5-kral-kralice.jpg": {
+    layers: [
+      { src: P + "cayir.webp", size: [890, 488], w: 1.06, h: 0.62, d: 0.26, a: 177, ground: true },
+      { src: P + "5-arka.webp", size: [1100, 609], w: 1.06, d: -0.3, flat: true },
+      { src: P + "5-lale.webp", size: [264, 1052], x: -0.4, h: 0.5, d: -0.02 },
+      { src: P + "5-lale-sag.webp", size: [264, 1052], x: 0.4, h: 0.5, d: -0.02 },
+      { src: P + "5-kral.webp", size: [828, 1100], x: 0.0, h: 0.5, d: 0.06 },
+    ],
+    birds: [
+      { src: P + "5-kus-1.webp", size: [825, 1028], x: -0.27, y: 0.6, z: -0.1, w: 0.12, from: -1 },
+      { src: P + "5-kus-2.webp", size: [830, 1014], x: 0.27, y: 0.6, z: -0.1, w: 0.12, from: 1 },
     ],
   },
 };

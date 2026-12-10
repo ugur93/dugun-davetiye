@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { TILT } from "../tilt.js";
 
 // A pop-up picture, drawn on a canvas: the painting with die-cut holes (the
 // "plate"), and cut-out figures that stand up out of it on a paper hinge at their
@@ -87,7 +86,7 @@ export default function PopUp({ pop, onError }) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, W, H);
       ctx.drawImage(plate, 0, top, W, ih);
-      const tx = TILT.x, ty = TILT.y;
+      const tx = 0, ty = 0; // the picture stays still
       const D = 2.3 * ih; // how far you are from the page
       const cx = W * (0.5 - tx * 0.25), oy = top + ih * (1.2 + ty * 0.12); // where you look from
       for (const l of layers) {

@@ -18,7 +18,7 @@ OUT = os.path.join(ROOT, "public/resimler/popup")
 MAX = 1100  # longest side, in pixels
 
 # extra handling per file
-MIRROR = {"3-agac.webp": "3-agac-sag"}  # also save a mirrored copy under this name
+MIRROR = {"3-agac.webp": "3-agac-sag", "5-lale.webp": "5-lale-sag"}  # also save a mirrored copy under this name
 CROP_BOTTOM = {"1-zemin.webp": 0.17}  # cut off the folding tab drawn under the pond
 
 
