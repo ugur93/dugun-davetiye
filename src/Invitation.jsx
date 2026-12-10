@@ -386,7 +386,6 @@ export default function Invitation() {
             className="focus"
             style={zoomed && spread ? { transform: `translateY(${zoomFit.dy}px) scale(${zoomFit.s}) translateX(${side ? -25 : 25}%)` } : undefined}
           >
-            <div className="lean">
             <div className={`tilt${spread ? " open" : ""}${zoomed && spread ? " zoomed" : ""}`}>
               {messages && <Book
                 pages={pages}
@@ -398,8 +397,8 @@ export default function Invitation() {
                 onSwipe={(dir) => (dir > 0 ? next() : prev())}
                 fast={rolling}
                 onFlip={onFlipped}
+                active={rolling || !spread ? [] : zoomed ? [pageIdx] : [2 * (spread - 1), 2 * (spread - 1) + 1]}
               />}
-            </div>
             </div>
           </div>
         </div>

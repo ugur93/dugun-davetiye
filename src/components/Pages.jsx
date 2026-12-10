@@ -1,3 +1,5 @@
+import { POPUPS } from "../popups.js";
+import PopUp from "./PopUp.jsx";
 import { useState } from "react";
 import { INK } from "./Characters.jsx";
 import { SCENES } from "./Scenes.jsx";
@@ -152,8 +154,11 @@ export const Dropcap = ({ letter, color = RED }) => (
 function Illustration({ chapter }) {
   const [failed, setFailed] = useState(!chapter.image);
   const [videoFailed, setVideoFailed] = useState(!chapter.video);
+  const [popFailed, setPopFailed] = useState(false);
   const Scene = SCENES[chapter.scene];
   const base = import.meta.env.BASE_URL;
+  const pop = POPUPS[chapter.image];
+  if (pop && !popFailed) return <PopUp pop={pop} onError={() => setPopFailed(true)} />;
   if (chapter.video && !videoFailed) {
     if (chapter.video.endsWith(".gif")) {
       return <img src={base + chapter.video} alt="" draggable="false" onError={() => setVideoFailed(true)} />;

@@ -1,13 +1,14 @@
 // 3D version: the book leans toward the mouse (computer) or with the phone's
 // motion. iPhone asks once for motion access, on the visitor's first tap; until
-// then (or if refused) the book sways slowly on its own. The lean is written as two
-// CSS variables on <html>, --tx and --ty (-1 … 1), smoothed every frame.
+// then (or if refused) it sways slowly on its own. The lean is kept in TILT.x and
+// TILT.y (-1 … 1), smoothed every frame; the pop-up figures (PopUp.jsx) read it.
 import { useEffect } from "react";
+
+export const TILT = { x: 0, y: 0 };
 
 export function useTilt() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const root = document.documentElement.style;
     let tx = 0, ty = 0; // shown
     let gx = 0, gy = 0; // target
     let lastInput = 0; // time of the last pointer / motion input
@@ -52,8 +53,8 @@ export function useTilt() {
       }
       tx += (gx - tx) * 0.08;
       ty += (gy - ty) * 0.08;
-      root.setProperty("--tx", tx.toFixed(4));
-      root.setProperty("--ty", ty.toFixed(4));
+      TILT.x = tx;
+      TILT.y = ty;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);

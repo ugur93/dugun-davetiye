@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PageFlip } from "page-flip";
 import { WEDDING } from "../content.js";
 import { coverCreak, pageFlip, unlockSfx } from "../sound.js";
@@ -48,7 +48,9 @@ function BackCover() {
  * or turned via the `spread` prop (0 = closed, 1..SPREADS = open spread).
  * A short tap opens the cover, or zooms the tapped page when open.
  */
-export default function Book({ pages, spread, zoomed, fast, onOpen, onZoom, onTap, onSwipe, onFlip }) {
+export default function Book({ pages, spread, zoomed, fast, active = [], onOpen, onZoom, onTap, onSwipe, onFlip }) {
+  // pop-up figures stand up on the pages being read and lie flat while a page turns
+  const [flipping, setFlipping] = useState(false);
   const spreads = pages.length / 2;
   const indexToSpread = (i) => (i === 0 ? 0 : Math.min(Math.ceil(i / 2), spreads));
   const host = useRef(null);
@@ -90,6 +92,7 @@ export default function Book({ pages, spread, zoomed, fast, onOpen, onZoom, onTa
     });
     book.loadFromHTML(host.current.querySelectorAll(".pf-page"));
     book.on("changeState", (e) => {
+      setFlipping(e.data !== "read");
       if (e.data !== "flipping") return;
       book.getCurrentPageIndex() === 0 ? coverCreak() : pageFlip();
     });
@@ -138,20 +141,15 @@ export default function Book({ pages, spread, zoomed, fast, onOpen, onZoom, onTa
   return (
     <div className={`book${spread ? " open" : ""}`} ref={root}>
       <div className="shadow" />
-      {/* the book's body: page block and cover edges, seen as it leans */}
-      <div className="edge bottom" />
-      <div className="edge side r" />
-      <div className="edge side l" />
       <div className="flip-host" ref={host} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
         <div className="pf-page" data-density="hard"><Cover /></div>
         {pages.map((Content, i) => (
           <div className="pf-page" key={i}>
-            <div className={`page ${i % 2 ? "right" : "left"}`}><Content /></div>
+            <div className={`page ${i % 2 ? "right" : "left"}${!flipping && active.includes(i) ? " pop-on" : ""}`}><Content /></div>
           </div>
         ))}
         <div className="pf-page" data-density="hard"><BackCover /></div>
       </div>
-      <div className="sheen" />
     </div>
   );
 }

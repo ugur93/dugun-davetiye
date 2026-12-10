@@ -845,66 +845,13 @@ body {
 .details:has(.mini-map) { gap: 2cqw; padding-bottom: 0; }
 .couple:has(+ .details .mini-map) { padding-bottom: .5cqw; }
 
-/* ---------- 3D version: the book leans with the mouse / phone, has a body, and its content has depth ---------- */
-/* --tx / --ty (-1 … 1) come from src/tilt.js */
-.lean {
-  transform-style: preserve-3d;
-  transform: rotateY(calc(var(--tx, 0) * 13deg)) rotateX(calc(var(--ty, 0) * -9deg));
+/* ---------- 3D version: pop-up book (drawn by src/components/PopUp.jsx) ---------- */
+.scene:has(.pop) { container-type: size; }
+.pop { position: relative; flex: none; width: min(100cqw, 100cqh * var(--ar)); aspect-ratio: var(--ar); }
+/* the canvas reaches above the picture, for heads that tip toward you */
+.pop-canvas {
+  position: absolute; left: 0; bottom: 0; width: 100%; height: calc(100% * (1 + var(--head)));
+  filter: sepia(.15) saturate(.9); mix-blend-mode: darken; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
 }
-.lean:has(.tilt.zoomed) { transform: none; } /* a leaning, enlarged page would be drawn blurry */
-
-/* page block and cover edges: drawn in the book's plane just outside it, thicker on the side the book leans toward you */
-.book { --t: calc(var(--w) * .018); }
-.edge { position: absolute; pointer-events: none; transform: translateZ(-1px); }
-.edge.bottom {
-  top: 100%; left: 50%; right: 0; height: calc(var(--t) * (.75 + var(--ty, 0) * .35));
-  border-radius: 0 0 .4cqw .4cqw;
-  background:
-    linear-gradient(to bottom, transparent 70%, #4a2a16 70%),
-    repeating-linear-gradient(to bottom, #f6ecd2 0 1px, #c8b285 1px 2px);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35);
-  transition: left 1.8s var(--ease);
-}
-.edge.side { top: .6%; bottom: calc(var(--t) * -.6); transition: right 1.8s var(--ease), left 1.8s var(--ease), opacity 1s; }
-.edge.side.r {
-  left: 100%; width: calc(var(--t) * max(.15, .45 - var(--tx, 0) * .4)); border-radius: 0 .4cqw .4cqw 0;
-  background: linear-gradient(to right, transparent 70%, #4a2a16 70%), repeating-linear-gradient(to right, #f6ecd2 0 1px, #c8b285 1px 2px);
-}
-.edge.side.l {
-  right: 50%; width: calc(var(--t) * max(.15, .45 + var(--tx, 0) * .4)); border-radius: .4cqw 0 0 .4cqw; opacity: 0;
-  background: linear-gradient(to left, transparent 70%, #4a2a16 70%), repeating-linear-gradient(to left, #f6ecd2 0 1px, #c8b285 1px 2px);
-}
-.book:not(.open) .edge.bottom { background: linear-gradient(to bottom, #6b4026 0 26%, transparent 26% 74%, #4a2a16 74%), repeating-linear-gradient(to bottom, #f6ecd2 0 1px, #c8b285 1px 2px); }
-.book:not(.open) .edge.side.r { background: linear-gradient(to right, #6b4026 0 26%, transparent 26% 74%, #4a2a16 74%), repeating-linear-gradient(to right, #f6ecd2 0 1px, #c8b285 1px 2px); }
-.book.open .edge.bottom { left: 0; }
-.book.open .edge.side.l { right: 100%; opacity: 1; }
-.shadow { transform: translateZ(-3px); }
-
-/* light moving over the paper as it leans */
-.sheen {
-  position: absolute; inset: 0 0 0 50%; z-index: 5; pointer-events: none; transform: translateZ(1px);
-  background: radial-gradient(circle at calc(50% - var(--tx, 0) * 45%) calc(35% - var(--ty, 0) * 45%), rgba(255, 248, 225, .28), rgba(255, 248, 225, 0) 55%);
-  mix-blend-mode: soft-light; transition: left 1.8s var(--ease);
-}
-.book.open .sheen { left: 0; }
-
-/* depth inside the pages: pictures float above the paper with a shadow on the ground, text sits lower */
-.page .scene { position: relative; }
-.page .scene::before {
-  content: ""; position: absolute; left: 22%; right: 22%; bottom: 1.5cqw; height: 5cqw; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(60, 35, 12, .38), rgba(60, 35, 12, 0));
-  translate: calc(var(--tx, 0) * 2.6cqw) calc(var(--ty, 0) * 1.2cqw);
-}
-.page .scene img, .page .scene video, .page .scene > svg {
-  position: relative;
-  translate: calc(var(--tx, 0) * -3.6cqw) calc(-1.6cqw + var(--ty, 0) * -2.6cqw);
-  scale: 1.07;
-}
-.page .body, .page .finale-head, .page .invite-head, .page .couple, .page .details, .page .celebrate, .page .notes, .page .actions, .page .sequel {
-  translate: calc(var(--tx, 0) * 1.1cqw) calc(var(--ty, 0) * .8cqw);
-}
-.page .band-top, .page .band-bottom { translate: calc(var(--tx, 0) * .5cqw) calc(var(--ty, 0) * .35cqw); }
-.page .dropcap { filter: sepia(.22) saturate(.85) brightness(.97) drop-shadow(calc(var(--tx, 0) * -.9cqw) calc(.6cqw + var(--ty, 0) * -.7cqw) .5cqw rgba(60, 35, 15, .45)); }
-.page .tile, .page .mini-map { translate: calc(var(--tx, 0) * -.9cqw) calc(var(--ty, 0) * -.7cqw); }
-.page .mini-map { box-shadow: calc(var(--tx, 0) * .9cqw) calc(.8cqw + var(--ty, 0) * .7cqw) 1.2cqw rgba(60, 35, 15, .35); }
-.sheen { background: radial-gradient(circle at calc(50% - var(--tx, 0) * 60%) calc(35% - var(--ty, 0) * 60%), rgba(255, 248, 225, .45), rgba(255, 248, 225, 0) 50%); }
