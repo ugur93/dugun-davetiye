@@ -849,7 +849,7 @@ body {
 /* --tx / --ty (-1 … 1) come from src/tilt.js */
 .lean {
   transform-style: preserve-3d;
-  transform: rotateY(calc(var(--tx, 0) * 7deg)) rotateX(calc(var(--ty, 0) * -5deg));
+  transform: rotateY(calc(var(--tx, 0) * 13deg)) rotateX(calc(var(--ty, 0) * -9deg));
 }
 .lean:has(.tilt.zoomed) { transform: none; } /* a leaning, enlarged page would be drawn blurry */
 
@@ -888,13 +888,23 @@ body {
 }
 .book.open .sheen { left: 0; }
 
-/* depth inside the pages: pictures float above the paper, text sits a little lower */
+/* depth inside the pages: pictures float above the paper with a shadow on the ground, text sits lower */
+.page .scene { position: relative; }
+.page .scene::before {
+  content: ""; position: absolute; left: 22%; right: 22%; bottom: 1.5cqw; height: 5cqw; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(60, 35, 12, .38), rgba(60, 35, 12, 0));
+  translate: calc(var(--tx, 0) * 2.6cqw) calc(var(--ty, 0) * 1.2cqw);
+}
 .page .scene img, .page .scene video, .page .scene > svg {
-  translate: calc(var(--tx, 0) * -1.6cqw) calc(var(--ty, 0) * -1.3cqw);
-  scale: 1.045;
+  position: relative;
+  translate: calc(var(--tx, 0) * -3.6cqw) calc(-1.6cqw + var(--ty, 0) * -2.6cqw);
+  scale: 1.07;
 }
-.page .body, .page .finale-head, .page .invite-head, .page .couple, .page .details, .page .celebrate, .page .notes {
-  translate: calc(var(--tx, 0) * .45cqw) calc(var(--ty, 0) * .35cqw);
+.page .body, .page .finale-head, .page .invite-head, .page .couple, .page .details, .page .celebrate, .page .notes, .page .actions, .page .sequel {
+  translate: calc(var(--tx, 0) * 1.1cqw) calc(var(--ty, 0) * .8cqw);
 }
-.page .band-top, .page .band-bottom { translate: calc(var(--tx, 0) * .2cqw) calc(var(--ty, 0) * .15cqw); }
-.page .dropcap { filter: sepia(.22) saturate(.85) brightness(.97) drop-shadow(calc(var(--tx, 0) * -.5cqw) calc(.4cqw + var(--ty, 0) * -.4cqw) .4cqw rgba(60, 35, 15, .35)); }
+.page .band-top, .page .band-bottom { translate: calc(var(--tx, 0) * .5cqw) calc(var(--ty, 0) * .35cqw); }
+.page .dropcap { filter: sepia(.22) saturate(.85) brightness(.97) drop-shadow(calc(var(--tx, 0) * -.9cqw) calc(.6cqw + var(--ty, 0) * -.7cqw) .5cqw rgba(60, 35, 15, .45)); }
+.page .tile, .page .mini-map { translate: calc(var(--tx, 0) * -.9cqw) calc(var(--ty, 0) * -.7cqw); }
+.page .mini-map { box-shadow: calc(var(--tx, 0) * .9cqw) calc(.8cqw + var(--ty, 0) * .7cqw) 1.2cqw rgba(60, 35, 15, .35); }
+.sheen { background: radial-gradient(circle at calc(50% - var(--tx, 0) * 60%) calc(35% - var(--ty, 0) * 60%), rgba(255, 248, 225, .45), rgba(255, 248, 225, 0) 50%); }
