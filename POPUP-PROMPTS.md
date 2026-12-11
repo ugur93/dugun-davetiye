@@ -225,7 +225,11 @@ It would glow and turn very slowly.
 > A small green frog sitting on a lily pad (scene 1, the pond).
 > Two small fish jumping out of the water in an arc (scene 4).
 
-## 9. Table and book cover (ideas)
+## 9. Table and book cover
+
+Done on `/yeni3d/`: the table (`art/masa.jpg`; turned a quarter on tall phones) and the
+leather cover (`art/kapak-deri.jpg`; its empty middle frame painted out so the names and
+the picture sit on plain leather; mirrored for the back cover).
 
 **Table:** today it is a dark wood background drawn by the page itself. A painted one
 would be warmer:
