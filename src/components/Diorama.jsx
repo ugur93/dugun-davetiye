@@ -12,7 +12,10 @@ import { TILT } from "../tilt.js";
 // some parts live a little: plants sway in the breeze (sway), boats bob (bob), water
 // shimmers (ripple: the rows of the picture, from the top, that are water), bands of
 // sea waves slide to and fro and heave (slide, at speed). Clouds drift slowly in
-// front of the back panel, and drift in once it stands.
+// front of the back panel, and drift in once it stands. A frog hops now and then
+// (hop: how high), fish leap out of the sea in an arc (leap: how high, every: seconds
+// between leaps, dir: which way they swim), seen only above the page; butterflies
+// (birds with kind "butterfly") flutter about.
 // Drawn on a canvas, row by row, because CSS 3D in the book is blurry.
 // The scenes are in src/dioramas.js.
 
@@ -59,16 +62,17 @@ function bounds(scene) {
   for (const l of scene.layers) {
     const { w, h } = sizeOf(l);
     const a = (l.a ?? 90) * RAD, cx = l.x ?? 0;
-    for (const t of [0, h]) {
+    for (const t of [0, h + (l.leap ?? 0) + (l.hop ?? 0)]) {
       const [y, z] = onLayer(l, t, a);
       add(project(cx - w / 2, y, z, EYE));
       add(project(cx + w / 2, y, z, EYE));
     }
   }
-  for (const b of scene.birds ?? []) { // where they fly, bobbing a little
+  for (const b of scene.birds ?? []) { // where they fly, bobbing a little (butterflies: more)
     const h = (b.w * b.size[1]) / b.size[0];
-    add(project(b.x - b.w / 2, b.y + h / 2 + 0.015, b.z, EYE));
-    add(project(b.x + b.w / 2, b.y - h / 2 - 0.015, b.z, EYE));
+    const mx = b.kind === "butterfly" ? 0.075 : 0, my = b.kind === "butterfly" ? 0.04 : 0.015;
+    add(project(b.x - b.w / 2 - mx, b.y + h / 2 + my, b.z, EYE));
+    add(project(b.x + b.w / 2 + mx, b.y - h / 2 - my, b.z, EYE));
   }
   for (const c of scene.clouds ?? []) { // where they drift
     const h = (c.w * c.size[1]) / c.size[0];
@@ -153,15 +157,28 @@ export default function Diorama({ scene, onError }) {
         const nw = img.width, nh = img.height;
         const cx = l.x ?? 0;
         const go = !reduce && active && p > 0.98;
-        const lift = !go ? 0 : l.bob ? l.bob * (0.5 + 0.5 * Math.sin(s * 1.1))
+        let lift = !go ? 0 : l.bob ? l.bob * (0.5 + 0.5 * Math.sin(s * 1.1))
           : l.slide ? l.slide * 0.25 * (1 + Math.sin(s * l.speed * 1.6 + l.d * 25)) : 0;
+        let swim = 0;
+        if (l.hop && go) { // a quick hop every few seconds
+          const v = ((s + (l.x ?? 0) * 3) % 4.2) / 0.45;
+          if (v < 1) lift = l.hop * Math.sin(Math.PI * v);
+        }
+        if (l.leap) { // out of the water in an arc, back in, then a while under
+          if (!go) return;
+          const u = ((s + (l.delay ?? 0)) % (l.every ?? 6)) / 1.3;
+          if (u > 1) return;
+          lift = -l.h + (l.h + l.leap) * Math.sin(Math.PI * u);
+          swim = (l.dir ?? 1) * 0.08 * (u - 0.5);
+        }
         const at = (r) => {
           const t = ((nh - r) / nh) * l.h + lift;
           let [y, z] = onLayer(l, t, a);
-          let x = cx + (go ? live(l, r / nh) : 0);
+          const wy = y;
+          let x = cx + swim + (go ? live(l, r / nh) : 0);
           if (shadow) { x += y * LIGHT[0]; z -= y * LIGHT[1]; y = 0; }
           const p = screen(x - l.w / 2, y, z), q = screen(x + l.w / 2, y, z);
-          return { y: p.y, x0: p.x, x1: q.x };
+          return { y: p.y, x0: p.x, x1: q.x, wy };
         };
         const first = at(0), last = at(nh);
         const rows = Math.max(1, Math.min(nh, Math.round(Math.abs(last.y - first.y) / 2.5)));
@@ -170,6 +187,7 @@ export default function Diorama({ scene, onError }) {
           const r0 = (i * nh) / rows, r1 = ((i + 1) * nh) / rows;
           const next = at(r1);
           const mid = at((r0 + r1) / 2);
+          if (l.leap && mid.wy < 0) { prev = next; continue; } // still under the water
           const y0 = Math.min(prev.y, next.y), dh = Math.abs(next.y - prev.y) + 0.8;
           ctx.drawImage(img, 0, r0, nw, r1 - r0, mid.x0, y0, mid.x1 - mid.x0, dh);
           prev = next;
@@ -207,15 +225,18 @@ export default function Diorama({ scene, onError }) {
       for (const [i, b] of birds.entries()) {
         const q = value(b.anim, now, easeOut);
         if (q <= 0.001) continue;
-        const phase = (now / 1000) * 2 * Math.PI * 1.4 + i * 2.1;
+        const fly = b.kind === "butterfly";
+        const phase = (now / 1000) * 2 * Math.PI * (fly ? 3.2 : 1.4) + i * 2.1;
         const away = 1 - q;
-        const x = b.x + b.from * 0.9 * away + Math.sin(phase * 0.23) * 0.01;
-        const y = b.y + 0.18 * away + Math.sin(phase * 0.5) * 0.012;
+        // a butterfly wanders in loops; a bird keeps nearly still in the air
+        const x = b.x + b.from * 0.9 * away + (fly ? Math.sin(s * 0.45 + i * 2) * 0.06 + Math.sin(s * 1.1 + i) * 0.015 : Math.sin(phase * 0.23) * 0.01);
+        const y = b.y + 0.18 * away + (fly ? Math.sin(s * 0.8 + i * 1.3) * 0.035 : Math.sin(phase * 0.5) * 0.012);
         const c = screen(x, y, b.z), e = screen(x + b.w / 2, y, b.z);
         const w = (e.x - c.x) * 2, h = (w * b.size[1]) / b.size[0];
-        const flap = 0.8 + 0.2 * Math.sin(phase);
+        const flap = fly ? 1 : 0.8 + 0.2 * Math.sin(phase);
+        const fold = fly ? 0.3 + 0.7 * Math.abs(Math.cos(phase / 2)) : 1; // wings close and open
         ctx.globalAlpha = Math.min(1, q * 2.5);
-        ctx.drawImage(b.img, c.x - w / 2, c.y - (h * flap) / 2, w, h * flap);
+        ctx.drawImage(b.img, c.x - (w * fold) / 2, c.y - (h * flap) / 2, w * fold, h * flap);
         ctx.globalAlpha = 1;
       }
     };

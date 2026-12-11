@@ -20,6 +20,8 @@ MAX = 1100  # longest side, in pixels
 
 # extra handling per file
 MIRROR = {"3-agac.webp": "3-agac-sag", "5-lale.webp": "5-lale-sag"}  # also save a mirrored copy under this name
+# sheets of several pieces, cut apart and named in reading order (top row first, left to right)
+PIECES = {"canlilar.webp": ["kelebek-kirmizi", "kelebek-mavi", "kelebek-sari", "kurbaga", "balik-1", "balik-2"]}
 CROP_BOTTOM = {"1-zemin.webp": 0.17}  # cut off the folding tab drawn under the pond
 
 
@@ -63,6 +65,16 @@ for f in sorted(os.listdir(SRC)):
         ys = np.nonzero(a.max(axis=1) > 10)[0]
         cut = int(ys.max() - (ys.max() - ys.min()) * CROP_BOTTOM[f])
         rgba[cut:, :, 3] = 0
+    if f in PIECES:
+        lab, n = ndimage.label(ndimage.binary_dilation(rgba[..., 3] > 10, iterations=6))
+        sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+        keep = sorted((i + 1 for i, s in enumerate(sizes) if s > sizes.max() * 0.15),
+                      key=lambda k: (np.nonzero(lab == k)[0].mean() > rgba.shape[0] / 2, np.nonzero(lab == k)[1].mean()))
+        for k, piece in zip(keep, PIECES[f]):
+            one = rgba.copy()
+            one[..., 3] = np.where(lab == k, one[..., 3], 0)
+            save(one, piece)
+        continue
     if name.endswith("-kus") or name == "bulut":
         lab, n = ndimage.label(ndimage.binary_dilation(rgba[..., 3] > 10, iterations=6))
         sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))

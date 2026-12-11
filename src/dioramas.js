@@ -24,6 +24,7 @@ export const DIORAMAS = {
       { src: P + "1-zemin.webp", size: [1100, 348], ripple: [0.12, 0.62], w: 1.06, h: 0.62, d: 0.26, a: 177, ground: true },
       { src: P + "1-arka.webp", size: [1100, 425], ripple: [0.58, 0.9], w: 0.94, d: -0.3, flat: true },
       { src: P + "1-kulube.webp", size: [1100, 656], x: 0.22, w: 0.54, d: -0.16 },
+      { src: P + "kurbaga.webp", size: [618, 426], x: -0.02, h: 0.1, d: -0.08, hop: 0.03 },
       { src: P + "1-ugur.webp", size: [373, 1100], x: -0.33, h: 0.44, d: 0.0 },
       { src: P + "1-on.webp", size: [1100, 333], sway: 0.008, w: 1.06, d: 0.27, a: 82, flat: true },
     ],
@@ -32,6 +33,7 @@ export const DIORAMAS = {
       { src: P + "bulut-5.webp", size: [464, 183], x: 0.3, y: 0.38, z: -0.29, w: 0.18, from: 1 },
     ],
     birds: [
+      { src: P + "kelebek-sari.webp", size: [424, 411], kind: "butterfly", x: 0.36, y: 0.22, z: 0.12, w: 0.09, from: 1 },
       { src: P + "1-kus-1.webp", size: [736, 836], x: -0.12, y: 0.38, z: -0.2, w: 0.15, from: -1 },
       { src: P + "1-kus-2.webp", size: [739, 832], x: 0.12, y: 0.42, z: -0.24, w: 0.13, from: 1 },
     ],
@@ -50,6 +52,8 @@ export const DIORAMAS = {
       { src: P + "bulut-5.webp", size: [464, 183], x: 0.24, y: 0.35, z: -0.29, w: 0.17, from: 1 },
     ],
     birds: [
+      { src: P + "kelebek-kirmizi.webp", size: [501, 490], kind: "butterfly", x: -0.16, y: 0.26, z: 0.12, w: 0.095, from: -1 },
+      { src: P + "kelebek-sari.webp", size: [424, 411], kind: "butterfly", x: 0.16, y: 0.2, z: 0.15, w: 0.085, from: 1 },
       { src: P + "2-kus-1.webp", size: [1074, 1100], x: 0.2, y: 0.5, z: -0.05, w: 0.16, from: 1 },
     ],
   },
@@ -67,6 +71,7 @@ export const DIORAMAS = {
       { src: P + "bulut-3.webp", size: [692, 284], x: 0.26, y: 0.46, z: -0.29, w: 0.21, from: 1 },
     ],
     birds: [
+      { src: P + "kelebek-mavi.webp", size: [534, 516], kind: "butterfly", x: 0.1, y: 0.3, z: 0.1, w: 0.095, from: 1 },
       { src: P + "3-kus-1.webp", size: [471, 378], x: -0.11, y: 0.44, z: -0.02, w: 0.13, from: -1 },
       { src: P + "3-kus-2.webp", size: [475, 360], x: 0.11, y: 0.44, z: -0.02, w: 0.13, from: 1 },
     ],
@@ -78,6 +83,7 @@ export const DIORAMAS = {
       { src: P + "dalga-1.webp", size: [1100, 131], w: 1.0, h: 0.12, d: -0.28, flat: true, slide: 0.016, speed: 0.55 },
       { src: P + "dalga-2.webp", size: [1100, 131], w: 1.0, h: 0.1, d: -0.24, flat: true, slide: 0.02, speed: 0.8 },
       { src: P + "4-gemi.webp", size: [698, 667], bob: 0.012, x: 0.34, h: 0.37, d: -0.2 },
+      { src: P + "balik-1.webp", size: [407, 494], x: 0.2, h: 0.16, d: -0.2, flat: true, leap: 0.2, every: 5, delay: 0, dir: 1 },
       { src: P + "dalga-3.webp", size: [1100, 222], w: 1.0, h: 0.15, d: -0.17, flat: true, slide: 0.024, speed: 0.65 },
       { src: P + "4-kaya.webp", size: [697, 816], x: -0.34, h: 0.54, d: -0.1 },
       { src: P + "4-cift.webp", size: [713, 990], x: -0.02, h: 0.51, d: 0.06 },
@@ -98,6 +104,8 @@ export const DIORAMAS = {
       { src: P + "5-arka.webp", size: [1100, 609], ripple: [0.48, 0.97], w: 0.94, d: -0.3, flat: true },
       { src: P + "dalga-1.webp", size: [1100, 131], w: 1.0, h: 0.15, d: -0.28, flat: true, slide: 0.016, speed: 0.55 },
       { src: P + "dalga-2.webp", size: [1100, 131], w: 1.0, h: 0.13, d: -0.25, flat: true, slide: 0.02, speed: 0.8 },
+      { src: P + "balik-1.webp", size: [407, 494], x: -0.27, h: 0.15, d: -0.23, flat: true, leap: 0.24, every: 5, delay: 0, dir: 1 },
+      { src: P + "balik-2.webp", size: [400, 499], x: 0.27, h: 0.15, d: -0.23, flat: true, leap: 0.24, every: 5, delay: 2.5, dir: -1 },
       { src: P + "dalga-3.webp", size: [1100, 222], w: 1.0, h: 0.19, d: -0.21, flat: true, slide: 0.024, speed: 0.65 },
       { src: P + "5-lale.webp", size: [264, 1052], sway: 0.01, x: -0.4, h: 0.61, d: -0.02 },
       { src: P + "5-lale-sag.webp", size: [264, 1052], sway: 0.01, x: 0.4, h: 0.61, d: -0.02 },
@@ -108,6 +116,7 @@ export const DIORAMAS = {
       { src: P + "bulut-4.webp", size: [902, 354], x: 0.24, y: 0.56, z: -0.29, w: 0.23, from: 1 },
     ],
     birds: [
+      { src: P + "kelebek-kirmizi.webp", size: [501, 490], kind: "butterfly", x: -0.3, y: 0.3, z: 0.12, w: 0.09, from: -1 },
       { src: P + "5-kus-1.webp", size: [825, 1028], x: -0.27, y: 0.54, z: -0.1, w: 0.15, from: -1 },
       { src: P + "5-kus-2.webp", size: [830, 1014], x: 0.27, y: 0.54, z: -0.1, w: 0.15, from: 1 },
     ],
