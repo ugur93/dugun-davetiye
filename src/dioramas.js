@@ -8,6 +8,9 @@
 // Size it by w (world width) or h (world height); both stretches the picture.
 // size: the picture's pixels, so the layout is known before it loads.
 // flat: a panel the width of the scene, which casts no shadow.
+// While the page is read: sway (plants in the breeze, how far the top moves),
+// bob (a boat on the water, how high it rises), ripple ([from, to]: the rows of the
+// picture that are water, 0 its top, 1 its bottom; they shimmer).
 // Layers are listed back to front. Birds fly in once the layers stand.
 
 const P = "resimler/popup/";
@@ -15,11 +18,11 @@ const P = "resimler/popup/";
 export const DIORAMAS = {
   "resimler/1-bataklik.jpg": {
     layers: [
-      { src: P + "1-zemin.webp", size: [1100, 348], w: 1.06, h: 0.62, d: 0.26, a: 177, ground: true },
-      { src: P + "1-arka.webp", size: [1100, 425], w: 0.94, d: -0.3, flat: true },
+      { src: P + "1-zemin.webp", size: [1100, 348], ripple: [0.12, 0.62], w: 1.06, h: 0.62, d: 0.26, a: 177, ground: true },
+      { src: P + "1-arka.webp", size: [1100, 425], ripple: [0.58, 0.9], w: 0.94, d: -0.3, flat: true },
       { src: P + "1-kulube.webp", size: [1100, 656], x: 0.22, w: 0.54, d: -0.16 },
       { src: P + "1-ugur.webp", size: [373, 1100], x: -0.33, h: 0.44, d: 0.0 },
-      { src: P + "1-on.webp", size: [1100, 333], w: 1.06, d: 0.27, a: 82, flat: true },
+      { src: P + "1-on.webp", size: [1100, 333], sway: 0.008, w: 1.06, d: 0.27, a: 82, flat: true },
     ],
     birds: [
       { src: P + "1-kus-1.webp", size: [736, 836], x: -0.12, y: 0.38, z: -0.2, w: 0.15, from: -1 },
@@ -30,10 +33,10 @@ export const DIORAMAS = {
     layers: [
       { src: P + "2-zemin.webp", size: [1100, 663], w: 1.06, h: 0.62, d: 0.26, a: 177, ground: true },
       { src: P + "2-arka.webp", size: [1100, 362], w: 0.94, d: -0.3, flat: true },
-      { src: P + "2-begonvil-sol.webp", size: [742, 1100], x: -0.31, h: 0.61, d: -0.13 },
-      { src: P + "2-begonvil-sag.webp", size: [819, 1100], x: 0.3, h: 0.61, d: -0.11 },
+      { src: P + "2-begonvil-sol.webp", size: [742, 1100], sway: 0.007, x: -0.31, h: 0.61, d: -0.13 },
+      { src: P + "2-begonvil-sag.webp", size: [819, 1100], sway: 0.007, x: 0.3, h: 0.61, d: -0.11 },
       { src: P + "2-fatma.webp", size: [467, 1100], x: 0.0, h: 0.44, d: 0.05 },
-      { src: P + "2-on.webp", size: [1100, 283], w: 1.06, d: 0.27, a: 82, flat: true },
+      { src: P + "2-on.webp", size: [1100, 283], sway: 0.01, w: 1.06, d: 0.27, a: 82, flat: true },
     ],
     birds: [
       { src: P + "2-kus-1.webp", size: [1074, 1100], x: 0.2, y: 0.5, z: -0.05, w: 0.16, from: 1 },
@@ -43,10 +46,10 @@ export const DIORAMAS = {
     layers: [
       { src: P + "cayir.webp", size: [890, 488], w: 1.06, h: 0.62, d: 0.26, a: 177, ground: true },
       { src: P + "3-arka.webp", size: [1044, 486], w: 0.94, d: -0.3, flat: true },
-      { src: P + "3-agac.webp", size: [830, 1100], x: -0.34, h: 0.54, d: -0.13 },
-      { src: P + "3-agac-sag.webp", size: [830, 1100], x: 0.34, h: 0.54, d: -0.12 },
+      { src: P + "3-agac.webp", size: [830, 1100], sway: 0.005, x: -0.34, h: 0.54, d: -0.13 },
+      { src: P + "3-agac-sag.webp", size: [830, 1100], sway: 0.005, x: 0.34, h: 0.54, d: -0.12 },
       { src: P + "3-cift.webp", size: [649, 694], x: 0.0, h: 0.41, d: 0.04 },
-      { src: P + "3-on.webp", size: [1100, 329], w: 1.06, d: 0.27, a: 82, flat: true },
+      { src: P + "3-on.webp", size: [1100, 329], sway: 0.01, w: 1.06, d: 0.27, a: 82, flat: true },
     ],
     birds: [
       { src: P + "3-kus-1.webp", size: [471, 378], x: -0.11, y: 0.44, z: -0.02, w: 0.13, from: -1 },
@@ -55,12 +58,12 @@ export const DIORAMAS = {
   },
   "resimler/4-deniz.jpg": {
     layers: [
-      { src: P + "4-zemin.webp", size: [1058, 335], w: 1.06, h: 0.62, d: 0.26, a: 177, ground: true },
-      { src: P + "4-arka.webp", size: [1100, 398], w: 0.94, d: -0.3, flat: true },
-      { src: P + "4-gemi.webp", size: [698, 667], x: 0.34, h: 0.37, d: -0.2 },
+      { src: P + "4-zemin.webp", size: [1058, 335], ripple: [0.04, 0.4], w: 1.06, h: 0.62, d: 0.26, a: 177, ground: true },
+      { src: P + "4-arka.webp", size: [1100, 398], ripple: [0.5, 0.93], w: 0.94, d: -0.3, flat: true },
+      { src: P + "4-gemi.webp", size: [698, 667], bob: 0.012, x: 0.34, h: 0.37, d: -0.2 },
       { src: P + "4-kaya.webp", size: [697, 816], x: -0.34, h: 0.54, d: -0.1 },
       { src: P + "4-cift.webp", size: [713, 990], x: -0.02, h: 0.51, d: 0.06 },
-      { src: P + "4-on.webp", size: [1100, 399], w: 1.06, d: 0.22, a: 82, flat: true },
+      { src: P + "4-on.webp", size: [1100, 399], sway: 0.008, w: 1.06, d: 0.22, a: 82, flat: true },
     ],
     birds: [
       { src: P + "4-kus-1.webp", size: [502, 405], x: -0.12, y: 0.48, z: -0.15, w: 0.13, from: -1 },
@@ -70,9 +73,9 @@ export const DIORAMAS = {
   "resimler/5-kral-kralice.jpg": {
     layers: [
       { src: P + "cayir.webp", size: [890, 488], w: 1.06, h: 0.62, d: 0.26, a: 177, ground: true },
-      { src: P + "5-arka.webp", size: [1100, 609], w: 0.94, d: -0.3, flat: true },
-      { src: P + "5-lale.webp", size: [264, 1052], x: -0.4, h: 0.61, d: -0.02 },
-      { src: P + "5-lale-sag.webp", size: [264, 1052], x: 0.4, h: 0.61, d: -0.02 },
+      { src: P + "5-arka.webp", size: [1100, 609], ripple: [0.48, 0.97], w: 0.94, d: -0.3, flat: true },
+      { src: P + "5-lale.webp", size: [264, 1052], sway: 0.01, x: -0.4, h: 0.61, d: -0.02 },
+      { src: P + "5-lale-sag.webp", size: [264, 1052], sway: 0.01, x: 0.4, h: 0.61, d: -0.02 },
       { src: P + "5-kral.webp", size: [828, 1100], x: 0.0, h: 0.61, d: 0.06 },
     ],
     birds: [

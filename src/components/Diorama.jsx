@@ -8,7 +8,9 @@ import { TILT } from "../tilt.js";
 // other, back to front, and the birds fly in; they stay up while you read on, and
 // fold flat when you turn back past them.
 // Seen from above and in front, like a reader bent over the book; tilting the
-// phone moves the eye (TILT), otherwise the view stays still and only the birds move.
+// phone moves the eye (TILT), otherwise the view stays still. While the page is read
+// some parts live a little: plants sway in the breeze (sway), boats bob (bob), water
+// shimmers (ripple: the rows of the picture, from the top, that are water).
 // Drawn on a canvas, row by row, because CSS 3D in the book is blurry.
 // The scenes are in src/dioramas.js.
 
@@ -64,7 +66,7 @@ function bounds(scene) {
     add(project(b.x - b.w / 2, b.y + h / 2 + 0.015, b.z, EYE));
     add(project(b.x + b.w / 2, b.y - h / 2 - 0.015, b.z, EYE));
   }
-  const px = (x1 - x0) * 0.01, py = (y1 - y0) * 0.01;
+  const px = (x1 - x0) * 0.02, py = (y1 - y0) * 0.01;
   return { x0: x0 - px, x1: x1 + px, y0: y0 - py, y1: y1 + py };
 }
 
@@ -117,14 +119,34 @@ export default function Diorama({ scene, onError }) {
         return { x: (p.x + ox - box.x0) * k, y: (p.y + oy - box.y0) * k, d: p.d };
       };
 
+      // how far a row of a picture moves sideways (and the whole layer up) just now:
+      // r runs from 0 at the top of the picture to 1 at its hinge
+      const s = now / 1000;
+      const live = (l, r) => {
+        const up = 1 - r, ph = (l.x ?? 0) * 7;
+        let dx = 0;
+        if (l.sway) dx += l.sway * up * up * (Math.sin(s * 1.3 + ph) + 0.4 * Math.sin(s * 2.9 + ph * 0.5));
+        if (l.bob) dx += l.bob * 0.6 * up * Math.sin(s * 1.1 + 1.2);
+        if (l.ripple) {
+          const [r0, r1] = l.ripple;
+          if (r > r0 && r < r1) {
+            const edge = Math.min(1, (r - r0) / 0.06, (r1 - r) / 0.06);
+            dx += 0.003 * edge * (0.4 + 0.6 * (r - r0) / (r1 - r0)) * Math.sin(s * 1.7 - r * 55);
+          }
+        }
+        return dx;
+      };
+
       // a picture standing on its hinge, row by row; shadow: flattened onto the page
-      const paint = (l, img, a, shadow) => {
+      const paint = (l, img, a, shadow, p) => {
         const nw = img.width, nh = img.height;
         const cx = l.x ?? 0;
+        const go = !reduce && active && p > 0.98;
+        const lift = go && l.bob ? l.bob * (0.5 + 0.5 * Math.sin(s * 1.1)) : 0;
         const at = (r) => {
-          const t = ((nh - r) / nh) * l.h;
+          const t = ((nh - r) / nh) * l.h + lift;
           let [y, z] = onLayer(l, t, a);
-          let x = cx;
+          let x = cx + (go ? live(l, r / nh) : 0);
           if (shadow) { x += y * LIGHT[0]; z -= y * LIGHT[1]; y = 0; }
           const p = screen(x - l.w / 2, y, z), q = screen(x + l.w / 2, y, z);
           return { y: p.y, x0: p.x, x1: q.x };
@@ -148,10 +170,10 @@ export default function Diorama({ scene, onError }) {
         const a = (flat + ((l.a ?? 90) - flat) * p) * RAD;
         if (!l.ground && !l.flat && p > 0.02) {
           ctx.globalAlpha = Math.min(1, p) * 0.12;
-          paint(l, l.shadow, a, true);
+          paint(l, l.shadow, a, true, p);
           ctx.globalAlpha = 1;
         }
-        paint(l, l.img, a, false);
+        paint(l, l.img, a, false, p);
       }
 
       for (const [i, b] of birds.entries()) {
