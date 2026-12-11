@@ -4,7 +4,8 @@
 
 For each image: a white background becomes transparent, it is trimmed to what is
 drawn, scaled down and saved as public/resimler/popup/<name>.webp. Bird pictures
-(*-kus.*) holding several birds are split into one file per bird (<name>-1, -2, …).
+(*-kus.*) holding several birds, and the cloud sheet (bulut.*), are split into one
+file per bird or cloud (<name>-1, -2, …).
 Where each layer stands in the scene is set in src/dioramas.js.
 """
 import os
@@ -62,7 +63,7 @@ for f in sorted(os.listdir(SRC)):
         ys = np.nonzero(a.max(axis=1) > 10)[0]
         cut = int(ys.max() - (ys.max() - ys.min()) * CROP_BOTTOM[f])
         rgba[cut:, :, 3] = 0
-    if name.endswith("-kus"):
+    if name.endswith("-kus") or name == "bulut":
         lab, n = ndimage.label(ndimage.binary_dilation(rgba[..., 3] > 10, iterations=6))
         sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
         birds = [i + 1 for i, s in enumerate(sizes) if s > sizes.max() * 0.15]

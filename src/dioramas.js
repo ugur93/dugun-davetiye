@@ -14,6 +14,7 @@
 // sea waves: how far it rolls sideways, at speed; bands at different speeds roll
 // against each other, like the sea in a toy theatre).
 // Layers are listed back to front. Birds fly in once the layers stand.
+// clouds: drift slowly just in front of the back panel (layer 1), at height y.
 
 const P = "resimler/popup/";
 
@@ -25,6 +26,10 @@ export const DIORAMAS = {
       { src: P + "1-kulube.webp", size: [1100, 656], x: 0.22, w: 0.54, d: -0.16 },
       { src: P + "1-ugur.webp", size: [373, 1100], x: -0.33, h: 0.44, d: 0.0 },
       { src: P + "1-on.webp", size: [1100, 333], sway: 0.008, w: 1.06, d: 0.27, a: 82, flat: true },
+    ],
+    clouds: [
+      { src: P + "bulut-2.webp", size: [1000, 374], x: -0.27, y: 0.34, z: -0.29, w: 0.31, from: -1 },
+      { src: P + "bulut-5.webp", size: [464, 183], x: 0.3, y: 0.38, z: -0.29, w: 0.18, from: 1 },
     ],
     birds: [
       { src: P + "1-kus-1.webp", size: [736, 836], x: -0.12, y: 0.38, z: -0.2, w: 0.15, from: -1 },
@@ -40,6 +45,10 @@ export const DIORAMAS = {
       { src: P + "2-fatma.webp", size: [467, 1100], x: 0.0, h: 0.44, d: 0.05 },
       { src: P + "2-on.webp", size: [1100, 283], sway: 0.01, w: 1.06, d: 0.27, a: 82, flat: true },
     ],
+    clouds: [
+      { src: P + "bulut-1.webp", size: [858, 320], x: -0.2, y: 0.31, z: -0.29, w: 0.29, from: -1 },
+      { src: P + "bulut-5.webp", size: [464, 183], x: 0.24, y: 0.35, z: -0.29, w: 0.17, from: 1 },
+    ],
     birds: [
       { src: P + "2-kus-1.webp", size: [1074, 1100], x: 0.2, y: 0.5, z: -0.05, w: 0.16, from: 1 },
     ],
@@ -52,6 +61,10 @@ export const DIORAMAS = {
       { src: P + "3-agac-sag.webp", size: [830, 1100], sway: 0.005, x: 0.34, h: 0.54, d: -0.12 },
       { src: P + "3-cift.webp", size: [649, 694], x: 0.0, h: 0.41, d: 0.04 },
       { src: P + "3-on.webp", size: [1100, 329], sway: 0.01, w: 1.06, d: 0.27, a: 82, flat: true },
+    ],
+    clouds: [
+      { src: P + "bulut-4.webp", size: [902, 354], x: -0.22, y: 0.43, z: -0.29, w: 0.29, from: -1 },
+      { src: P + "bulut-3.webp", size: [692, 284], x: 0.26, y: 0.46, z: -0.29, w: 0.21, from: 1 },
     ],
     birds: [
       { src: P + "3-kus-1.webp", size: [471, 378], x: -0.11, y: 0.44, z: -0.02, w: 0.13, from: -1 },
@@ -70,6 +83,10 @@ export const DIORAMAS = {
       { src: P + "4-cift.webp", size: [713, 990], x: -0.02, h: 0.51, d: 0.06 },
       { src: P + "4-on.webp", size: [1100, 399], sway: 0.008, w: 1.06, d: 0.22, a: 82, flat: true },
     ],
+    clouds: [
+      { src: P + "bulut-3.webp", size: [692, 284], x: -0.22, y: 0.35, z: -0.29, w: 0.26, from: -1 },
+      { src: P + "bulut-5.webp", size: [464, 183], x: 0.12, y: 0.40, z: -0.29, w: 0.16, from: 1 },
+    ],
     birds: [
       { src: P + "4-kus-1.webp", size: [502, 405], x: -0.12, y: 0.48, z: -0.15, w: 0.13, from: -1 },
       { src: P + "4-kus-2.webp", size: [497, 379], x: 0.12, y: 0.48, z: -0.15, w: 0.13, from: 1 },
@@ -85,6 +102,10 @@ export const DIORAMAS = {
       { src: P + "5-lale.webp", size: [264, 1052], sway: 0.01, x: -0.4, h: 0.61, d: -0.02 },
       { src: P + "5-lale-sag.webp", size: [264, 1052], sway: 0.01, x: 0.4, h: 0.61, d: -0.02 },
       { src: P + "5-kral.webp", size: [828, 1100], x: 0.0, h: 0.61, d: 0.06 },
+    ],
+    clouds: [
+      { src: P + "bulut-1.webp", size: [858, 320], x: -0.22, y: 0.53, z: -0.29, w: 0.29, from: -1 },
+      { src: P + "bulut-4.webp", size: [902, 354], x: 0.24, y: 0.56, z: -0.29, w: 0.23, from: 1 },
     ],
     birds: [
       { src: P + "5-kus-1.webp", size: [825, 1028], x: -0.27, y: 0.54, z: -0.1, w: 0.15, from: -1 },

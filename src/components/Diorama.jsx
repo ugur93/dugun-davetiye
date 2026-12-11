@@ -11,7 +11,8 @@ import { TILT } from "../tilt.js";
 // phone moves the eye (TILT), otherwise the view stays still. While the page is read
 // some parts live a little: plants sway in the breeze (sway), boats bob (bob), water
 // shimmers (ripple: the rows of the picture, from the top, that are water), bands of
-// sea waves slide to and fro and heave (slide, at speed).
+// sea waves slide to and fro and heave (slide, at speed). Clouds drift slowly in
+// front of the back panel, and drift in once it stands.
 // Drawn on a canvas, row by row, because CSS 3D in the book is blurry.
 // The scenes are in src/dioramas.js.
 
@@ -45,6 +46,8 @@ const sizeOf = (l) => {
   return { w, h };
 };
 
+const DRIFT = 0.03; // how far a cloud drifts either way
+
 // a point of a layer, t up the picture from its hinge, at angle a (radians)
 const onLayer = (l, t, a) => [t * Math.sin(a), l.d + t * Math.cos(a)];
 
@@ -67,6 +70,11 @@ function bounds(scene) {
     add(project(b.x - b.w / 2, b.y + h / 2 + 0.015, b.z, EYE));
     add(project(b.x + b.w / 2, b.y - h / 2 - 0.015, b.z, EYE));
   }
+  for (const c of scene.clouds ?? []) { // where they drift
+    const h = (c.w * c.size[1]) / c.size[0];
+    add(project(c.x - c.w / 2 - DRIFT, c.y + h / 2 + 0.01, c.z, EYE));
+    add(project(c.x + c.w / 2 + DRIFT, c.y - h / 2 - 0.01, c.z, EYE));
+  }
   const px = (x1 - x0) * 0.02, py = (y1 - y0) * 0.01;
   return { x0: x0 - px, x1: x1 + px, y0: y0 - py, y1: y1 + py };
 }
@@ -85,13 +93,14 @@ export default function Diorama({ scene, onError }) {
     const still = { from: 0, to: 0, t0: 0, dur: 1 };
     let layers = scene.layers.map((l) => ({ ...l, ...sizeOf(l), anim: { ...still } }));
     let birds = (scene.birds ?? []).map((b) => ({ ...b, h: (b.w * b.size[1]) / b.size[0], anim: { ...still } }));
+    let clouds = (scene.clouds ?? []).map((c) => ({ ...c, anim: { ...still } }));
     let ready = false, active = false, raf = 0, scale = 0, dead = false;
 
     const value = (a, now, ease) => {
       const t = Math.min(1, Math.max(0, (now - a.t0) / a.dur));
       return a.from + (a.to - a.from) * (a.to > a.from ? ease(t) : easeIn(t));
     };
-    const moving = (now) => [...layers, ...birds].some((l) => now < l.anim.t0 + l.anim.dur);
+    const moving = (now) => [...layers, ...birds, ...clouds].some((l) => now < l.anim.t0 + l.anim.dur);
 
     const fit = () => {
       const r = cv.getBoundingClientRect();
@@ -167,7 +176,22 @@ export default function Diorama({ scene, onError }) {
         }
       };
 
-      for (const l of layers) {
+      // clouds: in front of the back panel, behind the rest
+      const sky = () => {
+        for (const [i, c] of clouds.entries()) {
+          const q = value(c.anim, now, easeOut);
+          if (q <= 0.001) continue;
+          const x = c.x + (c.from ?? 1) * 0.12 * (1 - q) + (reduce ? 0 : Math.sin(s * 0.13 + i * 2.3) * DRIFT);
+          const y = c.y + (reduce ? 0 : Math.sin(s * 0.21 + i) * 0.006);
+          const m = screen(x, y, c.z), e = screen(x + c.w / 2, y, c.z);
+          const w = (e.x - m.x) * 2, h = (w * c.size[1]) / c.size[0];
+          ctx.globalAlpha = Math.min(1, q * 1.5) * (c.alpha ?? 0.95);
+          ctx.drawImage(c.img, m.x - w / 2, m.y - h / 2, w, h);
+          ctx.globalAlpha = 1;
+        }
+      };
+
+      for (const [li, l] of layers.entries()) {
         const p = value(l.anim, now, easeOutBack);
         const flat = l.ground ? 180 : 0;
         const a = (flat + ((l.a ?? 90) - flat) * p) * RAD;
@@ -177,6 +201,7 @@ export default function Diorama({ scene, onError }) {
           ctx.globalAlpha = 1;
         }
         paint(l, l.img, a, false, p);
+        if (li === (scene.cloudsAfter ?? 1)) sky();
       }
 
       for (const [i, b] of birds.entries()) {
@@ -227,14 +252,21 @@ export default function Diorama({ scene, onError }) {
           b.anim = { from, to: 1, t0: now + (reduce ? 0 : 350 + n * 170 + 500 + i * 350), dur: reduce ? 1 : 1800 };
         else if (next === "off" && b.anim.to !== 0) b.anim = { from, to: 0, t0: now, dur: reduce ? 1 : 250 };
       });
+      clouds.forEach((c, i) => {
+        const from = value(c.anim, now, easeOut);
+        if (next === "on" && c.anim.to !== 1)
+          c.anim = { from, to: 1, t0: now + (reduce ? 0 : 350 + 170 + 600 + i * 300), dur: reduce ? 1 : 2200 };
+        else if (next === "off" && c.anim.to !== 0) c.anim = { from, to: 0, t0: now, dur: reduce ? 1 : 250 };
+      });
       kick();
     };
 
-    Promise.all([...layers, ...birds].map((l) => load(base + l.src)))
+    Promise.all([...layers, ...birds, ...clouds].map((l) => load(base + l.src)))
       .then((imgs) => {
         if (dead) return;
         layers = layers.map((l, i) => ({ ...l, img: imgs[i], shadow: l.ground ? null : silhouette(imgs[i]) }));
         birds = birds.map((b, i) => ({ ...b, img: imgs[layers.length + i] }));
+        clouds = clouds.map((c, i) => ({ ...c, img: imgs[layers.length + birds.length + i] }));
         ready = true;
         kick();
       })
