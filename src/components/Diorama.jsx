@@ -17,7 +17,7 @@ const RAD = Math.PI / 180;
 const HEAD = 0.25; // room above the scene, for the birds
 
 // the reader's eye and where they look
-const EYE = [0, 1.0, 1.6], AT = [0, 0.25, -0.05];
+const EYE = [0, 0.72, 1.8], AT = [0, 0.22, -0.05];
 const F = (() => {
   const v = [AT[0] - EYE[0], AT[1] - EYE[1], AT[2] - EYE[2]];
   const n = Math.hypot(...v);
@@ -57,7 +57,7 @@ function bounds(scene) {
       add(project(cx + w / 2, y, z, EYE));
     }
   }
-  const px = (x1 - x0) * 0.03, py = (y1 - y0) * 0.03;
+  const px = (x1 - x0) * 0.01, py = (y1 - y0) * 0.01;
   return { x0: x0 - px, x1: x1 + px, y0: y0 - py, y1: y1 + py };
 }
 
