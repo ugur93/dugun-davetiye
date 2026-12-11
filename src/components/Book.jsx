@@ -1,3 +1,4 @@
+import CoverPlate from "./CoverPlate.jsx";
 import { useEffect, useRef, useState } from "react";
 import { PageFlip } from "page-flip";
 import { WEDDING } from "../content.js";
@@ -10,6 +11,7 @@ const spreadToIndex = (s) => (s ? 2 * s - 1 : 0);
 
 function Cover() {
   const t = useTx();
+  const tagline = t("Bir varmış, bir yokmuş…", "Det var en gang …"); // on the picture's ribbon, if it has one
   return (
     <div className="cover-front">
       <div className="emboss" />
@@ -20,11 +22,15 @@ function Cover() {
         </svg>
         <h1>{WEDDING.bride}<em>&amp;</em>{WEDDING.groom}</h1>
         {WEDDING.cover && (
-          <div className="plate">
-            <img src={import.meta.env.BASE_URL + WEDDING.cover} alt="" draggable="false" />
+          <div className={`plate${WEDDING.coverBanner ? " banner" : ""}`}>
+            {WEDDING.coverBanner ? (
+              <CoverPlate src={import.meta.env.BASE_URL + WEDDING.cover} ratio={WEDDING.coverBanner.ratio} ribbon={WEDDING.coverBanner} text={tagline} />
+            ) : (
+              <img src={import.meta.env.BASE_URL + WEDDING.cover} alt="" draggable="false" />
+            )}
           </div>
         )}
-        <p>{t("Bir varmış, bir yokmuş…", "Det var en gang …")}</p>
+        {!WEDDING.coverBanner && <p>{tagline}</p>}
         <svg className="orn" viewBox="0 0 120 16" fill="none" stroke="currentColor" strokeWidth="1.2" style={{ marginTop: "2cqw" }}>
           <path d="M2 8c20 0 28-6 40-6s14 6 18 6 6-6 18-6 20 6 40 6" />
         </svg>

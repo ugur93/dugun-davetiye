@@ -16,6 +16,7 @@ export const WEDDING = {
   sfx: { flip: "resimler/sayfa-cevirme.m4a", cover: "resimler/kapak-acilma.m4a" },
   musicStart: 0, // şarkı en baştan çalar (ör. 8.5 yazarsanız 8,5. saniyeden başlar)
   cover: "resimler/kapak.jpg", // kapağın ortasındaki resim
+  coverBanner: { ratio: 4 / 3, y: 0.147, width: 0.17 }, // resmin (en/boy 4:3) üstünde boş bir kurdele var: "Bir varmış, bir yokmuş…" oraya yazılır (y: kurdelenin ortası, width: yazının en fazla genişliği; resmin oranı olarak)
   // Boyanmış süs şeritleri (yoksa kodla çizilenler kullanılır)
   ornaments: { top: "resimler/serit-ust.png", bottom: "resimler/serit-alt.png" },
   paper: "resimler/sayfa.jpg", // yatay parşömen: sol yarısı sol sayfaya, sağ yarısı sağ sayfaya (yoksa kodla çizilen kâğıt)

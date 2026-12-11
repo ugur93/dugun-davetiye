@@ -861,3 +861,7 @@ body {
 .page:has(.pop) .story .dropcap { width: 11.5cqw; height: 11.5cqw; }
 .page:has(.pop) .story .dropcap b { font-size: 9.8cqw; }
 .page:has(.pop) .scene { padding: 0 1cqw 1.5cqw; }
+/* a cover picture with an empty ribbon at the top: the names go on the ribbon (CoverPlate.jsx);
+   page-flip makes every canvas in the book absolute and full size, so undo that */
+.plate.banner { margin: 0 -6cqw 3cqw; }
+.cover-canvas, .stf__parent .cover-canvas { position: static; display: block; width: 100%; height: auto; border-radius: .5cqw; border: .3cqw solid #5c3a14; }
