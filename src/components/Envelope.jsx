@@ -170,7 +170,10 @@ export default function Envelope({ show, ready, name, sen, plural, onTurn, onPro
   return (
     <div className={`place-scene ${stage}${mode === "drag" ? " dragging" : ""}${show ? "" : " hide"}`}>
       <div className="place-wrap">
-        <div className="place-card" onClick={() => (stage === "closed" ? turn(true) : stage === "turned" && proceed(true))}>
+        <div
+          className={`place-card${WEDDING.card ? " paper" : ""}`}
+          style={WEDDING.card ? { "--card": `url(${import.meta.env.BASE_URL}${WEDDING.card})` } : undefined}
+          onClick={() => (stage === "closed" ? turn(true) : stage === "turned" && proceed(true))}>
           <div className="pc-body" aria-hidden={!open} style={mode === "drag" || mode === "held" ? { opacity: p, filter: `blur(${(1 - p) * 4}px)`, transition: "none" } : undefined}>
             <h2>{WEDDING.bride}<em>&amp;</em>{WEDDING.groom}</h2>
             <svg className="pc-orn" viewBox="0 0 120 12" aria-hidden="true">

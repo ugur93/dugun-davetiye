@@ -19,6 +19,7 @@ export const WEDDING = {
   coverBanner: { ratio: 4 / 3, y: 0.147, width: 0.17 }, // resmin (en/boy 4:3) üstünde boş bir kurdele var: "Bir varmış, bir yokmuş…" oraya yazılır (y: kurdelenin ortası, width: yazının en fazla genişliği; resmin oranı olarak)
   // Boyanmış süs şeritleri (yoksa kodla çizilenler kullanılır)
   ornaments: { top: "resimler/serit-ust.png", bottom: "resimler/serit-alt.png" },
+  card: "resimler/kart.webp", // zambağın altındaki yuvarlak davetiye kartının kâğıdı (yoksa kodla çizilen lila daire)
   paper: "resimler/sayfa.jpg", // yatay parşömen: sol yarısı sol sayfaya, sağ yarısı sağ sayfaya (yoksa kodla çizilen kâğıt)
   // Arka plan: null = kodla çizilmiş mum ışıklı masa. Hareketli video için:
   // backgroundVideo: { wide: "resimler/arka-plan.mp4", tall: "resimler/arka-plan-dikey.mp4" },
