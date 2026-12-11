@@ -32,12 +32,10 @@ Style line to put at the start of **every** prompt:
 | 1 Göl / kulübe | ground, back, cottage, Uğur, front flowers, 2 swallows | full layered pop-up |
 | 2 Bahçe | ground, wall + gate, 2 bougainvilleas, Fatma, tulips, swallow | full layered pop-up |
 | 3 Tanışma | meadow ground, back hills, 2 trees (one mirrored), couple, vine strip, 2 swallows | full layered pop-up |
-| 4 Deniz | not sent yet | auto-cut figures |
+| 4 Deniz | rocky shore ground, sea panel, rock, ship, couple, front rocks, 2 swallows | full layered pop-up |
 | 5 Kral & kraliçe | meadow ground, sea panel, 2 tulip columns (one mirrored), king and queen, 2 swallows | full layered pop-up |
 
-Still useful: the full layer set for scene 4,
-using the same layer list as the other scenes (ground, back panel, middle props,
-the people, a front strip of flowers, birds).
+All five scenes have their layers.
 
 ---
 
