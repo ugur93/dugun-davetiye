@@ -131,6 +131,8 @@ Attach the current `public/resimler/kapak.jpg` (layout) and `art/popup/4-cift.we
 
 ## 6. The round invitation card (under the lily)
 
+Done: the painted card is used on `/yeni3d/` (`art/kart.jpg`).
+
 The first thing guests see: a round card with the lily pinned to its top. Today it is a
 plain lilac circle drawn by the site; a painted paper card makes it feel real. The site
 writes the names, the invitation line and the date on it, so the **middle must stay empty
