@@ -8,6 +8,7 @@ import Envelope from "./components/Envelope.jsx";
 import Background, { bgReady } from "./components/Background.jsx";
 import { Rsvp, rsvpAvailable } from "./components/Extras.jsx";
 import { WEDDING } from "./content.js";
+import { useTilt } from "./tilt.js";
 import { setSfxMuted, unlockSfx } from "./sound.js";
 import { pick, setLang, useLang, useTx } from "./i18n.js";
 
@@ -36,6 +37,7 @@ function fadeIn(a, ms = 1500) {
 export default function Invitation() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  useTilt();
   const guest = useGuest();
   const lang = useLang();
   const t = useTx();

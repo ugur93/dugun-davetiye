@@ -57,6 +57,9 @@ function BackCover() {
 export default function Book({ pages, spread, zoomed, fast, active = [], onOpen, onZoom, onTap, onSwipe, onFlip }) {
   // pop-up figures stand up on the pages being read and lie flat while a page turns
   const [flipping, setFlipping] = useState(false);
+  // pop-up scenes stand on the pages being read (pop-on) and stay up on the pages
+  // before them (pop-keep); turning back folds the page you leave
+  const lastActive = active.length ? Math.max(...active) : -1;
   const spreads = pages.length / 2;
   const indexToSpread = (i) => (i === 0 ? 0 : Math.min(Math.ceil(i / 2), spreads));
   const host = useRef(null);
@@ -151,7 +154,7 @@ export default function Book({ pages, spread, zoomed, fast, active = [], onOpen,
         <div className="pf-page" data-density="hard"><Cover /></div>
         {pages.map((Content, i) => (
           <div className="pf-page" key={i}>
-            <div className={`page ${i % 2 ? "right" : "left"}${!flipping && active.includes(i) ? " pop-on" : ""}`}><Content /></div>
+            <div className={`page ${i % 2 ? "right" : "left"}${!flipping && active.includes(i) ? " pop-on" : ""}${i <= lastActive ? " pop-keep" : ""}`}><Content /></div>
           </div>
         ))}
         <div className="pf-page" data-density="hard"><BackCover /></div>

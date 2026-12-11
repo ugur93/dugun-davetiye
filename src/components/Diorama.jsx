@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef } from "react";
 import { load, silhouette } from "./PopUp.jsx";
+import { TILT } from "../tilt.js";
 
 // A whole pop-up scene: a ground, a back panel, trees and houses, the people and
 // a front strip of flowers, each a paper layer on a hinge in the page. While the
 // page is being read (it has the class .pop-on) the layers stand up one after the
-// other, back to front, and the birds fly in, and they stay up after.
-// Seen from above and in front, like a reader bent over the book; the view stays
-// still, only the birds move. Drawn on a canvas, row by row, because CSS 3D in the book is blurry.
+// other, back to front, and the birds fly in; they stay up while you read on, and
+// fold flat when you turn back past them.
+// Seen from above and in front, like a reader bent over the book; tilting the
+// phone moves the eye (TILT), otherwise the view stays still and only the birds move.
+// Drawn on a canvas, row by row, because CSS 3D in the book is blurry.
 // The scenes are in src/dioramas.js.
 
 const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -104,9 +107,14 @@ export default function Diorama({ scene, onError }) {
       ctx.clearRect(0, 0, W, H);
       if (!ready || !W) return;
       const k = W / (box.x1 - box.x0);
+      // tilting the phone moves the eye (and what it looks at) sideways and up; the
+      // middle of the scene stays put, so the back slides one way, the front the other
+      const sx = TILT.x * 0.36, sy = -TILT.y * 0.14;
+      const mid = project(0, 0.2, 0, EYE), moved = project(-sx, 0.2 - sy, 0, EYE);
+      const ox = mid.x - moved.x, oy = mid.y - moved.y;
       const screen = (x, y, z) => {
-        const p = project(x, y, z, EYE);
-        return { x: (p.x - box.x0) * k, y: (p.y - box.y0) * k, d: p.d };
+        const p = project(x - sx, y - sy, z, EYE);
+        return { x: (p.x + ox - box.x0) * k, y: (p.y + oy - box.y0) * k, d: p.d };
       };
 
       // a picture standing on its hinge, row by row; shadow: flattened onto the page
@@ -170,20 +178,30 @@ export default function Diorama({ scene, onError }) {
     };
     const kick = () => { if (!raf && !dead) raf = requestAnimationFrame(loop); };
 
-    // Once up, a scene stays up: turning the page doesn't fold it away again.
-    const setActive = (on) => {
-      if (on === active) return;
+    // on: the page is being read, rise. keep: a page before it, stay as it is (stand
+    // up at once if it was skipped). Otherwise (turned back past it): fold flat.
+    let state = "";
+    const setState = (on, keep) => {
+      const next = on ? "on" : keep ? "keep" : "off";
+      if (next === state) return;
+      state = next;
       active = on;
-      if (!on) return; // the loop stops; the layers stay standing
       const now = performance.now();
       const n = layers.length;
       layers.forEach((l, i) => {
-        if (l.anim.to === 1) return;
-        l.anim = { from: 0, to: 1, t0: now + (reduce ? 0 : 350 + (l.ground ? 0 : i * 170)), dur: reduce ? 1 : 1000 };
+        const from = value(l.anim, now, easeOutBack);
+        if (next === "on" && l.anim.to !== 1)
+          l.anim = { from, to: 1, t0: now + (reduce ? 0 : 350 + (l.ground ? 0 : i * 170)), dur: reduce ? 1 : 1000 };
+        else if (next === "keep" && l.anim.to !== 1) l.anim = { from: 1, to: 1, t0: now, dur: 1 };
+        else if (next === "off" && l.anim.to !== 0)
+          l.anim = { from, to: 0, t0: now + (reduce ? 0 : (n - 1 - i) * 40), dur: reduce ? 1 : 420 };
       });
       birds.forEach((b, i) => {
-        if (b.anim.to === 1) return;
-        b.anim = { from: 0, to: 1, t0: now + (reduce ? 0 : 350 + n * 170 + 500 + i * 350), dur: reduce ? 1 : 1800 };
+        const from = value(b.anim, now, easeOut);
+        if (next === "on" && b.anim.to !== 1)
+          b.anim = { from, to: 1, t0: now + (reduce ? 0 : 350 + n * 170 + 500 + i * 350), dur: reduce ? 1 : 1800 };
+        else if (next === "keep" && b.anim.to !== 1) b.anim = { from: 1, to: 1, t0: now, dur: 1 };
+        else if (next === "off" && b.anim.to !== 0) b.anim = { from, to: 0, t0: now, dur: reduce ? 1 : 250 };
       });
       kick();
     };
@@ -199,7 +217,7 @@ export default function Diorama({ scene, onError }) {
       .catch(() => !dead && failed.current());
 
     const page = cv.closest(".page");
-    const watch = () => setActive(!!page?.classList.contains("pop-on"));
+    const watch = () => setState(!!page?.classList.contains("pop-on"), !!page?.classList.contains("pop-keep"));
     const mo = page && new MutationObserver(watch);
     mo?.observe(page, { attributes: true, attributeFilter: ["class"] });
     watch();
