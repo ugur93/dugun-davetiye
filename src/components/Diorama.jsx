@@ -10,7 +10,8 @@ import { TILT } from "../tilt.js";
 // Seen from above and in front, like a reader bent over the book; tilting the
 // phone moves the eye (TILT), otherwise the view stays still. While the page is read
 // some parts live a little: plants sway in the breeze (sway), boats bob (bob), water
-// shimmers (ripple: the rows of the picture, from the top, that are water).
+// shimmers (ripple: the rows of the picture, from the top, that are water), bands of
+// sea waves slide to and fro and heave (slide, at speed).
 // Drawn on a canvas, row by row, because CSS 3D in the book is blurry.
 // The scenes are in src/dioramas.js.
 
@@ -127,6 +128,7 @@ export default function Diorama({ scene, onError }) {
         let dx = 0;
         if (l.sway) dx += l.sway * up * up * (Math.sin(s * 1.3 + ph) + 0.4 * Math.sin(s * 2.9 + ph * 0.5));
         if (l.bob) dx += l.bob * 0.6 * up * Math.sin(s * 1.1 + 1.2);
+        if (l.slide) dx += l.slide * Math.sin(s * l.speed + l.d * 40);
         if (l.ripple) {
           const [r0, r1] = l.ripple;
           if (r > r0 && r < r1) {
@@ -142,7 +144,8 @@ export default function Diorama({ scene, onError }) {
         const nw = img.width, nh = img.height;
         const cx = l.x ?? 0;
         const go = !reduce && active && p > 0.98;
-        const lift = go && l.bob ? l.bob * (0.5 + 0.5 * Math.sin(s * 1.1)) : 0;
+        const lift = !go ? 0 : l.bob ? l.bob * (0.5 + 0.5 * Math.sin(s * 1.1))
+          : l.slide ? l.slide * 0.25 * (1 + Math.sin(s * l.speed * 1.6 + l.d * 25)) : 0;
         const at = (r) => {
           const t = ((nh - r) / nh) * l.h + lift;
           let [y, z] = onLayer(l, t, a);

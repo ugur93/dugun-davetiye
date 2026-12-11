@@ -199,7 +199,7 @@ Style words for all of them:
 > shading and swirling ink curls, different sizes, spread out with white space between
 > them so each can be cut out on its own.
 
-**b. Sea waves that roll** (three pictures, wide 4:1; for scenes 4 and 5)
+**b. Sea waves that roll** (three pictures, wide 4:1; for scenes 4 and 5). Done: `art/popup/dalga-1…3`.
 > A long, thin horizontal strip of stylised sea waves, teal and deep blue with white
 > foam curls on the crests, folk-art pattern, the bottom edge straight and flat,
 > the strip fills the whole width.

@@ -10,7 +10,9 @@
 // flat: a panel the width of the scene, which casts no shadow.
 // While the page is read: sway (plants in the breeze, how far the top moves),
 // bob (a boat on the water, how high it rises), ripple ([from, to]: the rows of the
-// picture that are water, 0 its top, 1 its bottom; they shimmer).
+// picture that are water, 0 its top, 1 its bottom; they shimmer), slide (a band of
+// sea waves: how far it rolls sideways, at speed; bands at different speeds roll
+// against each other, like the sea in a toy theatre).
 // Layers are listed back to front. Birds fly in once the layers stand.
 
 const P = "resimler/popup/";
@@ -60,7 +62,10 @@ export const DIORAMAS = {
     layers: [
       { src: P + "4-zemin.webp", size: [1058, 335], ripple: [0.04, 0.4], w: 1.06, h: 0.62, d: 0.26, a: 177, ground: true },
       { src: P + "4-arka.webp", size: [1100, 398], ripple: [0.5, 0.93], w: 0.94, d: -0.3, flat: true },
+      { src: P + "dalga-1.webp", size: [1100, 131], w: 1.0, h: 0.12, d: -0.28, flat: true, slide: 0.016, speed: 0.55 },
+      { src: P + "dalga-2.webp", size: [1100, 131], w: 1.0, h: 0.1, d: -0.24, flat: true, slide: 0.02, speed: 0.8 },
       { src: P + "4-gemi.webp", size: [698, 667], bob: 0.012, x: 0.34, h: 0.37, d: -0.2 },
+      { src: P + "dalga-3.webp", size: [1100, 222], w: 1.0, h: 0.15, d: -0.17, flat: true, slide: 0.024, speed: 0.65 },
       { src: P + "4-kaya.webp", size: [697, 816], x: -0.34, h: 0.54, d: -0.1 },
       { src: P + "4-cift.webp", size: [713, 990], x: -0.02, h: 0.51, d: 0.06 },
       { src: P + "4-on.webp", size: [1100, 399], sway: 0.008, w: 1.06, d: 0.22, a: 82, flat: true },
@@ -74,6 +79,9 @@ export const DIORAMAS = {
     layers: [
       { src: P + "cayir.webp", size: [890, 488], w: 1.06, h: 0.62, d: 0.26, a: 177, ground: true },
       { src: P + "5-arka.webp", size: [1100, 609], ripple: [0.48, 0.97], w: 0.94, d: -0.3, flat: true },
+      { src: P + "dalga-1.webp", size: [1100, 131], w: 1.0, h: 0.15, d: -0.28, flat: true, slide: 0.016, speed: 0.55 },
+      { src: P + "dalga-2.webp", size: [1100, 131], w: 1.0, h: 0.13, d: -0.25, flat: true, slide: 0.02, speed: 0.8 },
+      { src: P + "dalga-3.webp", size: [1100, 222], w: 1.0, h: 0.19, d: -0.21, flat: true, slide: 0.024, speed: 0.65 },
       { src: P + "5-lale.webp", size: [264, 1052], sway: 0.01, x: -0.4, h: 0.61, d: -0.02 },
       { src: P + "5-lale-sag.webp", size: [264, 1052], sway: 0.01, x: 0.4, h: 0.61, d: -0.02 },
       { src: P + "5-kral.webp", size: [828, 1100], x: 0.0, h: 0.61, d: 0.06 },
