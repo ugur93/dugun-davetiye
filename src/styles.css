@@ -56,7 +56,7 @@ main {
 }
 .stage.show { opacity: 1; transform: none; }
 .focus { transform-style: preserve-3d; transition: transform .7s var(--ease); }
-.tilt { transform-style: preserve-3d; transform: rotateX(24deg) rotateZ(-5deg); transition: transform 1.8s var(--ease); }
+.tilt { transform-style: preserve-3d; transform: rotateZ(-5deg); /* no rotateX while closed: browsers draw a leaning cover blocky */ transition: transform 1.8s var(--ease); }
 .tilt.open { transform: rotateX(14deg) rotateZ(-3deg); }
 .book {
   --w: min(94vw, 860px, calc((100svh - 200px) * 1.5));
@@ -372,7 +372,7 @@ main {
 @media (max-aspect-ratio: 4/5) {
   main { padding: 56px 8px calc(130px + env(safe-area-inset-bottom)); }
   .book { --w: min(98vw, calc((100svh - 220px) * 1.5)); --closed: 1.6; }
-  .tilt { transform: rotateX(16deg) rotateZ(-3deg); }
+  .tilt { transform: rotateZ(-3deg); }
   .tilt.open { transform: rotateX(8deg) rotateZ(-1.5deg); }
   .btn { padding: 10px 14px; font-size: 14px; }
 }
@@ -530,7 +530,7 @@ main {
 @media (orientation: landscape) and (max-height: 520px) {
   main { padding: 6px 60px 50px; }
   .book { --w: min(calc(100vw - 130px), calc((100svh - 70px) * 1.5)); --closed: 1; }
-  .tilt { transform: rotateX(12deg) rotateZ(-2deg); }
+  .tilt { transform: rotateZ(-2deg); }
   .tilt.open { transform: rotateX(5deg); }
   .ui { bottom: 6px; gap: 4px; }
   .ui .counter { display: none; }
@@ -861,3 +861,7 @@ body {
 .page:has(.pop) .story .dropcap { width: 11.5cqw; height: 11.5cqw; }
 .page:has(.pop) .story .dropcap b { font-size: 9.8cqw; }
 .page:has(.pop) .scene { padding: 0 1cqw 1.5cqw; }
+/* a tall cover picture with an empty ribbon at the top: the names go on the ribbon (CoverPlate.jsx);
+   page-flip makes every canvas in the book absolute and full size, so undo that */
+.plate.banner { margin: 0 -6cqw 3cqw; }
+.cover-canvas, .stf__parent .cover-canvas { position: static; display: block; width: 100%; height: auto; border-radius: .5cqw; border: .3cqw solid #5c3a14; }
