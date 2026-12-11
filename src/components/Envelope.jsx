@@ -178,9 +178,8 @@ export default function Envelope({ show, ready, name, sen, plural, onTurn, onPro
               <path d="M48 6c4-5 8-5 12 0 4 5 8 5 12 0-4-5-8-5-12 0-4 5-8 5-12 0z" fill="none" stroke="#8a5a6e" strokeWidth=".9" />
             </svg>
             <p className="pc-title">{invited}</p>
-            {name
-              ? <p className="pc-text">{t("Sevgili", "Kjære")} {name},<br />{t(sen ? "bu masalda seni de görmek istiyoruz." : "bu masalda sizi de görmek istiyoruz.", plural ? "vi vil så gjerne ha dere med i eventyret." : "vi vil så gjerne ha deg med i eventyret.")}</p>
-              : <p className="pc-text">{t("Bu güzel günde sizi de aramızda görmek istiyoruz.", "Vi vil så gjerne ha dere med på den store dagen.")}</p>}
+            {/* no guest name on the card, just the greeting */}
+            <p className="pc-text">{t(sen ? "Bu güzel günde seni de aramızda görmek istiyoruz." : "Bu güzel günde sizi de aramızda görmek istiyoruz.", name && !plural ? "Vi vil så gjerne ha deg med på den store dagen." : "Vi vil så gjerne ha dere med på den store dagen.")}</p>
             <p className="pc-date">{pick(WEDDING, "dateText", l)} · {WEDDING.city}</p>
           </div>
         </div>

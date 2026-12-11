@@ -37,6 +37,11 @@ Style line to put at the start of **every** prompt:
 
 All five scenes have their layers.
 
+
+How they behave on `/yeni3d/`: a scene stands up, layer by layer, when you reach its
+page and stays up while you read on; turning back past it folds it flat again. On a
+phone, tilting it moves the view over the layers (it asks for motion access on iPhone).
+
 ---
 
 ## 1. Background plates (no people)
@@ -95,6 +100,9 @@ figures and no visible "hole"). Section 3 adds the layered depth of a real pop-u
 
 ## 5. Cover: the two of you
 
+Done: the picture is the cover on `/yeni3d/` (`art/kapak.jpg`, 4:3), with
+"Bir varmış, bir yokmuş…" written on its ribbon.
+
 The picture in the middle of the book's cover (`public/resimler/kapak.jpg`). Keep the
 **shape and layout of the current cover picture**: a wide landscape, **16:10**
 (for example 1600 × 1000; the current one is 1100 × 694). The cover already writes
@@ -118,3 +126,27 @@ Attach the current `public/resimler/kapak.jpg` (layout) and `art/popup/4-cift.we
 > stylised blue-green waves run along the bottom left and right corners. Lots of plain
 > cream paper background around them, flat and calm, no frame, no border.
 > No text, no letters, no banner, no watermark.
+
+---
+
+## 6. The round invitation card (under the lily)
+
+The first thing guests see: a round card with the lily pinned to its top. Today it is a
+plain lilac circle drawn by the site; a painted paper card makes it feel real. The site
+writes the names, the invitation line and the date on it, so the **middle must stay empty
+and light**, and **no text**. The lily is pinned at the top centre, so keep that spot plain.
+Square, **2048 × 2048**, on a **plain pure-white background** (I'll cut it out).
+
+> A single round invitation card seen straight from above, flat, filling most of the
+> square, on a plain pure-white background with no shadow. Thick handmade cotton paper
+> with a soft deckled, hand-torn edge all the way round, visible paper fibres and a gentle
+> tooth, a few tiny pressed petals in the paper. Very pale ivory with a faint lilac-pink
+> watercolour wash that is a little stronger towards the edge. A thin hand-painted ring of
+> lilac ink just inside the edge, with a delicate gold leaf line next to it, and small
+> folk-art lily buds and swirling vines painted in lilac, soft pink and sage green along
+> the bottom of the ring only. The middle three quarters of the card are plain, smooth and
+> light, completely empty. Soft natural light, photographed like real paper.
+> No text, no letters, no lily on top, no watermark.
+
+Optional: the same card in the storybook style instead (to match the book): warm cream
+parchment, fine dark-brown ink ring, tulip vines along the bottom.

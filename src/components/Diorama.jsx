@@ -178,8 +178,9 @@ export default function Diorama({ scene, onError }) {
     };
     const kick = () => { if (!raf && !dead) raf = requestAnimationFrame(loop); };
 
-    // on: the page is being read, rise. keep: a page before it, stay as it is (stand
-    // up at once if it was skipped). Otherwise (turned back past it): fold flat.
+    // on: the page is being read, rise. keep: a page before it or beside it, stay as
+    // it is (a skipped one stays flat until it is read). Otherwise (turned back past
+    // it): fold flat.
     let state = "";
     const setState = (on, keep) => {
       const next = on ? "on" : keep ? "keep" : "off";
@@ -192,7 +193,6 @@ export default function Diorama({ scene, onError }) {
         const from = value(l.anim, now, easeOutBack);
         if (next === "on" && l.anim.to !== 1)
           l.anim = { from, to: 1, t0: now + (reduce ? 0 : 350 + (l.ground ? 0 : i * 170)), dur: reduce ? 1 : 1000 };
-        else if (next === "keep" && l.anim.to !== 1) l.anim = { from: 1, to: 1, t0: now, dur: 1 };
         else if (next === "off" && l.anim.to !== 0)
           l.anim = { from, to: 0, t0: now + (reduce ? 0 : (n - 1 - i) * 40), dur: reduce ? 1 : 420 };
       });
@@ -200,7 +200,6 @@ export default function Diorama({ scene, onError }) {
         const from = value(b.anim, now, easeOut);
         if (next === "on" && b.anim.to !== 1)
           b.anim = { from, to: 1, t0: now + (reduce ? 0 : 350 + n * 170 + 500 + i * 350), dur: reduce ? 1 : 1800 };
-        else if (next === "keep" && b.anim.to !== 1) b.anim = { from: 1, to: 1, t0: now, dur: 1 };
         else if (next === "off" && b.anim.to !== 0) b.anim = { from, to: 0, t0: now, dur: reduce ? 1 : 250 };
       });
       kick();
