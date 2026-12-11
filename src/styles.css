@@ -877,3 +877,21 @@ body {
    page-flip makes every canvas in the book absolute and full size, so undo that */
 .plate.banner { margin: 0 -6cqw 3cqw; }
 .cover-canvas, .stf__parent .cover-canvas { position: static; display: block; width: 100%; height: auto; border-radius: .5cqw; border: .3cqw solid #5c3a14; }
+
+/* ---------- painted table and leather cover (art/masa.jpg, art/kapak-deri.jpg) ---------- */
+/* the table seen from above: wide on screens, turned a quarter on tall phones */
+body { background: #2a1a10 url("/resimler/masa.jpg") center / cover no-repeat; }
+@media (max-aspect-ratio: 1/1) { body { background-image: url("/resimler/masa-dikey.jpg"); } }
+.room::before { background: radial-gradient(ellipse 90% 80% at 50% 50%, rgba(20, 10, 4, 0) 35%, rgba(14, 7, 3, .35) 75%, rgba(6, 3, 1, .7) 100%); }
+/* the cover: real gold tooling and brass corners; the names and picture sit on the plain middle */
+.cover-front { background: #6b2a1c url("/resimler/kapak-deri.jpg") center / 100% 100% no-repeat; }
+.back-cover { background: none; }
+.back-cover::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #6b2a1c url("/resimler/kapak-deri.jpg") center / 100% 100% no-repeat; transform: scaleX(-1); }
+.cover-front .emboss { display: none; }
+.cover-front .cover-text { padding: 0 21cqw; }
+.cover-text h1 { font-size: 9.6cqw; margin: 1.5cqw 0 3cqw; color: #e2bd72; }
+.cover-text h1 em { font-size: 6cqw; padding: 0 1.4cqw; }
+.cover-text .orn { width: 28cqw; color: #e2bd72; }
+.plate.banner { margin: 0 -1cqw 2.5cqw; }
+/* reading: dim the table less, so it still shows around the page */
+.spotlight { box-shadow: 0 0 0 200vmax rgba(10, 6, 3, .62), 0 0 40px 10px rgba(10, 6, 3, .4); }
