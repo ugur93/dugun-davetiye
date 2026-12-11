@@ -156,6 +156,9 @@ parchment, fine dark-brown ink ring, tulip vines along the bottom.
 
 ## 7. WhatsApp link preview
 
+Done on `/yeni3d/`: the picture (`art/onizleme-kaynak.jpg`, square) is cropped to
+1200 × 630, with wood added at the sides and "Fatma & Uğur · 4 Temmuz 2027" set at the top.
+
 The picture WhatsApp shows when the link is pasted (`public/onizleme.jpg`, the
 `og:image`). The current one still shows the old leather book. Make it **1200 × 630**
 (wide, 1.91:1). WhatsApp sometimes crops it to a **square from the middle**, so keep the
