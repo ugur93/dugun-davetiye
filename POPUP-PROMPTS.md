@@ -217,7 +217,7 @@ from a and b then go in front of them.
 > reference.
 It would glow and turn very slowly.
 
-**e. Small living things** (they fly or hop like the birds). Done: `art/popup/canlilar.webp` (butterflies in scenes 1, 2, 3, 5; the frog hops on the pond in scene 1; fish leap in scenes 4 and 5).
+**e. Small living things** (they fly or hop like the birds). Done: `art/popup/canlilar.webp` (butterflies in scenes 1, 2, 3, 5; the frog hops on the pond in scene 1; a fish leaps in scene 4).
 > Three small butterflies with open wings, red, blue and yellow, each separate.
 > A small green frog sitting on a lily pad (scene 1, the pond).
 > Two small fish jumping out of the water in an arc (scene 4).
