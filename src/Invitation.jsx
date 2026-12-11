@@ -56,6 +56,8 @@ export default function Invitation() {
   const [opening, setOpening] = useState(false); // envelope opening → cover opening
   // Tapping a page zooms the book in on it (side 0 = left, 1 = right).
   const [zoomed, setZoomed] = useState(false);
+  // pop-ups wait for the first zoom: the two-page view the book opens on only flashes by
+  const [zoomedOnce, setZoomedOnce] = useState(false);
   const [side, setSide] = useState(0);
   const [zoomFit, setZoomFit] = useState({ s: 2, dy: 0, pw: 0, ph: 0, cy: 0 });
   const pendingSide = useRef(null);
@@ -134,6 +136,7 @@ export default function Invitation() {
     measureZoom();
     setSide(pageIndex % 2);
     setZoomed(true);
+    setZoomedOnce(true);
   };
 
   // Start story mode once the book has opened (after the cover animation),
@@ -397,7 +400,7 @@ export default function Invitation() {
                 onSwipe={(dir) => (dir > 0 ? next() : prev())}
                 fast={rolling}
                 onFlip={onFlipped}
-                active={rolling || !spread ? [] : zoomed ? [pageIdx] : [2 * (spread - 1), 2 * (spread - 1) + 1]}
+                active={rolling || !spread || !zoomedOnce ? [] : zoomed ? [pageIdx] : [2 * (spread - 1), 2 * (spread - 1) + 1]}
               />}
             </div>
           </div>
