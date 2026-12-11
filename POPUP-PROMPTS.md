@@ -183,3 +183,64 @@ Attach `public/resimler/kapak.jpg` (the cover) as the reference.
 When it is done, send it and it goes in as `public/onizleme.jpg`, with the names and the
 date set on it. WhatsApp keeps old previews for a while: test with a new link such as
 `…/dugun-davetiye/?v=2`.
+
+## 8. More moving parts (optional)
+
+On `/yeni3d/`, while a page is read, the flower strips, trees and tulips sway, the
+ship bobs and the water shimmers. The clouds, the sea waves and the sun are painted
+into the back panels, so they can't move on their own. Each picture below makes
+something new move. Same style words as before, **on plain white** (it is cut out
+automatically), no text.
+
+Style words for all of them:
+> Hand-drawn storybook illustration, fine dark-brown ink outlines, soft gouache and
+> watercolour colours, warm cream paper tones, medieval fairy-tale folk-art style,
+> on a plain pure white background, no text.
+
+**a. Clouds that drift** (one picture, 4–5 clouds; for all scenes)
+> Four or five separate curly storybook clouds, cream and white with soft grey-blue
+> shading and swirling ink curls, different sizes, spread out with white space between
+> them so each can be cut out on its own.
+
+**b. Sea waves that roll** (three pictures, wide 4:1; for scenes 4 and 5)
+> A long, thin horizontal strip of stylised sea waves, teal and deep blue with white
+> foam curls on the crests, folk-art pattern, the bottom edge straight and flat,
+> the strip fills the whole width.
+
+Make three: one dark and low (back), one middle, one light with big foam curls (front).
+They will slide gently back and forth against each other, like a toy theatre.
+
+**c. Back panels without clouds and sea** (scenes 4 and 5)
+The same back pictures as now (`art/popup/4-arka`, `5-arka` as reference) but with
+**only the sky, the sun and the far hills**: no clouds, no sea. The clouds and waves
+from a and b then go in front of them.
+
+**d. The sun** (scene 4)
+> A round storybook sun with a calm smiling face and wavy golden rays, like the
+> reference.
+It would glow and turn very slowly.
+
+**e. Small living things** (they fly or hop like the birds)
+> Three small butterflies with open wings, red, blue and yellow, each separate.
+> A small green frog sitting on a lily pad (scene 1, the pond).
+> Two small fish jumping out of the water in an arc (scene 4).
+
+## 9. Table and book cover (ideas)
+
+**Table:** today it is a dark wood background drawn by the page itself. A painted one
+would be warmer:
+> Top-down view of a dark old oak table, seen straight from above, lit warmly by
+> candlelight from the top left: a piece of cream lace runner across it, a few
+> scattered pink rose petals, a sprig of dried lavender, a red wax seal and a small
+> brass key near the edges. The middle stays plain dark wood (the book lies there).
+> Photographic, soft and moody, 16:9, no text.
+
+**Book cover:** the leather is drawn by the page too. A picture would give real
+tooling:
+> The front cover of an old book seen straight on, flat, filling the picture: dark
+> red-brown worn leather, gold-tooled border of tulips and swirling vines, small brass
+> corner protectors, a plain smooth panel in the middle (the cover picture goes
+> there). Portrait 3:4, photographic, even light, no text.
+
+Without new pictures: a silk ribbon bookmark hanging out of the book, gilded page
+edges, and a candle glow that flickers softly.
