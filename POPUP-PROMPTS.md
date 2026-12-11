@@ -153,3 +153,30 @@ Square, **2048 × 2048**, on a **plain pure-white background** (I'll cut it out)
 
 Optional: the same card in the storybook style instead (to match the book): warm cream
 parchment, fine dark-brown ink ring, tulip vines along the bottom.
+
+## 7. WhatsApp link preview
+
+The picture WhatsApp shows when the link is pasted (`public/onizleme.jpg`, the
+`og:image`). The current one still shows the old leather book. Make it **1200 × 630**
+(wide, 1.91:1). WhatsApp sometimes crops it to a **square from the middle**, so keep the
+couple inside the centre square. Ask for **no lettering**: the names and the date
+("Fatma & Uğur · 4 Temmuz 2027") are added afterwards in the site's own font, because
+image models often misspell "Uğur".
+Attach `public/resimler/kapak.jpg` (the cover) as the reference.
+
+> An open hand-made pop-up storybook lying on a dark wooden table, seen from slightly
+> above and in front, lit warmly by a single candle on the left. Rising out of the open
+> pages, as layered cut-paper pop-up pieces with visible paper edges and soft shadows, is
+> the scene from the reference image: the same young couple, same faces, same clothes
+> (the man in the royal blue tunic with gold fleur-de-lis, the woman in the red gown),
+> standing close together under a paper arch of tulip vines and pink flowers, with paper
+> tulips, a small paper sailing ship on paper waves and two blue paper swallows around
+> them. Hand-drawn storybook style: fine dark-brown ink outlines, gouache and watercolour
+> colours, cream paper. The book and the couple sit in the centre of the picture, the
+> couple inside the middle square; calm dark wooden table around it, with some empty
+> dark space at the top for a title.
+> Wide landscape picture, 1200 × 630 (1.91:1). No text, no letters, no banner, no watermark.
+
+When it is done, send it and it goes in as `public/onizleme.jpg`, with the names and the
+date set on it. WhatsApp keeps old previews for a while: test with a new link such as
+`…/dugun-davetiye/?v=2`.
