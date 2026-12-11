@@ -90,3 +90,31 @@ Each of these stands up separately, behind or in front of the characters. Transp
 
 Priority if you only make some: **section 1 + 2** give the biggest improvement (clean
 figures and no visible "hole"). Section 3 adds the layered depth of a real pop-up book.
+
+---
+
+## 5. Cover: the two of you
+
+The picture in the middle of the book's cover (`public/resimler/kapak.jpg`). The cover
+already writes "Fatma & Uğur" above it, so **no lettering in the picture**.
+Attach `art/popup/4-cift.webp` and `art/popup/5-kral.webp` as references for the faces.
+Landscape **3:2** (for example 1536 × 1024).
+
+> Hand-drawn storybook illustration, fine dark-brown ink outlines, soft gouache and
+> watercolour colours, warm cream paper tones, medieval fairy-tale folk-art style with
+> swirling vines and tulips, like the reference image.
+> A storybook cover picture of the same young couple as in the reference, same faces,
+> same hair, same smiles: the man with short dark wavy hair, a trimmed dark beard and a
+> big warm smile, in a blue tunic with small gold fleur-de-lis and red-and-gold trim; the
+> woman with long dark-brown curly hair and a gentle smile, in a red medieval gown with
+> wide bell sleeves and a blue-and-green embroidered bodice. They stand close together,
+> his arm around her, holding hands in front, both looking at the viewer, shown from the
+> knees up, in the centre. Behind them a soft arch of tulip vines and bougainvillea, a
+> pale sky with a few curly clouds, a hint of a calm sea and a small sailing ship far
+> away on the left, and two swallows above their heads carrying a little ribbon between
+> them. Thin ornamental border of tulip vines around the edge. Plain cream paper
+> background, gentle light, no text, no letters, no watermark.
+
+Optional pop-up version of the cover (the same scene in layers, like the story pages):
+the background alone (sky, sea, ship, tulip arch, no people) as one picture, and the
+couple alone, full figures with feet visible, on a plain white background.
