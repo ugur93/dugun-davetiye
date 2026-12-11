@@ -14,7 +14,6 @@ const easeOutBack = (t) => { const c = 1.5; return 1 + (c + 1) * (t - 1) ** 3 + 
 const easeOut = (t) => 1 - (1 - t) ** 3;
 const easeIn = (t) => t * t;
 const RAD = Math.PI / 180;
-const HEAD = 0.25; // room above the scene, for the birds
 
 // the reader's eye and where they look
 const EYE = [0, 0.72, 1.8], AT = [0, 0.22, -0.05];
@@ -43,8 +42,8 @@ const sizeOf = (l) => {
 // a point of a layer, t up the picture from its hinge, at angle a (radians)
 const onLayer = (l, t, a) => [t * Math.sin(a), l.d + t * Math.cos(a)];
 
-// the screen box around the standing layers, so the canvas can be fitted to it;
-// the birds fly in the room above it
+// the screen box around the standing layers and the birds, so the canvas can be
+// fitted to it
 function bounds(scene) {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   const add = (p) => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); };
@@ -56,6 +55,11 @@ function bounds(scene) {
       add(project(cx - w / 2, y, z, EYE));
       add(project(cx + w / 2, y, z, EYE));
     }
+  }
+  for (const b of scene.birds ?? []) { // where they fly, bobbing a little
+    const h = (b.w * b.size[1]) / b.size[0];
+    add(project(b.x - b.w / 2, b.y + h / 2 + 0.015, b.z, EYE));
+    add(project(b.x + b.w / 2, b.y - h / 2 - 0.015, b.z, EYE));
   }
   const px = (x1 - x0) * 0.01, py = (y1 - y0) * 0.01;
   return { x0: x0 - px, x1: x1 + px, y0: y0 - py, y1: y1 + py };
@@ -95,14 +99,14 @@ export default function Diorama({ scene, onError }) {
     };
 
     const draw = (now) => {
-      const W = cv.width, H = cv.height, top = H - H / (1 + HEAD);
+      const W = cv.width, H = cv.height;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, W, H);
       if (!ready || !W) return;
       const k = W / (box.x1 - box.x0);
       const screen = (x, y, z) => {
         const p = project(x, y, z, EYE);
-        return { x: (p.x - box.x0) * k, y: top + (p.y - box.y0) * k, d: p.d };
+        return { x: (p.x - box.x0) * k, y: (p.y - box.y0) * k, d: p.d };
       };
 
       // a picture standing on its hinge, row by row; shadow: flattened onto the page
@@ -214,7 +218,7 @@ export default function Diorama({ scene, onError }) {
 
   return (
     <div className="pop diorama" style={{ "--ar": ratio }}>
-      <canvas ref={canvas} className="pop-canvas" style={{ "--head": HEAD }} aria-hidden="true" />
+      <canvas ref={canvas} className="pop-canvas" style={{ "--head": 0 }} aria-hidden="true" />
     </div>
   );
 }

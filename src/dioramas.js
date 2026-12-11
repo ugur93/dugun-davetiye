@@ -22,8 +22,8 @@ export const DIORAMAS = {
       { src: P + "1-on.webp", size: [1100, 333], w: 1.06, d: 0.27, a: 82, flat: true },
     ],
     birds: [
-      { src: P + "1-kus-1.webp", size: [736, 836], x: -0.12, y: 0.46, z: -0.2, w: 0.15, from: -1 },
-      { src: P + "1-kus-2.webp", size: [739, 832], x: 0.12, y: 0.52, z: -0.24, w: 0.13, from: 1 },
+      { src: P + "1-kus-1.webp", size: [736, 836], x: -0.12, y: 0.38, z: -0.2, w: 0.15, from: -1 },
+      { src: P + "1-kus-2.webp", size: [739, 832], x: 0.12, y: 0.42, z: -0.24, w: 0.13, from: 1 },
     ],
   },
   "resimler/2-bahce.jpg": {
@@ -36,7 +36,7 @@ export const DIORAMAS = {
       { src: P + "2-on.webp", size: [1100, 283], w: 1.06, d: 0.27, a: 82, flat: true },
     ],
     birds: [
-      { src: P + "2-kus-1.webp", size: [1074, 1100], x: 0.2, y: 0.58, z: -0.05, w: 0.16, from: 1 },
+      { src: P + "2-kus-1.webp", size: [1074, 1100], x: 0.2, y: 0.5, z: -0.05, w: 0.16, from: 1 },
     ],
   },
   "resimler/3-tanisma.jpg": {
@@ -49,8 +49,8 @@ export const DIORAMAS = {
       { src: P + "3-on.webp", size: [1100, 329], w: 1.06, d: 0.27, a: 82, flat: true },
     ],
     birds: [
-      { src: P + "3-kus-1.webp", size: [471, 378], x: -0.11, y: 0.5, z: -0.02, w: 0.13, from: -1 },
-      { src: P + "3-kus-2.webp", size: [475, 360], x: 0.11, y: 0.5, z: -0.02, w: 0.13, from: 1 },
+      { src: P + "3-kus-1.webp", size: [471, 378], x: -0.11, y: 0.44, z: -0.02, w: 0.13, from: -1 },
+      { src: P + "3-kus-2.webp", size: [475, 360], x: 0.11, y: 0.44, z: -0.02, w: 0.13, from: 1 },
     ],
   },
   "resimler/4-deniz.jpg": {
@@ -63,8 +63,8 @@ export const DIORAMAS = {
       { src: P + "4-on.webp", size: [1100, 399], w: 1.06, d: 0.22, a: 82, flat: true },
     ],
     birds: [
-      { src: P + "4-kus-1.webp", size: [502, 405], x: -0.12, y: 0.52, z: -0.15, w: 0.13, from: -1 },
-      { src: P + "4-kus-2.webp", size: [497, 379], x: 0.12, y: 0.52, z: -0.15, w: 0.13, from: 1 },
+      { src: P + "4-kus-1.webp", size: [502, 405], x: -0.12, y: 0.48, z: -0.15, w: 0.13, from: -1 },
+      { src: P + "4-kus-2.webp", size: [497, 379], x: 0.12, y: 0.48, z: -0.15, w: 0.13, from: 1 },
     ],
   },
   "resimler/5-kral-kralice.jpg": {
@@ -76,8 +76,8 @@ export const DIORAMAS = {
       { src: P + "5-kral.webp", size: [828, 1100], x: 0.0, h: 0.61, d: 0.06 },
     ],
     birds: [
-      { src: P + "5-kus-1.webp", size: [825, 1028], x: -0.27, y: 0.6, z: -0.1, w: 0.15, from: -1 },
-      { src: P + "5-kus-2.webp", size: [830, 1014], x: 0.27, y: 0.6, z: -0.1, w: 0.15, from: 1 },
+      { src: P + "5-kus-1.webp", size: [825, 1028], x: -0.27, y: 0.54, z: -0.1, w: 0.15, from: -1 },
+      { src: P + "5-kus-2.webp", size: [830, 1014], x: 0.27, y: 0.54, z: -0.1, w: 0.15, from: 1 },
     ],
   },
 };

@@ -855,3 +855,9 @@ body {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
   mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
 }
+/* story pages with a pop-up: a little less room for the text, more for the picture */
+.page:has(.pop) .chapter { font-size: 6.8cqw; margin-bottom: 1.6cqw; }
+.page:has(.pop) .story { font-size: 4.7cqw; line-height: 1.22; }
+.page:has(.pop) .story .dropcap { width: 11.5cqw; height: 11.5cqw; }
+.page:has(.pop) .story .dropcap b { font-size: 9.8cqw; }
+.page:has(.pop) .scene { padding: 0 1cqw 1.5cqw; }
