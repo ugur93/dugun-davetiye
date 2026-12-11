@@ -95,26 +95,26 @@ figures and no visible "hole"). Section 3 adds the layered depth of a real pop-u
 
 ## 5. Cover: the two of you
 
-The picture in the middle of the book's cover (`public/resimler/kapak.jpg`). The cover
-already writes "Fatma & Uğur" above it, so **no lettering in the picture**.
-Attach `art/popup/4-cift.webp` and `art/popup/5-kral.webp` as references for the faces.
-Landscape **3:2** (for example 1536 × 1024).
+The picture in the middle of the book's cover (`public/resimler/kapak.jpg`). Keep the
+**shape and layout of the current cover picture**: a wide landscape, **16:10**
+(for example 1600 × 1000; the current one is 1100 × 694). The cover already writes
+"Fatma & Uğur" above it, so **no lettering in the picture**.
+Attach the current `public/resimler/kapak.jpg` (layout) and `art/popup/4-cift.webp` and
+`art/popup/5-kral.webp` (faces) as references.
 
 > Hand-drawn storybook illustration, fine dark-brown ink outlines, soft gouache and
 > watercolour colours, warm cream paper tones, medieval fairy-tale folk-art style with
 > swirling vines and tulips, like the reference image.
-> A storybook cover picture of the same young couple as in the reference, same faces,
-> same hair, same smiles: the man with short dark wavy hair, a trimmed dark beard and a
-> big warm smile, in a blue tunic with small gold fleur-de-lis and red-and-gold trim; the
-> woman with long dark-brown curly hair and a gentle smile, in a red medieval gown with
-> wide bell sleeves and a blue-and-green embroidered bodice. They stand close together,
-> his arm around her, holding hands in front, both looking at the viewer, shown from the
-> knees up, in the centre. Behind them a soft arch of tulip vines and bougainvillea, a
-> pale sky with a few curly clouds, a hint of a calm sea and a small sailing ship far
-> away on the left, and two swallows above their heads carrying a little ribbon between
-> them. Thin ornamental border of tulip vines around the edge. Plain cream paper
-> background, gentle light, no text, no letters, no watermark.
-
-Optional pop-up version of the cover (the same scene in layers, like the story pages):
-the background alone (sky, sea, ship, tulip arch, no people) as one picture, and the
-couple alone, full figures with feet visible, on a plain white background.
+> Wide landscape picture, 16:10, laid out like the first reference image: the same young
+> couple as in the face references, same faces, same hair, same smiles, shown full length
+> from head to feet, standing side by side and smiling at the viewer, a little apart, each
+> on a small round green grassy mound. The man on the left: short dark wavy hair, trimmed
+> dark beard, big warm smile, a long royal blue robe with small gold fleur-de-lis, white
+> ermine collar and trim, dark boots. The woman on the right: long dark-brown curly hair,
+> gentle smile, a red-orange medieval gown with gold swirling vine and tulip embroidery,
+> white ermine trim on the neckline and wide sleeves. Tall swirling tulip vines with red
+> and orange tulips frame both sides, a few tulips grow between them, two or three blue
+> swallows fly at the edges, three curly cream clouds float across the top, and gentle
+> stylised blue-green waves run along the bottom left and right corners. Lots of plain
+> cream paper background around them, flat and calm, no frame, no border.
+> No text, no letters, no banner, no watermark.

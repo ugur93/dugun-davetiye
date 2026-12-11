@@ -1,4 +1,3 @@
-import CoverPlate from "./CoverPlate.jsx";
 import { useEffect, useRef, useState } from "react";
 import { PageFlip } from "page-flip";
 import { WEDDING } from "../content.js";
@@ -15,22 +14,14 @@ function Cover() {
     <div className="cover-front">
       <div className="emboss" />
       <div className="cover-text">
-        {!WEDDING.coverBanner && (
-          <>
-            <svg className="orn" viewBox="0 0 120 16" fill="none" stroke="currentColor" strokeWidth="1.2">
-              <path d="M2 8h44M74 8h44" /><path d="M60 2l6 6-6 6-6-6z" />
-              <circle cx="50" cy="8" r="1.6" fill="currentColor" /><circle cx="70" cy="8" r="1.6" fill="currentColor" />
-            </svg>
-            <h1>{WEDDING.bride}<em>&amp;</em>{WEDDING.groom}</h1>
-          </>
-        )}
+        <svg className="orn" viewBox="0 0 120 16" fill="none" stroke="currentColor" strokeWidth="1.2">
+          <path d="M2 8h44M74 8h44" /><path d="M60 2l6 6-6 6-6-6z" />
+          <circle cx="50" cy="8" r="1.6" fill="currentColor" /><circle cx="70" cy="8" r="1.6" fill="currentColor" />
+        </svg>
+        <h1>{WEDDING.bride}<em>&amp;</em>{WEDDING.groom}</h1>
         {WEDDING.cover && (
-          <div className={`plate${WEDDING.coverBanner ? " banner" : ""}`}>
-            {WEDDING.coverBanner ? (
-              <CoverPlate src={import.meta.env.BASE_URL + WEDDING.cover} ratio={WEDDING.coverBanner.ratio} names={`${WEDDING.bride} & ${WEDDING.groom}`} />
-            ) : (
-              <img src={import.meta.env.BASE_URL + WEDDING.cover} alt="" draggable="false" />
-            )}
+          <div className="plate">
+            <img src={import.meta.env.BASE_URL + WEDDING.cover} alt="" draggable="false" />
           </div>
         )}
         <p>{t("Bir varmış, bir yokmuş…", "Det var en gang …")}</p>

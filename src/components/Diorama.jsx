@@ -4,7 +4,7 @@ import { load, silhouette } from "./PopUp.jsx";
 // A whole pop-up scene: a ground, a back panel, trees and houses, the people and
 // a front strip of flowers, each a paper layer on a hinge in the page. While the
 // page is being read (it has the class .pop-on) the layers stand up one after the
-// other, back to front, and the birds fly in; while it turns they fold flat.
+// other, back to front, and the birds fly in, and they stay up after.
 // Seen from above and in front, like a reader bent over the book; the view stays
 // still, only the birds move. Drawn on a canvas, row by row, because CSS 3D in the book is blurry.
 // The scenes are in src/dioramas.js.
@@ -170,22 +170,20 @@ export default function Diorama({ scene, onError }) {
     };
     const kick = () => { if (!raf && !dead) raf = requestAnimationFrame(loop); };
 
+    // Once up, a scene stays up: turning the page doesn't fold it away again.
     const setActive = (on) => {
       if (on === active) return;
       active = on;
+      if (!on) return; // the loop stops; the layers stay standing
       const now = performance.now();
       const n = layers.length;
       layers.forEach((l, i) => {
-        const from = value(l.anim, now, easeOutBack);
-        l.anim = on
-          ? { from, to: 1, t0: now + (reduce ? 0 : 350 + (l.ground ? 0 : i * 170)), dur: reduce ? 1 : 1000 }
-          : { from, to: 0, t0: now + (reduce ? 0 : (n - 1 - i) * 40), dur: reduce ? 1 : 420 };
+        if (l.anim.to === 1) return;
+        l.anim = { from: 0, to: 1, t0: now + (reduce ? 0 : 350 + (l.ground ? 0 : i * 170)), dur: reduce ? 1 : 1000 };
       });
       birds.forEach((b, i) => {
-        const from = value(b.anim, now, easeOut);
-        b.anim = on
-          ? { from, to: 1, t0: now + (reduce ? 0 : 350 + n * 170 + 500 + i * 350), dur: reduce ? 1 : 1800 }
-          : { from, to: 0, t0: now, dur: reduce ? 1 : 250 };
+        if (b.anim.to === 1) return;
+        b.anim = { from: 0, to: 1, t0: now + (reduce ? 0 : 350 + n * 170 + 500 + i * 350), dur: reduce ? 1 : 1800 };
       });
       kick();
     };
