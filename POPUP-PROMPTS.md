@@ -197,7 +197,7 @@ Style words for all of them:
 > watercolour colours, warm cream paper tones, medieval fairy-tale folk-art style,
 > on a plain pure white background, no text.
 
-**a. Clouds that drift** (one picture, 4–5 clouds; for all scenes)
+**a. Clouds that drift** (one picture, 4–5 clouds; for all scenes). Done: `art/popup/bulut.jpg`.
 > Four or five separate curly storybook clouds, cream and white with soft grey-blue
 > shading and swirling ink curls, different sizes, spread out with white space between
 > them so each can be cut out on its own.
