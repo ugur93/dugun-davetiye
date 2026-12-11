@@ -95,6 +95,9 @@ figures and no visible "hole"). Section 3 adds the layered depth of a real pop-u
 
 ## 5. Cover: the two of you
 
+Done: the picture is the cover on `/yeni3d/` (`art/kapak.jpg`, 4:3), with
+"Bir varmış, bir yokmuş…" written on its ribbon.
+
 The picture in the middle of the book's cover (`public/resimler/kapak.jpg`). Keep the
 **shape and layout of the current cover picture**: a wide landscape, **16:10**
 (for example 1600 × 1000; the current one is 1100 × 694). The cover already writes
