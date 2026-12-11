@@ -95,6 +95,9 @@ figures and no visible "hole"). Section 3 adds the layered depth of a real pop-u
 
 ## 5. Cover: the two of you
 
+Done: the picture made from this prompt is the cover on `/yeni3d/` (`art/kapak.jpg`),
+with the names written on its ribbon.
+
 The picture in the middle of the book's cover (`public/resimler/kapak.jpg`). The cover
 already writes "Fatma & Uğur" above it, so **no lettering in the picture**.
 Attach `art/popup/4-cift.webp` and `art/popup/5-kral.webp` as references for the faces.
