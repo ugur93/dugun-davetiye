@@ -38,7 +38,8 @@ Style line to put at the start of **every** prompt:
 All five scenes have their layers.
 
 
-How they behave on `/yeni3d/`: a scene stands up, layer by layer, when you reach its
+How they behave on `/yeni3d/`: the scenes stay flat in the two-page view the book
+opens on; a scene stands up, layer by layer, once the book zooms in on its
 page and stays up while you read on; turning back past it folds it flat again. On a
 phone, tilting it moves the view over the layers (it asks for motion access on iPhone).
 
