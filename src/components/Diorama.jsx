@@ -19,6 +19,13 @@ import { TILT } from "../tilt.js";
 // Drawn on a canvas, row by row, because CSS 3D in the book is blurry.
 // The scenes are in src/dioramas.js.
 
+// a picture, tried again (twice, a moment later) if the phone's connection drops it
+const loadRetry = (src, tries = 3) =>
+  load(src).catch((e) => (tries > 1 ? new Promise((r) => setTimeout(r, 1000)).then(() => loadRetry(src.split("?")[0] + "?r=" + tries, tries - 1)) : Promise.reject(e)));
+// scenes load in turn, so the first page's pictures are not held up by the last's
+let queue = Promise.resolve();
+const enqueue = (job) => { const p = queue.then(job); queue = p.catch(() => {}); return p; };
+
 const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const easeOutBack = (t) => { const c = 1.5; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
 const easeOut = (t) => 1 - (1 - t) ** 3;
@@ -282,12 +289,17 @@ export default function Diorama({ scene, onError }) {
       kick();
     };
 
-    Promise.all([...layers, ...birds, ...clouds].map((l) => load(base + l.src)))
+    // one scene after the other (the first pages first), each picture tried a few
+    // times; a missing bird, cloud or plant is left out, only a missing ground or back
+    // panel gives up on the pop-up (the flat picture is shown instead)
+    enqueue(() => Promise.all([...layers, ...birds, ...clouds].map((l) => loadRetry(base + l.src).catch(() => null))))
       .then((imgs) => {
         if (dead) return;
-        layers = layers.map((l, i) => ({ ...l, img: imgs[i], shadow: l.ground ? null : silhouette(imgs[i]) }));
-        birds = birds.map((b, i) => ({ ...b, img: imgs[layers.length + i] }));
-        clouds = clouds.map((c, i) => ({ ...c, img: imgs[layers.length + birds.length + i] }));
+        const nl = layers.length, nb = birds.length;
+        if (layers.some((l, i) => !imgs[i] && (l.ground || i < 2))) return failed.current();
+        layers = layers.map((l, i) => ({ ...l, img: imgs[i], shadow: l.ground || !imgs[i] ? null : silhouette(imgs[i]) })).filter((l) => l.img);
+        birds = birds.map((b, i) => ({ ...b, img: imgs[nl + i] })).filter((b) => b.img);
+        clouds = clouds.map((c, i) => ({ ...c, img: imgs[nl + nb + i] })).filter((c) => c.img);
         ready = true;
         kick();
       })

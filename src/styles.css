@@ -918,10 +918,19 @@ body { background: #2a1a10 url("/resimler/masa.jpg") center / cover no-repeat; }
 /* the guest's name from a personal link, above "Düğünümüze davetlisiniz" */
 .pc-greet { font: 400 7.4cqw/1.05 var(--script); color: #7a3a58; margin: 0 0 1cqw; text-wrap: balance; }
 .pc-greet.long { font-size: 5.6cqw; }
-.place-card.paper .pc-body:has(.pc-greet) .pc-text { margin-top: .6cqw; margin-bottom: .6cqw; }
-.place-card.paper .pc-body:has(.pc-greet) { inset: 26% 17% 0; }
-.place-card.paper .pc-body:has(.pc-greet) h2 { font-size: 11cqw; }
-.place-card.paper .pc-body:has(.pc-greet) .pc-orn { width: 28cqw; }
+.place-card.paper .pc-body:has(.pc-greet) { inset: 24% 14% 0; }
+/* the card's text as on the printed invitation */
+.place-card.paper .pc-body { inset: 27% 14% 0; }
+html[lang="nb"] .place-card.paper .pc-title { font-size: 3.3cqw; letter-spacing: .05em; white-space: nowrap; }
+.place-card.paper .pc-title { font-size: 3.6cqw; letter-spacing: .1em; }
+.place-card.paper h2 { font-size: 9.6cqw; line-height: 1.15; margin: .4cqw 0 .8cqw; }
+.pc-families { display: flex; justify-content: center; gap: 9cqw; }
+.pc-families p { font: 600 3.7cqw/1.15 "Cormorant Garamond", serif; color: #5b2546; text-align: center; }
+.place-card.paper .pc-orn { width: 30cqw; margin: 1cqw 0 .8cqw; }
+.place-card.paper .pc-date { font-size: 3.7cqw; margin-top: 0; color: #5b2546; }
+.pc-venue { font: 600 3.7cqw/1.2 "Cormorant Garamond", serif; color: #5b2546; margin-top: 1.2cqw; text-align: center; }
+.pc-greet { font-size: 6.4cqw; }
+.pc-greet.long { font-size: 5.2cqw; }
 /* …/?link: the personal-link maker */
 .linkmaker { position: relative; z-index: 5; max-width: 30rem; margin: 6vh auto; padding: 1.6rem 1.4rem; background: #fbf6ec; color: #3b2a20; border-radius: 12px; box-shadow: 0 10px 40px #0008; font: 16px/1.4 "Cormorant Garamond", Georgia, serif; display: grid; gap: .9rem; }
 .linkmaker h1 { margin: 0; font: 400 2.4rem var(--script); color: #7a3a58; text-align: center; }

@@ -175,15 +175,23 @@ export default function Envelope({ show, ready, name, sen, plural, onTurn, onPro
           style={WEDDING.card ? { "--card": `url(${import.meta.env.BASE_URL}${WEDDING.card})` } : undefined}
           onClick={() => (stage === "closed" ? turn(true) : stage === "turned" && proceed(true))}>
           <div className="pc-body" aria-hidden={!open} style={mode === "drag" || mode === "held" ? { opacity: p, filter: `blur(${(1 - p) * 4}px)`, transition: "none" } : undefined}>
-            <h2>{WEDDING.bride}<em>&amp;</em>{WEDDING.groom}</h2>
+            {/* as on the printed card: invited, the couple, both families, date, place */}
+            {name && <p className={"pc-greet" + (name.length > 14 ? " long" : "")}>{t("Sevgili", "Kjære")} {name},</p>}
+            <p className="pc-title">{invited}</p>
+            <h2>{WEDDING.cardNames}</h2>
+            {WEDDING.families && (
+              <div className="pc-families">
+                {WEDDING.families.map((f) => (
+                  <p key={f.surname}>{f.parents}<br />{f.surname.charAt(0) + f.surname.slice(1).toLocaleLowerCase("tr")}</p>
+                ))}
+              </div>
+            )}
             <svg className="pc-orn" viewBox="0 0 120 12" aria-hidden="true">
               <path d="M4 6h44M72 6h44" stroke="#8a5a6e" strokeWidth=".8" />
               <path d="M48 6c4-5 8-5 12 0 4 5 8 5 12 0-4-5-8-5-12 0-4 5-8 5-12 0z" fill="none" stroke="#8a5a6e" strokeWidth=".9" />
             </svg>
-            {name && <p className={"pc-greet" + (name.length > 14 ? " long" : "")}>{t("Sevgili", "Kjære")} {name},</p>}
-            <p className="pc-title">{invited}</p>
-            <p className="pc-text">{t(sen ? "Masalımızın en güzel sayfasını seninle birlikte yazmak istiyoruz." : "Masalımızın en güzel sayfasını sizinle birlikte yazmak istiyoruz.", name && !plural ? "Vi vil så gjerne skrive eventyrets vakreste side sammen med deg." : "Vi vil så gjerne skrive eventyrets vakreste side sammen med dere.")}</p>
-            <p className="pc-date">{pick(WEDDING, "dateText", l)} · {WEDDING.city}</p>
+            <p className="pc-date">{pick(WEDDING, "cardDate", l)}</p>
+            <p className="pc-venue">{WEDDING.cardVenue[0]}<br />{WEDDING.cardVenue[1]}</p>
           </div>
         </div>
         <button

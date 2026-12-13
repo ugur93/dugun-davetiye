@@ -27,6 +27,10 @@ export const WEDDING = {
   event: "Düğün gecemizde", // davetiye sayfasındaki süslü başlık
   siteUrl: "https://ugur93.github.io/dugun-davetiye/",
   // Ailelerin isimleri davetiye sayfasında çiftin isimlerinin üstünde çıkar (önce kızın ailesi)
+  // zambak kartındaki yazılar (basılı davetiyedeki gibi)
+  cardNames: "Fatma & Uğur Alpay",
+  cardDate: "04 Temmuz 2027 | Pazar 20:00",
+  cardVenue: ["Seyirtepe Saklı Vadi Bahçe", "Bayraklı / İZMİR"],
   families: [{ parents: "Ebru & Özkan", surname: "ÇETİNKAYA" }, { parents: "Havva & Muhsin", surname: "CENAR" }],
   // Harita sayfası: public/resimler/harita.jpg (yoksa kodla çizilmiş harita görünür)
   map: "resimler/harita.jpg",
@@ -48,6 +52,7 @@ export const WEDDING = {
   no: {
     dateText: "Søndag 4. juli 2027",
     timeText: "Kl. 20.00",
+    cardDate: "Søndag 4. juli 2027 | kl. 20.00",
     event: "Vårt kjæreste ønske", // + "er å ha deg hos oss" + "på bryllupskvelden vår."
     directions: "Ta første til høyre i lyskrysset rett overfor Örnekköy tennisbaner og kjør ca. 500 meter. Seyirtepe ligger på høyre side, på åsen med utsikt over bukten.",
   },
