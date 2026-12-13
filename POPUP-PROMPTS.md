@@ -268,3 +268,5 @@ Ebru & Özkan ÇETİNKAYA, Havva & Muhsin CENAR. The time is 20.00 (also in
 
 The couple's names on the lily card and the invitation page use Allura, an easier
 to read script than Pinyon (Pinyon stays only in the small F&U monogram).
+
+The lily turns by itself about 1.5 seconds after the page has loaded (it was 10 s).
