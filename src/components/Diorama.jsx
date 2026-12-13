@@ -125,7 +125,7 @@ export default function Diorama({ scene, onError }) {
       const k = W / (box.x1 - box.x0);
       // tilting the phone moves the eye (and what it looks at) sideways and up; the
       // middle of the scene stays put, so the back slides one way, the front the other
-      const sx = TILT.x * 0.5, sy = -TILT.y * 0.2;
+      const sx = TILT.x * 0.85, sy = -TILT.y * 0.32;
       const mid = project(0, 0.2, 0, EYE), moved = project(-sx, 0.2 - sy, 0, EYE);
       const ox = mid.x - moved.x, oy = mid.y - moved.y;
       const screen = (x, y, z) => {

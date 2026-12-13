@@ -256,5 +256,6 @@ the phone; the plain link greets nobody):
   (Norwegian "dere" instead of "du"), `&lang=no` or `&lang=tr` for the language.
 - `…/yeni3d/?link` opens a small form that builds the link and copies it.
 
-Tilting the phone moves the pop-up layers against each other (stronger now, and it
-re-centres slowly, over about 5 seconds, instead of within a second).
+Tilting the phone moves the pop-up layers against each other. iPhone asks for
+motion access on a tap, and asks again on later taps until it is allowed. Open the
+link with `?tilt` (e.g. `…/yeni3d/?tilt`) to see what the phone sends, bottom left.
