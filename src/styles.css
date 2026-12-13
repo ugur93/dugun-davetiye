@@ -898,3 +898,20 @@ body { background: #2a1a10 url("/resimler/masa.jpg") center / cover no-repeat; }
 /* the invitation page keeps only "Takvime ekle", centred */
 .actions.invite-actions.solo { display: flex; justify-content: center; }
 .invite-actions.solo .act { padding: 1.7cqw 6cqw; }
+/* the guest's name from a personal link, above "Düğünümüze davetlisiniz" */
+.pc-greet { font: 400 7cqw/1.05 "Pinyon Script", cursive; color: #7a3a58; margin: 0 0 1cqw; text-wrap: balance; }
+.pc-greet.long { font-size: 5.6cqw; }
+.place-card.paper .pc-body:has(.pc-greet) .pc-text { margin-top: .6cqw; margin-bottom: .6cqw; }
+.place-card.paper .pc-body:has(.pc-greet) { inset: 26% 17% 0; }
+.place-card.paper .pc-body:has(.pc-greet) h2 { font-size: 11cqw; }
+.place-card.paper .pc-body:has(.pc-greet) .pc-orn { width: 28cqw; }
+/* …/?link: the personal-link maker */
+.linkmaker { position: relative; z-index: 5; max-width: 30rem; margin: 6vh auto; padding: 1.6rem 1.4rem; background: #fbf6ec; color: #3b2a20; border-radius: 12px; box-shadow: 0 10px 40px #0008; font: 16px/1.4 "Cormorant Garamond", Georgia, serif; display: grid; gap: .9rem; }
+.linkmaker h1 { margin: 0; font: 400 2.2rem "Pinyon Script", cursive; color: #7a3a58; text-align: center; }
+.linkmaker label { display: grid; gap: .3rem; font-size: 1.05rem; }
+.linkmaker label.chk { display: flex; gap: .5rem; align-items: center; }
+.linkmaker input:not([type]), .linkmaker select { font: inherit; padding: .5rem .6rem; border: 1px solid #c9b48a; border-radius: 6px; background: #fff; }
+.linkmaker output { word-break: break-all; font: 13px/1.4 ui-monospace, monospace; background: #fff; padding: .6rem; border-radius: 6px; border: 1px dashed #c9b48a; }
+.linkmaker .lm-row { display: flex; gap: 1rem; align-items: center; justify-content: center; }
+.linkmaker button { font: inherit; padding: .5rem 1.4rem; border: 0; border-radius: 999px; background: #7a3a58; color: #fff; cursor: pointer; }
+.linkmaker a { color: #7a3a58; }

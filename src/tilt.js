@@ -1,7 +1,8 @@
 // 3D version: tilting the phone moves the reader's eye over the pop-up scenes
 // (Diorama.jsx reads TILT.x / TILT.y, -1 … 1). Only real phone motion: no mouse and
 // no swaying on its own, so a phone held still shows a still picture. The rest
-// position follows slowly how the phone is held, so it drifts back to the middle.
+// position follows how the phone is held, slowly (over several seconds), so a tilt
+// is felt and the view only drifts back to the middle when the phone stays put.
 // iPhone asks once for motion access, on the visitor's first tap.
 import { useEffect } from "react";
 
@@ -23,11 +24,14 @@ export function useTilt() {
     };
     const onOrient = (e) => {
       if (e.beta == null || e.gamma == null) return;
-      if (!base) base = { b: e.beta, g: e.gamma };
-      base.b += (e.beta - base.b) * 0.02;
-      base.g += (e.gamma - base.g) * 0.02;
-      gx = clamp((e.gamma - base.g) / 15);
-      gy = clamp((e.beta - base.b) / 15);
+      const now = performance.now();
+      if (!base) base = { b: e.beta, g: e.gamma, t: now };
+      const k = Math.min(1, (now - base.t) / 5000); // rest position: time constant ~5 s
+      base.t = now;
+      base.b += (e.beta - base.b) * k;
+      base.g += (e.gamma - base.g) * k;
+      gx = clamp((e.gamma - base.g) / 12);
+      gy = clamp((e.beta - base.b) / 12);
       if (!raf) raf = requestAnimationFrame(tick);
     };
     addEventListener("deviceorientation", onOrient);

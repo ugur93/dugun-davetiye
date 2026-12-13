@@ -41,8 +41,10 @@ export const WEDDING = {
   api: "https://script.google.com/macros/s/AKfycbyoG3ThMqAFObmc-z6zxEqtJCcLW8-Juugx_K_6NAutilrj_mf4Glkn7OKDlZyD9CIE/exec",
   // Katılım bildirimi bu WhatsApp numarasına gelir, ör. "905551112233" (boşsa buton gizlenir)
   whatsapp: "",
-  // Kişiye özel link: …/dugun-davetiye/?misafir=Ayşe%20Teyze → "Sevgili Ayşe Teyze"
-  guest: new URLSearchParams(window.location.search).get("misafir")?.trim().slice(0, 40) || "",
+  // Kişiye özel link (isteğe bağlı, sadece linkte durur, telefona kaydedilmez):
+  // …/dugun-davetiye/?misafir=Ayşe%20Teyze → kartta "Sevgili Ayşe Teyze,"
+  // &sen → "sen" diye hitap, &aile → Norveççe "dere". Linki …/?link sayfasında oluşturun.
+  guest: new URLSearchParams(window.location.search).get("misafir")?.replace(/\s+/g, " ").trim().slice(0, 40) || "",
   // Norsk (bokmål): linkin sonuna ?lang=no eklenirse ya da telefon Norveççe ise bu metinler çıkar
   no: {
     dateText: "Søndag 4. juli 2027",

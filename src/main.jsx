@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import Invitation from "./Invitation.jsx";
 import Admin from "./Admin.jsx";
+import LinkMaker from "./LinkMaker.jsx";
 import { WEDDING } from "./content.js";
 import "page-flip/src/Style/stPageFlip.css";
 import "./styles.css";
@@ -22,7 +23,11 @@ if (WEDDING.paper) {
   img.src = src;
 }
 
+// …/?link opens the personal-link maker (a query, since GitHub Pages' 404 redirect keeps only the query)
+const linkMaker = new URLSearchParams(location.search).has("link");
+
 createRoot(document.getElementById("root")).render(
+  linkMaker ? <StrictMode><LinkMaker /></StrictMode> :
   <StrictMode>
     <BrowserRouter basename={basename}>
       <Routes>

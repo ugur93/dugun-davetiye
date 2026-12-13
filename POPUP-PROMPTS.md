@@ -245,3 +245,16 @@ tooling:
 
 Without new pictures: a silk ribbon bookmark hanging out of the book, gilded page
 edges, and a candle glow that flickers softly.
+
+## 10. Personal links (done on /yeni3d/)
+
+A name can be put on the lily card, only through the link (nothing is saved on
+the phone; the plain link greets nobody):
+
+- `…/yeni3d/?misafir=Ayşe%20Teyze` → "Sevgili Ayşe Teyze," / "Kjære …,"
+- add `&sen` for "sen" instead of "siz", `&aile` for a family or couple
+  (Norwegian "dere" instead of "du"), `&lang=no` or `&lang=tr` for the language.
+- `…/yeni3d/?link` opens a small form that builds the link and copies it.
+
+Tilting the phone moves the pop-up layers against each other (stronger now, and it
+re-centres slowly, over about 5 seconds, instead of within a second).
