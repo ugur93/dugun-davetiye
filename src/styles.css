@@ -9,7 +9,7 @@
   --blue: #4b5d72;
   --green: #5e7b60;
   --blush: #ecc0c3;
-  --script: "Pinyon Script", "Great Vibes", cursive;
+  --script: "Allura", "Pinyon Script", cursive; /* Allura: an easy-to-read script for the names */
   --text: #e9dcc4;
   --ease: cubic-bezier(.55, .05, .3, 1);
 }
@@ -264,7 +264,7 @@ main {
 .families { margin-bottom: .5cqw; gap: 4cqw; }
 .families div { font-size: 5.2cqw; }
 .families svg { width: 5cqw; }
-.couple.with-families { margin-top: 0; font-size: 8cqw; }
+.couple.with-families { margin-top: 0; font-size: 9.2cqw; }
 /* with the families' names the invitation page is fuller: everything a little tighter */
 :has(> .families) > .invite-head { font-size: 6cqw; padding-top: 1cqw; }
 :has(> .families) > .invite-head .line1 .dropcap { width: 12.5cqw; height: 12.5cqw; }
@@ -916,7 +916,7 @@ body { background: #2a1a10 url("/resimler/masa.jpg") center / cover no-repeat; }
 .actions.invite-actions.solo { display: flex; justify-content: center; }
 .invite-actions.solo .act { padding: 1.7cqw 6cqw; }
 /* the guest's name from a personal link, above "Düğünümüze davetlisiniz" */
-.pc-greet { font: 400 7cqw/1.05 "Pinyon Script", cursive; color: #7a3a58; margin: 0 0 1cqw; text-wrap: balance; }
+.pc-greet { font: 400 7.4cqw/1.05 var(--script); color: #7a3a58; margin: 0 0 1cqw; text-wrap: balance; }
 .pc-greet.long { font-size: 5.6cqw; }
 .place-card.paper .pc-body:has(.pc-greet) .pc-text { margin-top: .6cqw; margin-bottom: .6cqw; }
 .place-card.paper .pc-body:has(.pc-greet) { inset: 26% 17% 0; }
@@ -924,7 +924,7 @@ body { background: #2a1a10 url("/resimler/masa.jpg") center / cover no-repeat; }
 .place-card.paper .pc-body:has(.pc-greet) .pc-orn { width: 28cqw; }
 /* …/?link: the personal-link maker */
 .linkmaker { position: relative; z-index: 5; max-width: 30rem; margin: 6vh auto; padding: 1.6rem 1.4rem; background: #fbf6ec; color: #3b2a20; border-radius: 12px; box-shadow: 0 10px 40px #0008; font: 16px/1.4 "Cormorant Garamond", Georgia, serif; display: grid; gap: .9rem; }
-.linkmaker h1 { margin: 0; font: 400 2.2rem "Pinyon Script", cursive; color: #7a3a58; text-align: center; }
+.linkmaker h1 { margin: 0; font: 400 2.4rem var(--script); color: #7a3a58; text-align: center; }
 .linkmaker label { display: grid; gap: .3rem; font-size: 1.05rem; }
 .linkmaker label.chk { display: flex; gap: .5rem; align-items: center; }
 .linkmaker input:not([type]), .linkmaker select { font: inherit; padding: .5rem .6rem; border: 1px solid #c9b48a; border-radius: 6px; background: #fff; }
