@@ -257,7 +257,7 @@ function InvitePage() {
           <div>{W.families[1].parents}<b>{W.families[1].surname}</b></div>
         </div>
       )}
-      <div className={W.families ? "couple with-families" : "couple"}>{W.bride}<GoldFlower size={26} />{W.groom}</div>
+      <div className={W.families ? "couple with-families" : "couple"}>{W.bride}<GoldFlower size={26} />{W.groomFull || W.groom}</div>
       <ul className="details">
         <li>
           <Tile frame={RED}>

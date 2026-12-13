@@ -29,6 +29,7 @@ export const WEDDING = {
   // Ailelerin isimleri davetiye sayfasında çiftin isimlerinin üstünde çıkar (önce kızın ailesi)
   // zambak kartındaki yazılar (basılı davetiyedeki gibi)
   cardNames: "Fatma & Uğur Alpay",
+  groomFull: "Uğur Alpay", // davetiye sayfasının sonunda: Fatma ✦ Uğur Alpay
   cardDate: "04 Temmuz 2027 | Pazar 20:00",
   cardVenue: ["Seyirtepe Saklı Vadi Bahçe", "Bayraklı / İZMİR"],
   families: [{ parents: "Ebru & Özkan", surname: "ÇETİNKAYA" }, { parents: "Havva & Muhsin", surname: "CENAR" }],
