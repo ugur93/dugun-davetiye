@@ -154,6 +154,9 @@ Square, **2048 × 2048**, on a **plain pure-white background** (I'll cut it out)
 Optional: the same card in the storybook style instead (to match the book): warm cream
 parchment, fine dark-brown ink ring, tulip vines along the bottom.
 
+Note: `/yeni3d/` has no wish pages and no message/attendance button; the book ends on the
+invitation page.
+
 ## 7. WhatsApp link preview
 
 Done on `/yeni3d/`: the picture (`art/onizleme-kaynak.jpg`, square) is cropped to
