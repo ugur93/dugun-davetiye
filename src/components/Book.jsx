@@ -94,7 +94,7 @@ export default function Book({ pages, spread, zoomed, fast, active = [], onOpen,
       usePortrait: false,
       drawShadow: true,
       maxShadowOpacity: 0.55,
-      flippingTime: 1100,
+      flippingTime: 800,
       disableFlipByClick: true, // taps open the zoom instead
       mobileScrollSupport: false,
       showPageCorners: true,
@@ -113,7 +113,7 @@ export default function Book({ pages, spread, zoomed, fast, active = [], onOpen,
   // Quicker page turns while rolling through several spreads.
   useEffect(() => {
     const settings = pf.current?.getSettings();
-    if (settings) settings.flippingTime = fast ? 450 : 1100;
+    if (settings) settings.flippingTime = fast ? 350 : 800;
   }, [fast]);
 
   // Route changes (buttons, keys, back button) turn the pages.

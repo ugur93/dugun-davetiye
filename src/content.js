@@ -47,7 +47,7 @@ export const WEDDING = {
   no: {
     dateText: "Søndag 4. juli 2027",
     timeText: "Kl. 19.00",
-    event: "På bryllupskvelden vår",
+    event: "Vårt kjæreste ønske", // + "er å ha deg hos oss" + "på bryllupskvelden vår."
     directions: "Ta første til høyre i lyskrysset rett overfor Örnekköy tennisbaner og kjør ca. 500 meter. Seyirtepe ligger på høyre side, på åsen med utsikt over bukten.",
   },
 };
@@ -60,10 +60,10 @@ export const STORY = [
     image: "resimler/1-bataklik.jpg", // yoksa kodla çizilen sahne görünür
     title: "Bir varmış, bir yokmuş…",
     text:
-      "Uzak, çok uzak diyarlarda, dağınık saçlı, kocaman gülüşlü bir delikanlı yaşarmış: Uğur. Şapkasını ters takar, kulübesinin önündeki gölün sessizliğini dinlermiş. Ama kalbinin en gizli köşesinde, henüz adını bilmediği bir masal beklermiş.",
+      "Uzak, çok uzak diyarlarda, dağınık saçlı, kocaman gülüşlü bir delikanlı yaşarmış: Uğur. Şapkasını ters takar, kulübesinin önündeki gölün sessizliğini dinlermiş. Ama kalbinin en gizli köşesi, henüz adını bile bilmediği birini beklermiş.",
     no: {
       title: "Det var en gang …",
-      text: "Langt, langt borte bodde en ung mann med bustete hår og et stort smil: Uğur. Han bar luen bak frem og lyttet til stillheten ved vannet utenfor hytta si. Men innerst i hjertet ventet et eventyr han ennå ikke visste navnet på.",
+      text: "Langt, langt borte bodde en ung mann med bustete hår og et stort smil: Uğur. Han bar luen bak frem og lyttet til stillheten ved vannet utenfor hytta si. Men innerst inne ventet hjertet hans på en han ennå ikke visste navnet på.",
     },
   },
   {
@@ -71,10 +71,10 @@ export const STORY = [
     image: "resimler/2-bahce.jpg", // yoksa kodla çizilen sahne görünür
     title: "Çiçekli bahçenin prensesi",
     text:
-      "Aynı diyarın bir başka köşesinde, kıvırcık saçlarıyla rüzgârı dans ettiren, gülüşüyle güneşi kıskandıran bir prenses varmış: Fatma. Begonvillerin arasında dolaşır, yıldızlara fısıldadığı dileklerin bir gün gerçek olacağına inanırmış.",
+      "Aynı diyarın bir başka köşesinde, kıvırcık saçlarıyla rüzgârı dans ettiren, gülüşüyle güneşi kıskandıran bir prenses varmış: Fatma. Begonvillerin arasında dolaşır, her gece yıldızlara fısıldadığı aşk dileğinin bir gün gerçek olacağına inanırmış.",
     no: {
       title: "Prinsessen i blomsterhagen",
-      text: "I et annet hjørne av det samme riket bodde en prinsesse med krøller som fikk vinden til å danse, og et smil som gjorde selv solen misunnelig: Fatma. Hun vandret blant bougainvilleaene og trodde at ønskene hun hvisket til stjernene, en dag skulle gå i oppfyllelse.",
+      text: "I et annet hjørne av det samme riket bodde en prinsesse med krøller som fikk vinden til å danse, og et smil som gjorde selv solen misunnelig: Fatma. Hun vandret blant bougainvilleaene og trodde at kjærlighetsønsket hun hvisket til stjernene hver kveld, en dag skulle gå i oppfyllelse.",
     },
   },
   {
@@ -82,10 +82,10 @@ export const STORY = [
     image: "resimler/3-tanisma.jpg", // yoksa kodla çizilen sahne görünür
     title: "Kaderin ördüğü patika",
     text:
-      "Derken bir gün kader, iki yolu aynı patikada usulca birleştirmiş. Delikanlı prensesi görünce bütün yolları unutmuş; prenses ise o kocaman gülüşün ardında, gülüşünden de büyük bir kalp olduğunu sezmiş. İki ayrı masal, o gün tek bir kitapta buluşmuş.",
+      "Derken bir gün kader, iki yolu aynı patikada usulca birleştirmiş. Delikanlı prensesi görünce bütün yolları unutmuş; prenses ise o kocaman gülüşün ardında, gülüşünden de büyük bir kalp olduğunu sezmiş. İki kalp aynı ritimde atmaya başlamış; iki ayrı masal o gün tek bir kitapta buluşmuş.",
     no: {
       title: "Stien skjebnen flettet",
-      text: "Så en dag lot skjebnen de to veiene møtes, stille, på den samme stien. Da den unge mannen så prinsessen, glemte han alle andre veier, og prinsessen ante at bak det store smilet fantes et hjerte som var enda større. Den dagen ble to eventyr til én bok.",
+      text: "Så en dag lot skjebnen de to veiene møtes, stille, på den samme stien. Da den unge mannen så prinsessen, glemte han alle andre veier, og prinsessen ante at bak det store smilet fantes et hjerte som var enda større. To hjerter begynte å slå i takt, og den dagen ble to eventyr til én bok.",
     },
   },
   {
@@ -93,10 +93,10 @@ export const STORY = [
     image: "resimler/4-deniz.jpg", // yoksa kodla çizilen sahne görünür
     title: "Rüzgâr, deniz ve bir soru",
     text:
-      "Birlikte denizler aşmışlar, rüzgârlı kıyılarda saçlarını dalgalara emanet etmişler, gün batımlarını tek tek biriktirmişler. Her macera masallarına yeni bir sayfa eklemiş. Ve bir akşam delikanlı dizinin üstüne çökmüş, o soruyu sormuş; prensesin gözleri parlamış: “Evet!”",
+      "Birlikte denizler aşmışlar, rüzgârlı kıyılarda saçlarını rüzgâra emanet etmişler, gün batımlarını tek tek biriktirmişler. Her macera masallarına yeni bir sayfa eklemiş. Ve bir akşam, güneş denize gömülürken delikanlı diz çökmüş, kalbinde taşıdığı soruyu sormuş; prensesin gözleri yıldız gibi parlamış: “Evet!”",
     no: {
       title: "Vind, hav og et spørsmål",
-      text: "Sammen seilte de over hav, lot håret flagre i vinden på forblåste strender og samlet solnedganger, én etter én. Hvert eventyr la en ny side til historien deres. Og en kveld gikk den unge mannen ned på kne og stilte spørsmålet. Prinsessens øyne lyste: «Ja!»",
+      text: "Sammen seilte de over hav, lot håret flagre i vinden på forblåste strender og samlet solnedganger, én etter én. Hvert eventyr la en ny side til historien deres. Og en kveld, mens solen sank i havet, falt den unge mannen på kne og stilte spørsmålet han lenge hadde båret i hjertet. Prinsessens øyne lyste som stjerner: «Ja!»",
     },
   },
   {

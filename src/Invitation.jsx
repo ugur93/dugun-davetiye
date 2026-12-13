@@ -2,23 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import Book from "./components/Book.jsx";
 import { buildPages, invitePage } from "./components/Pages.jsx";
-import { apiEnabled, apiGet } from "./api.js";
 import { greetingName, isPlural, isSen, useGuest } from "./guest.js";
 import Envelope from "./components/Envelope.jsx";
 import Background, { bgReady } from "./components/Background.jsx";
-import { Rsvp, rsvpAvailable } from "./components/Extras.jsx";
 import { WEDDING } from "./content.js";
 import { useTilt } from "./tilt.js";
 import { setSfxMuted, unlockSfx } from "./sound.js";
 import { pick, setLang, useLang, useTx } from "./i18n.js";
-
-// Approved guestbook messages, fetched once while the names intro is showing.
-const messagesReady = apiEnabled
-  ? Promise.race([
-      apiGet("messages").then((m) => (Array.isArray(m) ? m : [])).catch(() => []),
-      new Promise((r) => setTimeout(() => r([]), 6000)),
-    ])
-  : Promise.resolve([]);
 
 const spreadFromPath = (pathname, SPREADS) => {
   const m = pathname.match(/^\/sayfa\/(\d+)/);
@@ -41,18 +31,14 @@ export default function Invitation() {
   const guest = useGuest();
   const lang = useLang();
   const t = useTx();
-  const [messages, setMessages] = useState(null); // null until loaded
-  useEffect(() => {
-    messagesReady.then(setMessages);
-  }, []);
-  const pages = useMemo(() => buildPages(messages || []), [messages]);
+  const pages = useMemo(() => buildPages(), []);
   const SPREADS = pages.length / 2;
   const INVITE = invitePage(pages); // page index of the invitation (date, place)
   const spread = spreadFromPath(pathname, SPREADS);
 
   // envelope → book. Deep links go straight to the book.
   const [phase, setPhase] = useState(spread > 0 ? "book" : "names");
-  const [ready, setReady] = useState(false); // cover, paper and messages loaded
+  const [ready, setReady] = useState(false); // cover and paper loaded
   const [opening, setOpening] = useState(false); // envelope opening → cover opening
   // Tapping a page zooms the book in on it (side 0 = left, 1 = right).
   const [zoomed, setZoomed] = useState(false);
@@ -91,7 +77,7 @@ export default function Invitation() {
       i.src = import.meta.env.BASE_URL + file;
     });
     const minimum = new Promise((r) => setTimeout(r, 1200));
-    Promise.all([minimum, bgReady, messagesReady, img(WEDDING.cover), img(WEDDING.paper)]).then(show);
+    Promise.all([minimum, bgReady, img(WEDDING.cover), img(WEDDING.paper)]).then(show);
     const cap = setTimeout(show, 6000);
     return () => {
       done = true;
@@ -163,12 +149,6 @@ export default function Invitation() {
     const on = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", on);
     return () => document.removeEventListener("visibilitychange", on);
-  }, []);
-  // Answering the invitation stops the autoplay.
-  useEffect(() => {
-    const on = () => setAuto(false);
-    addEventListener("rsvp:open", on);
-    return () => removeEventListener("rsvp:open", on);
   }, []);
 
   // Music from the very start: browsers only allow sound after a touch, so it
@@ -390,7 +370,7 @@ export default function Invitation() {
             style={zoomed && spread ? { transform: `translateY(${zoomFit.dy}px) scale(${zoomFit.s}) translateX(${side ? -25 : 25}%)` } : undefined}
           >
             <div className={`tilt${spread ? " open" : ""}${zoomed && spread ? " zoomed" : ""}`}>
-              {messages && <Book
+              <Book
                 pages={pages}
                 spread={spread}
                 zoomed={zoomed && spread > 0}
@@ -401,7 +381,7 @@ export default function Invitation() {
                 fast={rolling}
                 onFlip={onFlipped}
                 active={rolling || !spread || !zoomedOnce ? [] : zoomed ? [pageIdx] : [2 * (spread - 1), 2 * (spread - 1) + 1]}
-              />}
+              />
             </div>
           </div>
         </div>
@@ -496,7 +476,6 @@ export default function Invitation() {
       )}
 
 
-      <Rsvp />
     </>
   );
 }

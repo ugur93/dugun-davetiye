@@ -6,7 +6,7 @@ import { useState } from "react";
 import { INK } from "./Characters.jsx";
 import { SCENES } from "./Scenes.jsx";
 import { STORY, WEDDING } from "../content.js";
-import { downloadIcs, openRsvp, rsvpAvailable } from "./Extras.jsx";
+import { downloadIcs } from "./Extras.jsx";
 import { greetingName, isPlural, isSen, useGuest } from "../guest.js";
 import { pick, useLang, useTx } from "../i18n.js";
 
@@ -244,8 +244,8 @@ function InvitePage() {
       <div className="invite-head">
         {name && <div className="greeting">{t("Sevgili", "Kjære")} {name},</div>}
         <div className="line1"><Dropcap letter={first} color={GREEN} /><span className="red">{rest.join("")}</span></div>
-        <div className="blue">{t(isSen(g) ? "seni de yanımızda görmek" : "sizleri de yanımızda görmek", isPlural(g) ? "å ha dere hos oss" : "å ha deg hos oss")}</div>
-        <div className="red">{t("masalımızın en tatlı dileği.", "er eventyrets kjæreste ønske.")}</div>
+        <div className="blue">{t(isSen(g) ? "seni de yanımızda görmek" : "sizleri de yanımızda görmek", isPlural(g) ? "er å ha dere hos oss" : "er å ha deg hos oss")}</div>
+        <div className="red">{t("masalımızın en tatlı dileği.", "på bryllupskvelden vår.")}</div>
         <div className="divider">
           <GoldFlower size={14} /><Lozenge /><GoldFlower size={14} /><Lozenge /><GoldFlower size={14} />
         </div>
@@ -277,116 +277,31 @@ function InvitePage() {
           </a>
         </li>
       </ul>
-      {rsvpAvailable(g) && (
-        <div className="actions invite-actions" onClick={stop}>
-          <button className="act primary" onClick={openRsvp}>
-            {!g.info ? t("Bize mesaj bırakın", "Send oss en hilsen") : t(
-              isSen(g)
-                ? g.info.yanit ? "Yanıtın alındı ✓ · değiştir" : "Katılımını bildir"
-                : g.info.yanit ? "Yanıtınız alındı ✓ · değiştir" : "Katılımınızı bildirin",
-              g.info.yanit ? `${isPlural(g) ? "Svaret deres" : "Svaret ditt"} er mottatt ✓ · endre` : "Svar på invitasjonen"
-            )}
-          </button>
-          <button className="act" onClick={downloadIcs}>{t("Takvime ekle", "Legg i kalenderen")}</button>
-        </div>
-      )}
+      <div className="actions invite-actions solo" onClick={stop}>
+        <button className="act" onClick={downloadIcs}>{t("Takvime ekle", "Legg i kalenderen")}</button>
+      </div>
       <p className="sequel">{t("Masalın devamı 4 Temmuz’da…", "Fortsettelsen følger 4. juli …")}</p>
       <BandBottom />
     </>
   );
 }
 
-/* ---------- Dilek Defteri: approved guest messages ---------- */
-// Messages are packed onto pages by length (about 16 lines per page).
-function packMessages(messages) {
-  const pages = [];
-  let page = [], used = 0;
-  for (const m of messages) {
-    const lines = Math.ceil(m.mesaj.length / 40) + 2;
-    if (page.length && used + lines > 16) {
-      pages.push(page);
-      page = [];
-      used = 0;
-    }
-    page.push(m);
-    used += lines;
-  }
-  if (page.length) pages.push(page);
-  return pages;
-}
-
-function GuestbookPage({ messages, first }) {
-  const t = useTx();
-  return (
-    <>
-      <BandTop />
-      <h3 className="chapter gb-title">{t("Dilek Defteri", "Ønskeboken")}</h3>
-      {first && <p className="gb-sub">{t("Sevdiklerimizin masalımıza serptiği dilekler", "Ønsker våre kjære har strødd over eventyret vårt")}</p>}
-      <div className="notes">
-        {messages.map((m, i) => (
-          <figure key={i} className={`note n${i % 3}`}>
-            <blockquote>{m.mesaj}</blockquote>
-            <figcaption>— {m.isim}</figcaption>
-          </figure>
-        ))}
-      </div>
-      <BandBottom />
-    </>
-  );
-}
-
-function WriteToUsPage() {
-  const g = useGuest();
-  const t = useTx();
-  const sen = isSen(g);
-  const du = !isPlural(g);
-  return (
-    <>
-      <BandTop />
-      <div className="celebrate">
-        <h3 className="chapter">{t(sen ? "Bir dilek de sen bırak" : "Bir dilek de siz bırakın", du ? "Legg igjen et ønske, du også" : "Legg igjen et ønske, dere også")}</h3>
-        <p className="cel-sub">
-          {t(
-            (sen ? "Katılımını bildirirken bize bir dilek fısılda;" : "Katılımınızı bildirirken bize bir dilek fısıldayın;") + " en güzelleri bu sayfalara mürekkeple işlenecek.",
-            `Hvisk oss et ønske når ${du ? "du" : "dere"} svarer på invitasjonen; de vakreste blir skrevet med blekk på disse sidene.`
-          )}
-        </p>
-        {rsvpAvailable(g) && (
-          <div className="actions" onClick={stop}>
-            <button className="act primary" onClick={openRsvp}>{t("Dilek bırak", "Legg igjen et ønske")}</button>
-          </div>
-        )}
-        <div className="ever">{t("…ve sonsuza kadar mutlu yaşadılar.", "…og de levde lykkelig alle sine dager.")}</div>
-      </div>
-      <BandBottom />
-    </>
-  );
-}
-
-// Book content in reading order: [left, right] for each spread. After the
-// invitation (date, place, map, RSVP), guestbook pages
-// (if any messages are approved) follow at the end.
+// Book content in reading order: [left, right] for each spread; the story,
+// then the invitation (date, place, map) on the last page.
 // Story mode: how long each page stays before the book turns by itself
-// (a relaxed reading pace, ~14 letters a second, plus time to look at the picture).
-const readMs = (chars, extra = 1500) => Math.round(Math.min(Math.max(chars / 26 * 1000 + extra, 5000), 12000));
+// (a brisk reading pace, plus a moment to look at the picture).
+const readMs = (chars, extra = 1000) => Math.round(Math.min(Math.max(chars / 34 * 1000 + extra, 4500), 9000));
 
 const storyPages = STORY.map((chapter) => {
   const P = () => (chapter.finale ? <FinalePage chapter={chapter} /> : <StoryPage chapter={chapter} />);
-  P.duration = chapter.finale ? 6000 : readMs((chapter.title + chapter.text).length);
+  P.duration = chapter.finale ? 5000 : readMs((chapter.title + chapter.text).length);
   return P;
 });
-InvitePage.duration = 10000;
-InvitePage.stop = true; // autoplay ends on the invitation (date, place, RSVP)
-WriteToUsPage.duration = 8000;
+InvitePage.duration = 8000;
+InvitePage.stop = true; // autoplay ends on the invitation (date, place)
 
-export function buildPages(messages = []) {
-  const book = packMessages(messages).map((list, i) => {
-    const P = () => <GuestbookPage messages={list} first={i === 0} />;
-    P.duration = readMs(list.reduce((n, m) => n + m.mesaj.length + m.isim.length, 0), 3000);
-    return P;
-  });
-  if (book.length % 2) book.push(WriteToUsPage);
-  return [...storyPages, InvitePage, ...book];
+export function buildPages() {
+  return [...storyPages, InvitePage];
 }
 
 // Index (in `pages`) of the invitation page with the date and place.

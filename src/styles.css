@@ -895,3 +895,6 @@ body { background: #2a1a10 url("/resimler/masa.jpg") center / cover no-repeat; }
 .plate.banner { margin: 0 -1cqw 2.5cqw; }
 /* reading: dim the table less, so it still shows around the page */
 .spotlight { box-shadow: 0 0 0 200vmax rgba(10, 6, 3, .62), 0 0 40px 10px rgba(10, 6, 3, .4); }
+/* the invitation page keeps only "Takvime ekle", centred */
+.actions.invite-actions.solo { display: flex; justify-content: center; }
+.invite-actions.solo .act { padding: 1.7cqw 6cqw; }
