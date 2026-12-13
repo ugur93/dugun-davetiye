@@ -250,15 +250,14 @@ function InvitePage() {
           <GoldFlower size={14} /><Lozenge /><GoldFlower size={14} /><Lozenge /><GoldFlower size={14} />
         </div>
       </div>
-      {W.families ? (
+      {W.families && (
         <div className="families">
           <div>{W.families[0].parents}<b>{W.families[0].surname}</b></div>
           <GoldFlower size={22} />
           <div>{W.families[1].parents}<b>{W.families[1].surname}</b></div>
         </div>
-      ) : (
-        <div className="couple">{W.bride}<GoldFlower size={26} />{W.groom}</div>
       )}
+      <div className={W.families ? "couple with-families" : "couple"}>{W.bride}<GoldFlower size={26} />{W.groom}</div>
       <ul className="details">
         <li>
           <Tile frame={RED}>

@@ -259,3 +259,9 @@ the phone; the plain link greets nobody):
 Tilting the phone moves the pop-up layers against each other. iPhone asks for
 motion access on a tap, and asks again on later taps until it is allowed. Open the
 link with `?tilt` (e.g. `…/yeni3d/?tilt`) to see what the phone sends, bottom left.
+
+## 11. Families and time (done on /yeni3d/)
+
+The invitation page names both families above the couple (bride's first):
+Ebru & Özkan ÇETİNKAYA, Havva & Muhsin CENAR. The time is 20.00 (also in
+"Takvime ekle"). Both are in `src/content.js` (`families`, `timeText`, `dateISO`).

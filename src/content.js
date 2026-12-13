@@ -4,7 +4,7 @@ export const WEDDING = {
   bride: "Fatma",
   groom: "Uğur",
   dateText: "4 Temmuz 2027 Pazar",
-  timeText: "Saat: 19.00", // TODO: saati netleştirin
+  timeText: "Saat: 20.00",
   venue: "Seyirtepe · Saklıvadi Bahçe",
   city: "İzmir",
   address: "Postacılar Mah. 7368/5 Sk. No: 15/D, Bayraklı / İzmir",
@@ -26,15 +26,14 @@ export const WEDDING = {
   backgroundVideo: null,
   event: "Düğün gecemizde", // davetiye sayfasındaki süslü başlık
   siteUrl: "https://ugur93.github.io/dugun-davetiye/",
-  // Aile isimlerini yazarsanız davetiyede çiftin isimleri yerine bunlar çıkar, ör.
-  // families: [{ parents: "Ayşe & Ali", surname: "YILMAZ" }, { parents: "Zehra & Mehmet", surname: "DEMİR" }],
-  families: null,
+  // Ailelerin isimleri davetiye sayfasında çiftin isimlerinin üstünde çıkar (önce kızın ailesi)
+  families: [{ parents: "Ebru & Özkan", surname: "ÇETİNKAYA" }, { parents: "Havva & Muhsin", surname: "CENAR" }],
   // Harita sayfası: public/resimler/harita.jpg (yoksa kodla çizilmiş harita görünür)
   map: "resimler/harita.jpg",
   // TODO: yol tarifini mekândan teyit edin (bir rehber sitesinden alındı)
   directions: "Örnekköy Tenis Kortları'nın karşısındaki ışıklardan ilk sağa dönüp yaklaşık 500 metre ilerleyin; Seyirtepe sağ tarafta, körfeze bakan tepede.",
   // Geri sayım ve "Takvime ekle" için (saat değişirse burayı da güncelleyin)
-  dateISO: "2027-07-04T19:00:00+03:00",
+  dateISO: "2027-07-04T20:00:00+03:00",
   durationHours: 6,
   // Google Sheets API adresi (apps-script/KURULUM.md). Doluysa katılım ve
   // Dilek Defteri buradan çalışır; kişiye özel linkler: …/dugun-davetiye/?d=KOD
@@ -48,7 +47,7 @@ export const WEDDING = {
   // Norsk (bokmål): linkin sonuna ?lang=no eklenirse ya da telefon Norveççe ise bu metinler çıkar
   no: {
     dateText: "Søndag 4. juli 2027",
-    timeText: "Kl. 19.00",
+    timeText: "Kl. 20.00",
     event: "Vårt kjæreste ønske", // + "er å ha deg hos oss" + "på bryllupskvelden vår."
     directions: "Ta første til høyre i lyskrysset rett overfor Örnekköy tennisbaner og kjør ca. 500 meter. Seyirtepe ligger på høyre side, på åsen med utsikt over bukten.",
   },
