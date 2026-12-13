@@ -271,3 +271,6 @@ link with `?tilt` (e.g. `…/yeni3d/?tilt`) to see what the phone sends, bottom 
 The invitation page names both families above the couple (bride's first):
 Ebru & Özkan ÇETİNKAYA, Havva & Muhsin CENAR. The time is 20.00 (also in
 "Takvime ekle"). Both are in `src/content.js` (`families`, `timeText`, `dateISO`).
+
+The couple's names on the lily card and the invitation page use Allura, an easier
+to read script than Pinyon (Pinyon stays only in the small F&U monogram).
