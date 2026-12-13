@@ -31,8 +31,8 @@ export function useTilt() {
       base.t = now;
       base.b += (beta - base.b) * k;
       base.g += (gamma - base.g) * k;
-      gx = clamp((gamma - base.g) / 10);
-      gy = clamp((beta - base.b) / 10);
+      gx = clamp((gamma - base.g) / 15);
+      gy = clamp((beta - base.b) / 15);
       if (!raf) raf = requestAnimationFrame(tick);
     };
     let orientSeen = false;
