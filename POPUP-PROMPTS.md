@@ -276,3 +276,10 @@ The couple's names on the lily card and the invitation page use Allura, an easie
 to read script than Pinyon (Pinyon stays only in the small F&U monogram).
 
 The lily turns by itself about 1.5 seconds after the page has loaded (it was 10 s).
+
+## 12. Lily card text and patchy connections
+
+The lily card shows the printed card's text (`cardNames`, `cardDate`, `cardVenue` and
+`families` in `src/content.js`). Pop-up pictures are fetched scene by scene and tried
+again if the connection drops one; a missing plant, bird or cloud is left out instead
+of the whole scene falling back to the flat picture.
