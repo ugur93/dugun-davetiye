@@ -264,4 +264,4 @@ the phone; the plain link greets nobody):
 
 Tilting the phone moves the pop-up layers against each other. iPhone asks for
 motion access on a tap, and asks again on later taps until it is allowed. Open the
-link with `?tilt` (e.g. `…/yeni3d/?tilt`) to see what the phone sends, bottom left.
+link with `?tilt` (e.g. `…/yeni3d/?tilt`) to see what the phone sends, bottom left. The shift is kept gentle (about half of the first try).
