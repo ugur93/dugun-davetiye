@@ -64,7 +64,7 @@ export const DIORAMAS = {
       { src: P + "3-agac.webp", size: [830, 1100], sway: 0.005, x: -0.34, h: 0.54, d: -0.13 },
       { src: P + "3-agac-sag.webp", size: [830, 1100], sway: 0.005, x: 0.34, h: 0.54, d: -0.12 },
       { src: P + "3-cift.webp", size: [649, 694], x: 0.0, h: 0.41, d: 0.04 },
-      { src: P + "3-on.webp", size: [1100, 329], sway: 0.01, w: 1.06, d: 0.27, a: 82, flat: true },
+      { src: P + "3-on.webp", size: [1100, 329], edge: 0.25, sway: 0.01, w: 1.06, d: 0.27, a: 82, flat: true },
     ],
     clouds: [
       { src: P + "bulut-4.webp", size: [902, 354], x: -0.22, y: 0.43, z: -0.29, w: 0.29, from: -1 },
@@ -82,12 +82,12 @@ export const DIORAMAS = {
       { src: P + "4-arka.webp", size: [1100, 398], ripple: [0.5, 0.93], w: 0.94, d: -0.3, flat: true },
       { src: P + "dalga-1.webp", size: [1100, 131], w: 1.0, h: 0.12, d: -0.28, flat: true, slide: 0.016, speed: 0.55 },
       { src: P + "dalga-2.webp", size: [1100, 131], w: 1.0, h: 0.1, d: -0.24, flat: true, slide: 0.02, speed: 0.8 },
-      { src: P + "4-gemi.webp", size: [698, 667], bob: 0.012, x: 0.34, h: 0.37, d: -0.2 },
+      { src: P + "4-gemi.webp", size: [698, 667], edge: 0.3, bob: 0.012, x: 0.34, h: 0.37, d: -0.2 },
       { src: P + "balik-1.webp", size: [407, 494], x: 0.2, h: 0.16, d: -0.2, flat: true, leap: 0.2, every: 5, delay: 0, dir: 1 },
       { src: P + "dalga-3.webp", size: [1100, 222], w: 1.0, h: 0.15, d: -0.17, flat: true, slide: 0.024, speed: 0.65 },
       { src: P + "4-kaya.webp", size: [697, 816], x: -0.34, h: 0.54, d: -0.1 },
       { src: P + "4-cift.webp", size: [713, 990], x: -0.02, h: 0.51, d: 0.06 },
-      { src: P + "4-on.webp", size: [1100, 399], sway: 0.008, w: 1.06, d: 0.22, a: 82, flat: true },
+      { src: P + "4-on.webp", size: [1100, 399], edge: 0.25, sway: 0.008, w: 1.06, d: 0.22, a: 82, flat: true },
     ],
     clouds: [
       { src: P + "bulut-3.webp", size: [692, 284], x: -0.22, y: 0.35, z: -0.29, w: 0.26, from: -1 },

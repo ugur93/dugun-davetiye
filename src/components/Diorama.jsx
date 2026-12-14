@@ -29,26 +29,40 @@ const enqueue = (job) => { const p = queue.then(job); queue = p.catch(() => {});
 // each standing picture as a piece of card: its thickness shows as a darker sliver
 // just under its edges, it is a little shaded toward the fold and lit on top. Made
 // once, at most 800 px wide (it replaces the picture, so no more memory than before).
-function paperCard(img) {
+function paperCard(img, edge = 1) {
   const k = Math.min(1, 800 / img.naturalWidth);
   const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
-  const r = Math.max(1.5, w / 300);
+  const r = Math.max(1.5, (w / 110) * edge); // how thick the card looks (edge: less for lacy pieces)
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
   const g = c.getContext("2d");
-  g.drawImage(img, r * 0.3, r, w, h); // the edge of the card
+  // the card's cut edge: the outline drawn a few times, a little lower each time
+  for (let i = 1; i <= 4; i++) g.drawImage(img, (r * 0.35 * i) / 4, (r * i) / 4, w, h);
   g.globalCompositeOperation = "source-in";
-  g.fillStyle = "#8a7150";
+  const side = g.createLinearGradient(0, 0, 0, h);
+  side.addColorStop(0, "#d9c7a2");
+  side.addColorStop(1, "#8c7350");
+  g.fillStyle = side;
   g.fillRect(0, 0, w, h);
+  // a pale rim where the light catches the top edge
+  g.globalCompositeOperation = "destination-over";
+  g.drawImage(img, -r * 0.15, -r * 0.35, w, h);
   g.globalCompositeOperation = "source-over";
   g.drawImage(img, 0, 0, w, h);
+  // shade toward the fold and the sides, light on top
   g.globalCompositeOperation = "source-atop";
   const gr = g.createLinearGradient(0, h, 0, 0);
-  gr.addColorStop(0, "rgba(55, 32, 12, .26)");
-  gr.addColorStop(0.28, "rgba(55, 32, 12, 0)");
-  gr.addColorStop(0.75, "rgba(255, 246, 225, 0)");
-  gr.addColorStop(1, "rgba(255, 246, 225, .16)");
+  gr.addColorStop(0, "rgba(50, 28, 10, .45)");
+  gr.addColorStop(0.35, "rgba(50, 28, 10, 0)");
+  gr.addColorStop(0.7, "rgba(255, 246, 225, 0)");
+  gr.addColorStop(1, "rgba(255, 246, 225, .22)");
   g.fillStyle = gr;
+  g.fillRect(0, 0, w, h);
+  const sd = g.createLinearGradient(0, 0, w, 0);
+  sd.addColorStop(0, "rgba(255, 246, 225, .10)");
+  sd.addColorStop(0.5, "rgba(0, 0, 0, 0)");
+  sd.addColorStop(1, "rgba(50, 28, 10, .16)"); // the light comes from the left
+  g.fillStyle = sd;
   g.fillRect(0, 0, w, h);
   return c;
 }
@@ -248,7 +262,7 @@ export default function Diorama({ scene, onError }) {
         const flat = l.ground ? 180 : 0;
         const a = (flat + ((l.a ?? 90) - flat) * p) * RAD;
         if (!l.ground && !l.flat && p > 0.02) {
-          ctx.globalAlpha = Math.min(1, p) * 0.2;
+          ctx.globalAlpha = Math.min(1, p) * 0.3;
           paint(l, l.shadow, a, true, p);
           ctx.globalAlpha = 1;
         }
@@ -327,7 +341,7 @@ export default function Diorama({ scene, onError }) {
         layers = layers.map((l, i) => {
           const img = imgs[i];
           if (!img || l.ground) return { ...l, img };
-          return { ...l, img: paperCard(img), shadow: silhouette(img) };
+          return { ...l, img: paperCard(img, l.edge), shadow: silhouette(img) };
         }).filter((l) => l.img);
         birds = birds.map((b, i) => ({ ...b, img: imgs[nl + i] })).filter((b) => b.img);
         clouds = clouds.map((c, i) => ({ ...c, img: imgs[nl + nb + i] })).filter((c) => c.img);
