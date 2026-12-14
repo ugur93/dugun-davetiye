@@ -26,6 +26,33 @@ const loadRetry = (src, tries = 3) =>
 let queue = Promise.resolve();
 const enqueue = (job) => { const p = queue.then(job); queue = p.catch(() => {}); return p; };
 
+// each standing picture as a piece of card: its thickness shows as a darker sliver
+// just under its edges, it is a little shaded toward the fold and lit on top. Made
+// once, at most 800 px wide (it replaces the picture, so no more memory than before).
+function paperCard(img) {
+  const k = Math.min(1, 800 / img.naturalWidth);
+  const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+  const r = Math.max(1.5, w / 300);
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  g.drawImage(img, r * 0.3, r, w, h); // the edge of the card
+  g.globalCompositeOperation = "source-in";
+  g.fillStyle = "#8a7150";
+  g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = "source-over";
+  g.drawImage(img, 0, 0, w, h);
+  g.globalCompositeOperation = "source-atop";
+  const gr = g.createLinearGradient(0, h, 0, 0);
+  gr.addColorStop(0, "rgba(55, 32, 12, .26)");
+  gr.addColorStop(0.28, "rgba(55, 32, 12, 0)");
+  gr.addColorStop(0.75, "rgba(255, 246, 225, 0)");
+  gr.addColorStop(1, "rgba(255, 246, 225, .16)");
+  g.fillStyle = gr;
+  g.fillRect(0, 0, w, h);
+  return c;
+}
+
 const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const easeOutBack = (t) => { const c = 1.5; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
 const easeOut = (t) => 1 - (1 - t) ** 3;
@@ -221,7 +248,7 @@ export default function Diorama({ scene, onError }) {
         const flat = l.ground ? 180 : 0;
         const a = (flat + ((l.a ?? 90) - flat) * p) * RAD;
         if (!l.ground && !l.flat && p > 0.02) {
-          ctx.globalAlpha = Math.min(1, p) * 0.12;
+          ctx.globalAlpha = Math.min(1, p) * 0.2;
           paint(l, l.shadow, a, true, p);
           ctx.globalAlpha = 1;
         }
@@ -297,7 +324,11 @@ export default function Diorama({ scene, onError }) {
         if (dead) return;
         const nl = layers.length, nb = birds.length;
         if (layers.some((l, i) => !imgs[i] && (l.ground || i < 2))) return failed.current();
-        layers = layers.map((l, i) => ({ ...l, img: imgs[i], shadow: l.ground || !imgs[i] ? null : silhouette(imgs[i]) })).filter((l) => l.img);
+        layers = layers.map((l, i) => {
+          const img = imgs[i];
+          if (!img || l.ground) return { ...l, img };
+          return { ...l, img: paperCard(img), shadow: silhouette(img) };
+        }).filter((l) => l.img);
         birds = birds.map((b, i) => ({ ...b, img: imgs[nl + i] })).filter((b) => b.img);
         clouds = clouds.map((c, i) => ({ ...c, img: imgs[nl + nb + i] })).filter((c) => c.img);
         ready = true;

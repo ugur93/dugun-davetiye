@@ -277,3 +277,9 @@ The lily card shows the printed card's text (`cardNames`, `cardDate`, `cardVenue
 `families` in `src/content.js`). Pop-up pictures are fetched scene by scene and tried
 again if the connection drops one; a missing plant, bird or cloud is left out instead
 of the whole scene falling back to the flat picture.
+
+## 13. Paper look (on /yeni/)
+
+Each standing pop-up picture is drawn as a piece of card: a darker sliver under its
+edges for the card's thickness, a little shade toward the fold, light on top, and a
+deeper shadow on the page.
