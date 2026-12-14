@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import CoverPlate from "./CoverPlate.jsx";
+import { useEffect, useRef, useState } from "react";
 import { PageFlip } from "page-flip";
 import { WEDDING } from "../content.js";
 import { coverCreak, pageFlip, unlockSfx } from "../sound.js";
@@ -10,6 +11,7 @@ const spreadToIndex = (s) => (s ? 2 * s - 1 : 0);
 
 function Cover() {
   const t = useTx();
+  const tagline = t("Bir varmış, bir yokmuş…", "Det var en gang …"); // on the picture's ribbon, if it has one
   return (
     <div className="cover-front">
       <div className="emboss" />
@@ -20,11 +22,15 @@ function Cover() {
         </svg>
         <h1>{WEDDING.bride}<em>&amp;</em>{WEDDING.groom}</h1>
         {WEDDING.cover && (
-          <div className="plate">
-            <img src={import.meta.env.BASE_URL + WEDDING.cover} alt="" draggable="false" />
+          <div className={`plate${WEDDING.coverBanner ? " banner" : ""}`}>
+            {WEDDING.coverBanner ? (
+              <CoverPlate src={import.meta.env.BASE_URL + WEDDING.cover} ratio={WEDDING.coverBanner.ratio} ribbon={WEDDING.coverBanner} text={tagline} />
+            ) : (
+              <img src={import.meta.env.BASE_URL + WEDDING.cover} alt="" draggable="false" />
+            )}
           </div>
         )}
-        <p>{t("Bir varmış, bir yokmuş…", "Det var en gang …")}</p>
+        {!WEDDING.coverBanner && <p>{tagline}</p>}
         <svg className="orn" viewBox="0 0 120 16" fill="none" stroke="currentColor" strokeWidth="1.2" style={{ marginTop: "2cqw" }}>
           <path d="M2 8c20 0 28-6 40-6s14 6 18 6 6-6 18-6 20 6 40 6" />
         </svg>
@@ -48,7 +54,13 @@ function BackCover() {
  * or turned via the `spread` prop (0 = closed, 1..SPREADS = open spread).
  * A short tap opens the cover, or zooms the tapped page when open.
  */
-export default function Book({ pages, spread, zoomed, fast, onOpen, onZoom, onTap, onSwipe, onFlip }) {
+export default function Book({ pages, spread, zoomed, fast, active = [], onOpen, onZoom, onTap, onSwipe, onFlip }) {
+  // pop-up figures stand up on the pages being read and lie flat while a page turns
+  const [flipping, setFlipping] = useState(false);
+  // pop-up scenes stand on the pages being read (pop-on) and stay as they are on the
+  // pages before them and on the other half of the open spread, so zooming in on one
+  // page doesn't fold its neighbour (pop-keep); turning back folds the pages you leave
+  const lastActive = active.length ? Math.max(...active) | 1 : -1;
   const spreads = pages.length / 2;
   const indexToSpread = (i) => (i === 0 ? 0 : Math.min(Math.ceil(i / 2), spreads));
   const host = useRef(null);
@@ -82,7 +94,7 @@ export default function Book({ pages, spread, zoomed, fast, onOpen, onZoom, onTa
       usePortrait: false,
       drawShadow: true,
       maxShadowOpacity: 0.55,
-      flippingTime: 1100,
+      flippingTime: 800,
       disableFlipByClick: true, // taps open the zoom instead
       mobileScrollSupport: false,
       showPageCorners: true,
@@ -90,6 +102,7 @@ export default function Book({ pages, spread, zoomed, fast, onOpen, onZoom, onTa
     });
     book.loadFromHTML(host.current.querySelectorAll(".pf-page"));
     book.on("changeState", (e) => {
+      setFlipping(e.data !== "read");
       if (e.data !== "flipping") return;
       book.getCurrentPageIndex() === 0 ? coverCreak() : pageFlip();
     });
@@ -100,7 +113,7 @@ export default function Book({ pages, spread, zoomed, fast, onOpen, onZoom, onTa
   // Quicker page turns while rolling through several spreads.
   useEffect(() => {
     const settings = pf.current?.getSettings();
-    if (settings) settings.flippingTime = fast ? 450 : 1100;
+    if (settings) settings.flippingTime = fast ? 350 : 800;
   }, [fast]);
 
   // Route changes (buttons, keys, back button) turn the pages.
@@ -142,7 +155,7 @@ export default function Book({ pages, spread, zoomed, fast, onOpen, onZoom, onTa
         <div className="pf-page" data-density="hard"><Cover /></div>
         {pages.map((Content, i) => (
           <div className="pf-page" key={i}>
-            <div className={`page ${i % 2 ? "right" : "left"}`}><Content /></div>
+            <div className={`page ${i % 2 ? "right" : "left"}${!flipping && active.includes(i) ? " pop-on" : ""}${i <= lastActive ? " pop-keep" : ""}`}><Content /></div>
           </div>
         ))}
         <div className="pf-page" data-density="hard"><BackCover /></div>

@@ -170,18 +170,28 @@ export default function Envelope({ show, ready, name, sen, plural, onTurn, onPro
   return (
     <div className={`place-scene ${stage}${mode === "drag" ? " dragging" : ""}${show ? "" : " hide"}`}>
       <div className="place-wrap">
-        <div className="place-card" onClick={() => (stage === "closed" ? turn(true) : stage === "turned" && proceed(true))}>
+        <div
+          className={`place-card${WEDDING.card ? " paper" : ""}`}
+          style={WEDDING.card ? { "--card": `url(${import.meta.env.BASE_URL}${WEDDING.card})` } : undefined}
+          onClick={() => (stage === "closed" ? turn(true) : stage === "turned" && proceed(true))}>
           <div className="pc-body" aria-hidden={!open} style={mode === "drag" || mode === "held" ? { opacity: p, filter: `blur(${(1 - p) * 4}px)`, transition: "none" } : undefined}>
-            <h2>{WEDDING.bride}<em>&amp;</em>{WEDDING.groom}</h2>
+            {/* as on the printed card: invited, the couple, both families, date, place */}
+            {name && <p className={"pc-greet" + (name.length > 14 ? " long" : "")}>{t("Sevgili", "Kjære")} {name},</p>}
+            <p className="pc-title">{invited}</p>
+            <h2>{WEDDING.cardNames}</h2>
+            {WEDDING.families && (
+              <div className="pc-families">
+                {WEDDING.families.map((f) => (
+                  <p key={f.surname}>{f.parents}<br />{f.surname.charAt(0) + f.surname.slice(1).toLocaleLowerCase("tr")}</p>
+                ))}
+              </div>
+            )}
             <svg className="pc-orn" viewBox="0 0 120 12" aria-hidden="true">
               <path d="M4 6h44M72 6h44" stroke="#8a5a6e" strokeWidth=".8" />
               <path d="M48 6c4-5 8-5 12 0 4 5 8 5 12 0-4-5-8-5-12 0-4 5-8 5-12 0z" fill="none" stroke="#8a5a6e" strokeWidth=".9" />
             </svg>
-            <p className="pc-title">{invited}</p>
-            {name
-              ? <p className="pc-text">{t("Sevgili", "Kjære")} {name},<br />{t(sen ? "bu masalda seni de görmek istiyoruz." : "bu masalda sizi de görmek istiyoruz.", plural ? "vi vil så gjerne ha dere med i eventyret." : "vi vil så gjerne ha deg med i eventyret.")}</p>
-              : <p className="pc-text">{t("Bu güzel günde sizi de aramızda görmek istiyoruz.", "Vi vil så gjerne ha dere med på den store dagen.")}</p>}
-            <p className="pc-date">{pick(WEDDING, "dateText", l)} · {WEDDING.city}</p>
+            <p className="pc-date">{pick(WEDDING, "cardDate", l)}</p>
+            <p className="pc-venue">{WEDDING.cardVenue[0]}<br />{WEDDING.cardVenue[1]}</p>
           </div>
         </div>
         <button

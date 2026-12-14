@@ -38,8 +38,7 @@ Style line to put at the start of **every** prompt:
 All five scenes have their layers.
 
 
-How they behave on `/yeni3d/`: the scenes stay flat in the two-page view the book
-opens on; a scene stands up, layer by layer, once the book zooms in on its
+How they behave on `/yeni3d/`: a scene stands up, layer by layer, when you reach its
 page and stays up while you read on; turning back past it folds it flat again. On a
 phone, tilting it moves the view over the layers (it asks for motion access on iPhone).
 
@@ -132,8 +131,6 @@ Attach the current `public/resimler/kapak.jpg` (layout) and `art/popup/4-cift.we
 
 ## 6. The round invitation card (under the lily)
 
-Done: the painted card is used on `/yeni3d/` (`art/kart.jpg`).
-
 The first thing guests see: a round card with the lily pinned to its top. Today it is a
 plain lilac circle drawn by the site; a painted paper card makes it feel real. The site
 writes the names, the invitation line and the date on it, so the **middle must stay empty
@@ -153,9 +150,6 @@ Square, **2048 × 2048**, on a **plain pure-white background** (I'll cut it out)
 
 Optional: the same card in the storybook style instead (to match the book): warm cream
 parchment, fine dark-brown ink ring, tulip vines along the bottom.
-
-Note: `/yeni3d/` has no wish pages and no message/attendance button; the book ends on the
-invitation page.
 
 ## 7. WhatsApp link preview
 

@@ -1,24 +1,18 @@
-// Who is reading the invitation, from their personal link (…/?d=k7m2).
-// The code is remembered for the visit so it survives page changes.
+// Who is reading the invitation: only ever from the link that was opened, never
+// stored on the phone (open the plain link and nobody is greeted).
+//   …/?d=k7m2                    an invite in the Google Sheet (name, sen/siz, family)
+//   …/?misafir=Ayşe%20Teyze      just a name, greeted on the lily card and the invitation
+//     &sen                        Turkish "sen" instead of "siz"
+//     &aile                       a family or couple (Norwegian "dere" instead of "du")
+// Make one at …/?link (a small form).
 import { useSyncExternalStore } from "react";
 import { apiEnabled, apiGet } from "./api.js";
 import { WEDDING } from "./content.js";
 
-const KEY = "davet-kodu";
-
-// Answers sent from the general link get their own code; it is kept on the
-// device so the visitor sees (and can change) their answer when they come back.
-const OPEN_KEY = "genel-yanit-kodu";
-
-function readCode() {
-  const fromUrl = new URLSearchParams(location.search).get("d");
-  try {
-    if (fromUrl) sessionStorage.setItem(KEY, fromUrl);
-    return fromUrl || sessionStorage.getItem(KEY) || localStorage.getItem(OPEN_KEY) || "";
-  } catch {
-    return fromUrl || "";
-  }
-}
+const params = new URLSearchParams(location.search);
+const readCode = () => params.get("d") || "";
+const linkSen = params.has("sen");
+const linkFamily = params.has("aile");
 
 let state = { code: readCode(), info: null, loading: false };
 const listeners = new Set();
@@ -43,7 +37,6 @@ export const refreshGuest = loadGuest;
 
 export function adoptCode(code) {
   if (!code) return;
-  try { localStorage.setItem(OPEN_KEY, code); } catch {}
   set({ code });
   return loadGuest();
 }
@@ -59,7 +52,7 @@ export function useGuest() {
 export const greetingName = (s) => s.info?.isim || WEDDING.guest;
 
 // "sen" for personal invites, "siz" for families (can be overridden per invite).
-export const isSen = (s) => s.info?.hitap === "sen";
+export const isSen = (s) => (s.info ? s.info.hitap === "sen" : linkSen);
 
 // Norwegian: "dere" for families and for the general link, "du" for one person.
-export const isPlural = (s) => (s.info ? s.info.tur === "aile" : true);
+export const isPlural = (s) => (s.info ? s.info.tur === "aile" : !WEDDING.guest || linkFamily);
