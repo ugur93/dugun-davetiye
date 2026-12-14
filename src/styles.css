@@ -156,9 +156,24 @@ main {
 .scene img, .scene video { filter: sepia(.15) saturate(.9); }
 .page.left { border-radius: 10px 3px 3px 10px; }
 .page.right { border-radius: 3px 10px 10px 3px; }
-.book .page::after { content: ""; position: absolute; top: 0; bottom: 0; width: 7cqw; pointer-events: none; z-index: 4; }
-.book .page.left::after { right: 0; background: linear-gradient(to left, rgba(70, 40, 10, .35), transparent); }
-.book .page.right::after { left: 0; background: linear-gradient(to right, rgba(70, 40, 10, .35), transparent); }
+/* like a real open book: a deep crease at the spine, the page curving up out of it
+   (a light band where it catches the light, then flat), turning down a little at the
+   outer edge, where the edges of the pages below show as fine lines */
+.book .page::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4; border-radius: inherit; --g: to right; --spine: 0%; }
+.book .page.left::after { --g: to left; --spine: 100%; }
+.book .page.left::after, .book .page.right::after {
+  background:
+    linear-gradient(var(--g),
+      rgba(25, 12, 2, .85) 0, rgba(35, 18, 4, .6) 1.2%, rgba(50, 28, 8, .38) 4%,
+      rgba(60, 34, 10, .2) 8%, rgba(70, 40, 10, .06) 12%, rgba(255, 244, 218, .3) 15.5%,
+      rgba(255, 244, 218, 0) 24%, transparent 72%, rgba(70, 40, 10, .12) 88%, rgba(55, 30, 8, .32) 100%),
+    radial-gradient(ellipse 30% 55% at var(--spine) 0%, rgba(50, 28, 8, .28), transparent),
+    radial-gradient(ellipse 30% 55% at var(--spine) 100%, rgba(50, 28, 8, .28), transparent),
+    linear-gradient(rgba(70, 40, 10, .12), transparent 7%, transparent 93%, rgba(70, 40, 10, .16)),
+    var(--edges) no-repeat;
+}
+.book .page.right::after { --edges: repeating-linear-gradient(to right, rgba(255, 246, 225, .55) 0 .28cqw, rgba(120, 82, 36, .32) .28cqw .42cqw) right / 2.6cqw 100%; }
+.book .page.left::after { --edges: repeating-linear-gradient(to left, rgba(255, 246, 225, .55) 0 .28cqw, rgba(120, 82, 36, .32) .28cqw .42cqw) left / 2.6cqw 100%; }
 .red { color: #9b4456; }
 .blue { color: #4b5d72; }
 
