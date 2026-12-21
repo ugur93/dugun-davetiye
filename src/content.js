@@ -26,11 +26,12 @@ export const WEDDING = {
   backgroundVideo: null,
   // Açılış: kart karanlıkta, sonra kamera şömineli odadan masaya yaklaşır. Resimler
   // public/resimler/ içine konunca kullanılır; yoksa masa fotoğrafı ve çizilmiş ateş ışığı.
-  // focus: masanın (kitabın) resimdeki yeri %, zoom: ne kadar yaklaşılacağı,
+  // focus: kitabın ortası (resimde %), zoom: ne kadar yaklaşılacağı, book: masada duran
+  // kapalı kitap (tools/book_on_table.py çizer; kapak değişirse yeniden çalıştırın),
   // fire.box: ateşin resimdeki yeri % [sol, üst, genişlik, yükseklik]
   room: {
-    wide: { src: "resimler/oda.jpg", ar: 16 / 9, zoom: 1.7, focus: [50, 74], fire: { video: "resimler/somine.mp4", box: [38.4, 21.2, 24, 24] } },
-    tall: { src: "resimler/oda-dikey.jpg", ar: 9 / 16, zoom: 1.5, focus: [50, 74], fire: { video: "resimler/somine.mp4", box: [29.6, 28.9, 42.7, 13.5] } },
+    wide: { src: "resimler/oda.jpg", ar: 16 / 9, zoom: 2.1, focus: [49.9, 64.8], book: { src: "resimler/kitap-masada.webp", box: [36.0, 50.76, 25.4, 39.11], corners: [[43.7, 50.78], [58.54, 52.29], [58.96, 79.55], [38.48, 76.65]] }, fire: { video: "resimler/somine.mp4", box: [38.4, 21.2, 24, 24] } },
+    tall: { src: "resimler/oda-dikey.jpg", ar: 9 / 16, zoom: 2.2, focus: [49.8, 67.1], book: { src: "resimler/kitap-masada-dikey.webp", box: [20.09, 54.95, 54.13, 32.45], corners: [[36.87, 54.96], [67.72, 56.24], [69.19, 79.98], [25.3, 77.38]] }, fire: { video: "resimler/somine.mp4", box: [29.6, 28.9, 42.7, 13.5] } },
   },
   event: "Düğün gecemizde", // davetiye sayfasındaki süslü başlık
   siteUrl: "https://ugur93.github.io/dugun-davetiye/",

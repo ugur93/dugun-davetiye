@@ -6,6 +6,7 @@ import { greetingName, isPlural, isSen, useGuest } from "./guest.js";
 import Envelope from "./components/Envelope.jsx";
 import Background, { bgReady } from "./components/Background.jsx";
 import { WEDDING } from "./content.js";
+import { overPaintedBook } from "./room.js";
 import { useTilt } from "./tilt.js";
 import { setSfxMuted, unlockSfx } from "./sound.js";
 import { pick, setLang, useLang, useTx } from "./i18n.js";
@@ -48,6 +49,8 @@ export default function Invitation() {
   const [zoomFit, setZoomFit] = useState({ s: 2, dy: 0, pw: 0, ph: 0, cy: 0 });
   const pendingSide = useRef(null);
   const focusRef = useRef(null);
+  const stageRef = useRef(null);
+  const [lie, setLie] = useState(null); // the closed book lying on the table of the room picture
   // Story mode: the book zooms in on one page at a time and turns by itself.
   const [auto, setAuto] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -138,7 +141,7 @@ export default function Invitation() {
     }, delay);
   };
   useEffect(() => {
-    if (phase === "book" && spread > 0) startStory(spread === 1 ? 2600 : 900);
+    if (phase === "book" && spread > 0) startStory(spread === 1 ? 3700 : 900);
   }, [phase, spread > 0]);
   useEffect(() => {
     if (!coach) return;
@@ -197,10 +200,13 @@ export default function Invitation() {
     if (opening || phase !== "names") return;
     if (byTap) { unlockSfx(); startMusic(); }
     setOpening(true);
-    // the card goes with a warm flare, the room lights up and the camera glides in
-    // onto the table; the book is there, and its cover opens
-    setTimeout(() => setPhase("book"), 3000);
-    setTimeout(() => { go(1); setOpening(false); }, 3000 + 2800);
+    // the card goes with a warm flare and the camera glides to the book on the table;
+    // seen from above, the real book is in its place, opens and its pages run through
+    setTimeout(() => {
+      setLie(overPaintedBook(stageRef.current));
+      requestAnimationFrame(() => requestAnimationFrame(() => setPhase("book")));
+    }, 4150);
+    setTimeout(() => { go(1); setOpening(false); }, 4150 + 1650);
   };
   // Turn the pages one by one (quickly) until `target` is open.
   const rollTo = (target) => {
@@ -318,7 +324,7 @@ export default function Invitation() {
 
   return (
     <>
-      <Background stage={phase === "names" && !opening ? "card" : "room"} />
+      <Background stage={phase === "book" ? "table" : opening ? "room" : "card"} />
 
       <Envelope
         show={phase === "names"}
@@ -365,7 +371,7 @@ export default function Invitation() {
       </div>
 
       <main>
-        <div className={`stage${phase === "book" ? " show" : ""}`}>
+        <div ref={stageRef} className={`stage${phase === "book" ? " show" : ""}`} style={lie ? { "--lie": lie } : undefined}>
           <div
             ref={focusRef}
             className="focus"

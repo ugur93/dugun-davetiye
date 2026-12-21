@@ -956,17 +956,19 @@ html[lang="nb"] .place-card.paper .pc-title { font-size: 3.3cqw; letter-spacing:
 .linkmaker button { font: inherit; padding: .5rem 1.4rem; border: 0; border-radius: 999px; background: #7a3a58; color: #fff; cursor: pointer; }
 .linkmaker a { color: #7a3a58; }
 
-/* ---------- the opening: dark card, a warm flare, the camera glides onto the table ---------- */
-/* the room picture, as large as needed to cover the screen; things on it (the fire) are
-   placed in % of the picture */
+/* ---------- the opening: the room, the camera glides to the book on the table ---------- */
+/* the room picture, as large as needed to cover the screen; things on it (the fire,
+   the book) are placed in % of the picture */
 .scenery {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%;
   width: max(100vw, calc(100vh * var(--ar))); aspect-ratio: var(--ar);
-  background: center / 100% 100% no-repeat;
-  transform-origin: var(--fx) var(--fy); transform: scale(var(--zoom));
-  transition: transform 4.2s cubic-bezier(.45, .05, .2, 1) .9s;
+  background: center / 100% 100% no-repeat; will-change: transform;
+  transform-origin: var(--fx) var(--fy); transform: translate(var(--mx), var(--my)) scale(var(--zoom));
+  transition: transform 3.6s cubic-bezier(.45, .05, .25, 1) .5s;
 }
-.scenery.st-card { transform: scale(1); transition: none; }
+.st-card .scenery { transform: none; transition: none; }
+.st-table .scenery { opacity: 0; transition: transform 3.6s cubic-bezier(.45, .05, .25, 1) .5s, opacity .8s ease .35s; }
+.book-prop { position: absolute; display: block; }
 .fire-video {
   position: absolute; object-fit: cover; opacity: 0; transition: opacity 1.2s ease;
   /* its edges melt into the fireplace */
@@ -976,31 +978,64 @@ html[lang="nb"] .place-card.paper .pc-title { font-size: 3.3cqw; letter-spacing:
   mask-composite: intersect;
 }
 .fire-video.on { opacity: 1; }
-/* without the room picture: the glow of a fire burning behind, off the top of the picture */
 .fireglow {
-  position: absolute; left: 10%; right: 10%; top: -30%; height: 75%;
+  position: absolute; left: 0; right: 0; top: -35%; height: 80%;
   background: radial-gradient(ellipse 50% 50% at 50% 30%, rgba(255, 150, 60, .5), rgba(255, 110, 30, .18) 45%, transparent 72%);
   mix-blend-mode: screen; animation: fireFlicker 3.2s ease-in-out infinite alternate;
 }
 @keyframes fireFlicker {
-  0% { opacity: .75; transform: scale(1); } 17% { opacity: .95; } 31% { opacity: .7; transform: scale(1.04, .98); }
-  52% { opacity: 1; } 68% { opacity: .78; transform: scale(.98, 1.03); } 83% { opacity: .92; } 100% { opacity: .82; transform: scale(1.02); }
+  0% { opacity: .75; } 17% { opacity: .95; } 31% { opacity: .7; } 52% { opacity: 1; } 68% { opacity: .78; } 83% { opacity: .92; } 100% { opacity: .82; }
 }
-/* the dark around the card; it lifts when the card is put away */
+/* the table from straight above, under the room picture: seen when that fades */
+.tabletop { position: absolute; inset: 0; z-index: -1; background: center / cover no-repeat; transition: transform 2s ease-out; }
+.st-card .tabletop, .st-room .tabletop { transform: scale(1.12); }
+/* the room is a little dimmed while the card is read */
 .veil {
-  position: absolute; inset: 0; z-index: 2;
-  background: radial-gradient(ellipse 70% 60% at 50% 45%, #2a1709 0%, #150b05 55%, #080402 100%);
-  opacity: 0; transition: opacity 1.8s ease .35s;
+  position: absolute; inset: 0; z-index: 2; opacity: 0; transition: opacity 1s ease;
+  background: radial-gradient(ellipse 75% 60% at 50% 48%, rgba(40, 20, 8, .5), rgba(30, 14, 5, .28) 70%, rgba(20, 9, 3, .42));
 }
-.room.st-card .veil { opacity: 1; transition: none; }
-/* a warm flare, like a candle flaring up, as the card goes */
+.st-card .veil { opacity: 1; }
+/* a warm flare as the card goes */
 .flare {
   position: absolute; inset: -20%; z-index: 3; opacity: 0;
-  background: radial-gradient(circle at 50% 45%, rgba(255, 226, 160, .85), rgba(255, 190, 100, .35) 25%, transparent 55%);
+  background: radial-gradient(circle at 50% 45%, rgba(255, 226, 160, .7), rgba(255, 190, 100, .28) 25%, transparent 55%);
 }
-.room.entering .flare { animation: flare 1.3s ease-out; }
+.st-room .flare { animation: flare 1.1s ease-out; }
 @keyframes flare { 0% { opacity: 0; transform: scale(.6); } 22% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
+/* the real book appears exactly over the painted one (room.js), then the room fades as
+   the view turns to straight above */
+.stage { transform: var(--lie, translateY(30px)); transition: none; }
+.stage.show { transition: opacity .25s linear, transform 1.5s cubic-bezier(.45, 0, .2, 1) .25s; }
+/* the pages have no words yet while the others run through over them */
+.book.blank .page > * { opacity: 0; }
+
+/* the pages running through as the cover opens (Book.jsx) */
+.riffle { position: absolute; inset: 0 0 0 50%; transform-style: preserve-3d; pointer-events: none; z-index: 5; }
+.riffle i {
+  --front: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400' preserveAspectRatio='none'%3E%3Cg font-family='Georgia%2Cserif' font-size='11' fill='%233f2c20'%3E%3Ctext x='150' y='62' text-anchor='middle' font-size='19' font-style='italic' fill='%239b4456'%3EG%C3%BCl bah%C3%A7esi%3C/text%3E%3Cpath d='M44 86h32v34h-32z' fill='%239b4456' fill-opacity='.2' stroke='%23b08a45' stroke-width='1.5'/%3E%3Ctext x='60' y='112' text-anchor='middle' font-size='26' fill='%239b4456'%3EB%3C/text%3E%3Ctext x='84' y='100' textLength='172'%3EBir zamanlar uzak bir diyarda%2C%3C/text%3E%3Ctext x='84' y='118' textLength='172'%3Edenizin k%C4%B1y%C4%B1s%C4%B1nda k%C3%BC%C3%A7%C3%BCk bir ev%3C/text%3E%3Ctext x='84' y='136' textLength='172'%3Evarm%C4%B1%C5%9F. R%C3%BCzg%C3%A2r her ak%C5%9Fam%3C/text%3E%3Ctext x='44' y='154' textLength='212'%3E%C3%A7i%C3%A7eklerin kokusunu getirir%2C ku%C5%9Flar%3C/text%3E%3Ctext x='44' y='172' textLength='212'%3Epencerenin %C3%B6n%C3%BCnde %C5%9Fark%C4%B1 s%C3%B6ylermi%C5%9F. G%C3%BCnler%3C/text%3E%3Ctext x='44' y='190' textLength='212'%3Eg%C3%BCnleri%2C mevsimler mevsimleri kovalam%C4%B1%C5%9F%3B%3C/text%3E%3Ctext x='44' y='208' textLength='212'%3Ey%C4%B1ld%C4%B1zlar g%C3%B6ky%C3%BCz%C3%BCnde birer birer yanm%C4%B1%C5%9F.%3C/text%3E%3Ctext x='44' y='226' textLength='212'%3EAy %C4%B1%C5%9F%C4%B1%C4%9F%C4%B1 yolu ayd%C4%B1nlatm%C4%B1%C5%9F%2C dalgalar%3C/text%3E%3Ctext x='44' y='244' textLength='212'%3Ek%C4%B1y%C4%B1ya usulca vurmu%C5%9F. Da%C4%9Flar%C4%B1n ard%C4%B1ndan%3C/text%3E%3Ctext x='44' y='262' textLength='212'%3Egelen bir haber b%C3%BCt%C3%BCn kasabay%C4%B1%3C/text%3E%3Ctext x='44' y='280' textLength='212'%3Esevindirmi%C5%9F. Bah%C3%A7elerde g%C3%BCller a%C3%A7m%C4%B1%C5%9F%2C%3C/text%3E%3Ctext x='44' y='298' textLength='212'%3Emeydanda %C3%A7alg%C4%B1lar %C3%A7al%C4%B1nm%C4%B1%C5%9F. Herkes en%3C/text%3E%3Ctext x='44' y='316' textLength='212'%3Eg%C3%BCzel giysilerini giymi%C5%9F%2C sofralar%3C/text%3E%3Ctext x='44' y='334' textLength='212'%3Ekurulmu%C5%9F%2C mumlar yak%C4%B1lm%C4%B1%C5%9F. Eski bir masal%3C/text%3E%3Ctext x='44' y='352' textLength='212'%3Ekitab%C4%B1n%C4%B1n sayfalar%C4%B1 yava%C5%9F yava%C5%9F %C3%A7evrilmi%C5%9F%3C/text%3E%3Cpath d='M90 34q15-12 30 0t30 0t30 0t30 0' stroke='%236f8a6a' stroke-width='2' fill='none'/%3E%3C/g%3E%3C/svg%3E");
+  --back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400' preserveAspectRatio='none'%3E%3Cg font-family='Georgia%2Cserif' font-size='11' fill='%233f2c20'%3E%3Ctext x='150' y='62' text-anchor='middle' font-size='19' font-style='italic' fill='%239b4456'%3EY%C4%B1ld%C4%B1zl%C4%B1 gece%3C/text%3E%3Cpath d='M44 86h32v34h-32z' fill='%239b4456' fill-opacity='.2' stroke='%23b08a45' stroke-width='1.5'/%3E%3Ctext x='60' y='112' text-anchor='middle' font-size='26' fill='%239b4456'%3EB%3C/text%3E%3Ctext x='84' y='100' textLength='172'%3EBir zamanlar uzak bir diyarda%2C%3C/text%3E%3Ctext x='84' y='118' textLength='172'%3Edenizin k%C4%B1y%C4%B1s%C4%B1nda k%C3%BC%C3%A7%C3%BCk bir ev%3C/text%3E%3Ctext x='84' y='136' textLength='172'%3Evarm%C4%B1%C5%9F. R%C3%BCzg%C3%A2r her ak%C5%9Fam%3C/text%3E%3Ctext x='44' y='154' textLength='212'%3E%C3%A7i%C3%A7eklerin kokusunu getirir%2C ku%C5%9Flar%3C/text%3E%3Ctext x='44' y='172' textLength='212'%3Epencerenin %C3%B6n%C3%BCnde %C5%9Fark%C4%B1 s%C3%B6ylermi%C5%9F. G%C3%BCnler%3C/text%3E%3Ctext x='44' y='190' textLength='212'%3Eg%C3%BCnleri%2C mevsimler mevsimleri kovalam%C4%B1%C5%9F%3B%3C/text%3E%3Ctext x='44' y='208' textLength='212'%3Ey%C4%B1ld%C4%B1zlar g%C3%B6ky%C3%BCz%C3%BCnde birer birer yanm%C4%B1%C5%9F.%3C/text%3E%3Ctext x='44' y='226' textLength='212'%3EAy %C4%B1%C5%9F%C4%B1%C4%9F%C4%B1 yolu ayd%C4%B1nlatm%C4%B1%C5%9F%2C dalgalar%3C/text%3E%3Ctext x='44' y='244' textLength='212'%3Ek%C4%B1y%C4%B1ya usulca vurmu%C5%9F. Da%C4%9Flar%C4%B1n ard%C4%B1ndan%3C/text%3E%3Ctext x='44' y='262' textLength='212'%3Egelen bir haber b%C3%BCt%C3%BCn kasabay%C4%B1%3C/text%3E%3Ctext x='44' y='280' textLength='212'%3Esevindirmi%C5%9F. Bah%C3%A7elerde g%C3%BCller a%C3%A7m%C4%B1%C5%9F%2C%3C/text%3E%3Ctext x='44' y='298' textLength='212'%3Emeydanda %C3%A7alg%C4%B1lar %C3%A7al%C4%B1nm%C4%B1%C5%9F. Herkes en%3C/text%3E%3Ctext x='44' y='316' textLength='212'%3Eg%C3%BCzel giysilerini giymi%C5%9F%2C sofralar%3C/text%3E%3Ctext x='44' y='334' textLength='212'%3Ekurulmu%C5%9F%2C mumlar yak%C4%B1lm%C4%B1%C5%9F. Eski bir masal%3C/text%3E%3Ctext x='44' y='352' textLength='212'%3Ekitab%C4%B1n%C4%B1n sayfalar%C4%B1 yava%C5%9F yava%C5%9F %C3%A7evrilmi%C5%9F%3C/text%3E%3Cpath d='M90 34q15-12 30 0t30 0t30 0t30 0' stroke='%236f8a6a' stroke-width='2' fill='none'/%3E%3C/g%3E%3C/svg%3E");
+  --edge: linear-gradient(to right, rgba(50, 28, 8, .4), transparent 14%, transparent 80%, rgba(60, 34, 10, .2));
+  --leaf: var(--paper, linear-gradient(#f3e4bf, #e6cf9f));
+  position: absolute; inset: .4% .6% .4% 0; transform-origin: 0 50%; transform-style: preserve-3d;
+  animation: leaf .62s cubic-bezier(.4, .1, .5, 1) var(--d) both;
+}
+/* its two sides (no opacity or filter on the leaf itself: that would flatten it) */
+.riffle i::before, .riffle i::after {
+  content: ""; position: absolute; inset: 0; border-radius: 3px 10px 10px 3px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: var(--edge), var(--front), var(--leaf);
+  background-size: 100% 100%, 100% 100%, 200% 100%; background-position: right center;
+}
+.riffle i::after { background-image: var(--edge), var(--back), var(--leaf); transform: rotateY(180deg); border-radius: 10px 3px 3px 10px; background-position: left center; --edge: linear-gradient(to left, rgba(50, 28, 8, .4), transparent 14%, transparent 80%, rgba(60, 34, 10, .2)); }
+.riffle i:last-child { --back: none; } /* the first page's words appear on it */
+.riffle i:last-child::after { animation: leafGone .35s ease calc(var(--d) + .5s) both; }
+@keyframes leafGone { to { opacity: 0; } }
+@keyframes leaf {
+  0% { visibility: hidden; transform: translateZ(2px) rotateY(0); }
+  1% { visibility: visible; }
+  100% { visibility: visible; transform: translateZ(2px) rotateY(-179deg); }
+}
 @media (prefers-reduced-motion: reduce) {
   .scenery { transition: none; }
-  .fireglow, .room.entering .flare { animation: none; }
+  .fireglow, .st-room .flare { animation: none; }
+  .riffle { display: none; }
 }

@@ -9,6 +9,8 @@ import { useTx } from "../i18n.js";
 // shows pages 2n-1 (left) and 2n (right); the last index is the back cover.
 const spreadToIndex = (s) => (s ? 2 * s - 1 : 0);
 
+const LEAVES = 10; // pages that run through when the book opens
+
 function Cover() {
   const t = useTx();
   const tagline = t("Bir varmış, bir yokmuş…", "Det var en gang …"); // on the picture's ribbon, if it has one
@@ -110,6 +112,21 @@ export default function Book({ pages, spread, zoomed, fast, active = [], onOpen,
     pf.current = book;
   }, []);
 
+  // As the cover opens, a handful of leaves run through before the first page lies open.
+  const [riffle, setRiffle] = useState(false);
+  const [blank, setBlank] = useState(false);
+  const wasSpread = useRef(spread);
+  useEffect(() => {
+    const from = wasSpread.current;
+    wasSpread.current = spread;
+    if (from !== 0 || spread !== 1) return;
+    setRiffle(true);
+    setBlank(true);
+    const timers = [750, 1100, 1450, 1800].map((ms) => setTimeout(pageFlip, ms));
+    timers.push(setTimeout(() => setBlank(false), 1700), setTimeout(() => setRiffle(false), 3000));
+    return () => { timers.forEach(clearTimeout); setRiffle(false); setBlank(false); };
+  }, [spread]);
+
   // Quicker page turns while rolling through several spreads.
   useEffect(() => {
     const settings = pf.current?.getSettings();
@@ -149,7 +166,7 @@ export default function Book({ pages, spread, zoomed, fast, active = [], onOpen,
   };
 
   return (
-    <div className={`book${spread ? " open" : ""}`} ref={root}>
+    <div className={`book${spread ? " open" : ""}${blank ? " blank" : ""}`} ref={root}>
       <div className="shadow" />
       <div className="flip-host" ref={host} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
         <div className="pf-page" data-density="hard"><Cover /></div>
@@ -160,6 +177,11 @@ export default function Book({ pages, spread, zoomed, fast, active = [], onOpen,
         ))}
         <div className="pf-page" data-density="hard"><BackCover /></div>
       </div>
+      {riffle && (
+        <div className="riffle" aria-hidden="true">
+          {Array.from({ length: LEAVES }, (_, i) => <i key={i} style={{ "--d": `${0.6 + i * 0.15}s`, zIndex: LEAVES - i }} />)}
+        </div>
+      )}
     </div>
   );
 }
