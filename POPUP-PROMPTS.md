@@ -283,3 +283,32 @@ of the whole scene falling back to the flat picture.
 Each standing pop-up picture is drawn as a piece of card: a darker sliver under its
 edges for the card's thickness, a little shade toward the fold, light on top, and a
 deeper shadow on the page.
+
+## 14. Opening: the room with a fireplace (on /yeni/)
+
+The lily card now opens on a dark background; when it is put away a warm glow flares,
+the room lights up and the view glides in onto the table where the book lies. Until
+the pictures below exist the table photo is used, with a fire's glow drawn at the top.
+
+Put the files in `public/resimler/` with these names; then the place of the table
+and of the fire in the picture are set in `src/content.js` (`room`).
+
+**a. Room, landscape (`oda.jpg`, 16:9, about 2400×1350):**
+> A cosy old room at night, seen from a little above, in warm candle and firelight.
+> In the background in the middle, a stone fireplace with a burning fire. In the
+> front lower half, the same dark old oak table as before, seen from above at an
+> angle: a cream lace runner, scattered pink rose petals, a sprig of dried lavender,
+> a red wax seal and a small brass key near the edges; the middle of the table stays
+> empty (the book will lie there). Soft shadows, a few candles, photographic,
+> romantic and moody, no people, no text.
+
+**b. Room, portrait for phones (`oda-dikey.jpg`, 9:16, about 1350×2400):** the same
+room and table, framed tall: the fireplace in the upper third, the table filling
+the lower half.
+
+**c. The fire (`somine.mp4`, 5–8 seconds, looping, at most about 1 MB):**
+> Close-up of the flames in the same stone fireplace, filmed straight on, burning
+> logs, warm orange light, steady camera, no smoke clouds, seamless loop, dark
+> background around the flames.
+
+Send them to me and I'll place the fire and the table precisely.

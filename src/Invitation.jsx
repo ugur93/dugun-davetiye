@@ -197,8 +197,10 @@ export default function Invitation() {
     if (opening || phase !== "names") return;
     if (byTap) { unlockSfx(); startMusic(); }
     setOpening(true);
-    setTimeout(() => setPhase("book"), 800);
-    setTimeout(() => { go(1); setOpening(false); }, 800 + 3000);
+    // the card goes with a warm flare, the room lights up and the camera glides in
+    // onto the table; the book is there, and its cover opens
+    setTimeout(() => setPhase("book"), 1300);
+    setTimeout(() => { go(1); setOpening(false); }, 1300 + 3200);
   };
   // Turn the pages one by one (quickly) until `target` is open.
   const rollTo = (target) => {
@@ -316,7 +318,7 @@ export default function Invitation() {
 
   return (
     <>
-      <Background />
+      <Background stage={phase === "names" && !opening ? "card" : "room"} />
 
       <Envelope
         show={phase === "names"}

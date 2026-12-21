@@ -24,6 +24,14 @@ export const WEDDING = {
   // Arka plan: null = kodla çizilmiş mum ışıklı masa. Hareketli video için:
   // backgroundVideo: { wide: "resimler/arka-plan.mp4", tall: "resimler/arka-plan-dikey.mp4" },
   backgroundVideo: null,
+  // Açılış: kart karanlıkta, sonra kamera şömineli odadan masaya yaklaşır. Resimler
+  // public/resimler/ içine konunca kullanılır; yoksa masa fotoğrafı ve çizilmiş ateş ışığı.
+  // focus: masanın (kitabın) resimdeki yeri %, zoom: ne kadar yaklaşılacağı,
+  // fire.box: ateşin resimdeki yeri % [sol, üst, genişlik, yükseklik]
+  room: {
+    wide: { src: "resimler/oda.jpg", ar: 16 / 9, zoom: 1.8, focus: [50, 78], fire: { video: "resimler/somine.mp4", box: [38, 18, 24, 26] } },
+    tall: { src: "resimler/oda-dikey.jpg", ar: 9 / 16, zoom: 1.8, focus: [50, 80], fire: { video: "resimler/somine.mp4", box: [25, 20, 50, 18] } },
+  },
   event: "Düğün gecemizde", // davetiye sayfasındaki süslü başlık
   siteUrl: "https://ugur93.github.io/dugun-davetiye/",
   // Ailelerin isimleri davetiye sayfasında çiftin isimlerinin üstünde çıkar (önce kızın ailesi)

@@ -912,8 +912,7 @@ body {
 
 /* ---------- painted table and leather cover (art/masa.jpg, art/kapak-deri.jpg) ---------- */
 /* the table seen from above: wide on screens, turned a quarter on tall phones */
-body { background: #2a1a10 url("/resimler/masa.jpg") center / cover no-repeat; }
-@media (max-aspect-ratio: 1/1) { body { background-image: url("/resimler/masa-dikey.jpg"); } }
+body { background: #1c110a; } /* the table photo is drawn by .scenery (Background.jsx) */
 .room::before { background: radial-gradient(ellipse 90% 80% at 50% 50%, rgba(20, 10, 4, 0) 35%, rgba(14, 7, 3, .35) 75%, rgba(6, 3, 1, .7) 100%); }
 /* the cover: real gold tooling and brass corners; the names and picture sit on the plain middle */
 .cover-front { background: #6b2a1c url("/resimler/kapak-deri.jpg") center / 100% 100% no-repeat; }
@@ -956,3 +955,45 @@ html[lang="nb"] .place-card.paper .pc-title { font-size: 3.3cqw; letter-spacing:
 .linkmaker .lm-row { display: flex; gap: 1rem; align-items: center; justify-content: center; }
 .linkmaker button { font: inherit; padding: .5rem 1.4rem; border: 0; border-radius: 999px; background: #7a3a58; color: #fff; cursor: pointer; }
 .linkmaker a { color: #7a3a58; }
+
+/* ---------- the opening: dark card, a warm flare, the camera glides onto the table ---------- */
+/* the room picture, as large as needed to cover the screen; things on it (the fire) are
+   placed in % of the picture */
+.scenery {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: max(100vw, calc(100vh * var(--ar))); aspect-ratio: var(--ar);
+  background: center / 100% 100% no-repeat;
+  transform-origin: var(--fx) var(--fy); transform: scale(var(--zoom));
+  transition: transform 4.2s cubic-bezier(.33, .05, .2, 1) .25s;
+}
+.scenery.st-card { transform: scale(1); transition: none; }
+.fire-video { position: absolute; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; mix-blend-mode: screen; }
+.fire-video.on { opacity: 1; }
+/* without the room picture: the glow of a fire burning behind, off the top of the picture */
+.fireglow {
+  position: absolute; left: 10%; right: 10%; top: -30%; height: 75%;
+  background: radial-gradient(ellipse 50% 50% at 50% 30%, rgba(255, 150, 60, .5), rgba(255, 110, 30, .18) 45%, transparent 72%);
+  mix-blend-mode: screen; animation: fireFlicker 3.2s ease-in-out infinite alternate;
+}
+@keyframes fireFlicker {
+  0% { opacity: .75; transform: scale(1); } 17% { opacity: .95; } 31% { opacity: .7; transform: scale(1.04, .98); }
+  52% { opacity: 1; } 68% { opacity: .78; transform: scale(.98, 1.03); } 83% { opacity: .92; } 100% { opacity: .82; transform: scale(1.02); }
+}
+/* the dark around the card; it lifts when the card is put away */
+.veil {
+  position: absolute; inset: 0; z-index: 2;
+  background: radial-gradient(ellipse 70% 60% at 50% 45%, #2a1709 0%, #150b05 55%, #080402 100%);
+  opacity: 0; transition: opacity 1.8s ease .35s;
+}
+.room.st-card .veil { opacity: 1; transition: none; }
+/* a warm flare, like a candle flaring up, as the card goes */
+.flare {
+  position: absolute; inset: -20%; z-index: 3; opacity: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 226, 160, .85), rgba(255, 190, 100, .35) 25%, transparent 55%);
+}
+.room.entering .flare { animation: flare 1.3s ease-out; }
+@keyframes flare { 0% { opacity: 0; transform: scale(.6); } 22% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
+@media (prefers-reduced-motion: reduce) {
+  .scenery { transition: none; }
+  .fireglow, .room.entering .flare { animation: none; }
+}
