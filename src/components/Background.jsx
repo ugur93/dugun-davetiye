@@ -40,7 +40,8 @@ function Scenery({ stage }) {
   useEffect(() => {
     if (!room) return;
     const i = new Image();
-    i.onerror = () => setRoom(null); // not there yet: the table photo
+    i.onload = resolveBg; // the card waits for the room, so it is there when the dark lifts
+    i.onerror = () => { setRoom(null); resolveBg(); }; // not there: the table photo
     i.src = import.meta.env.BASE_URL + room.src;
   }, [room]);
   const s = room || table;
@@ -59,7 +60,11 @@ function Scenery({ stage }) {
           onError={() => setFire(false)}
         />
       )}
-      {!room && <div className="fireglow" />}
+      {/* the fire's light flickering over the room */}
+      <div
+        className="fireglow"
+        style={room?.fire && { left: "-10%", right: "-10%", top: `${room.fire.box[1] - 22}%`, height: "75%" }}
+      />
     </div>
   );
 }
@@ -74,7 +79,7 @@ export default function Background({ stage = "room" }) {
   const [videoReady, setVideoReady] = useState(false);
   const videoSrc = videos[videoIndex];
   useEffect(() => {
-    if (!videoSrc) resolveBg();
+    if (!videoSrc && !WEDDING.room) resolveBg();
   }, [videoSrc]);
   return (
     <div className={`room st-${stage}${entering ? " entering" : ""}${videoReady ? " has-video" : ""}`} aria-hidden="true">

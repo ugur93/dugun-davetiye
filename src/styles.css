@@ -964,10 +964,17 @@ html[lang="nb"] .place-card.paper .pc-title { font-size: 3.3cqw; letter-spacing:
   width: max(100vw, calc(100vh * var(--ar))); aspect-ratio: var(--ar);
   background: center / 100% 100% no-repeat;
   transform-origin: var(--fx) var(--fy); transform: scale(var(--zoom));
-  transition: transform 4.2s cubic-bezier(.33, .05, .2, 1) .25s;
+  transition: transform 4.2s cubic-bezier(.45, .05, .2, 1) .9s;
 }
 .scenery.st-card { transform: scale(1); transition: none; }
-.fire-video { position: absolute; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; mix-blend-mode: screen; }
+.fire-video {
+  position: absolute; object-fit: cover; opacity: 0; transition: opacity 1.2s ease;
+  /* its edges melt into the fireplace */
+  -webkit-mask: linear-gradient(transparent, #000 32%, #000 90%, transparent), linear-gradient(90deg, transparent 8%, #000 18%, #000 84%, transparent 94%);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(transparent, #000 32%, #000 90%, transparent), linear-gradient(90deg, transparent 8%, #000 18%, #000 84%, transparent 94%);
+  mask-composite: intersect;
+}
 .fire-video.on { opacity: 1; }
 /* without the room picture: the glow of a fire burning behind, off the top of the picture */
 .fireglow {

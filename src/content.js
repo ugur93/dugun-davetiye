@@ -29,8 +29,8 @@ export const WEDDING = {
   // focus: masanın (kitabın) resimdeki yeri %, zoom: ne kadar yaklaşılacağı,
   // fire.box: ateşin resimdeki yeri % [sol, üst, genişlik, yükseklik]
   room: {
-    wide: { src: "resimler/oda.jpg", ar: 16 / 9, zoom: 1.8, focus: [50, 78], fire: { video: "resimler/somine.mp4", box: [38, 18, 24, 26] } },
-    tall: { src: "resimler/oda-dikey.jpg", ar: 9 / 16, zoom: 1.8, focus: [50, 80], fire: { video: "resimler/somine.mp4", box: [25, 20, 50, 18] } },
+    wide: { src: "resimler/oda.jpg", ar: 16 / 9, zoom: 1.7, focus: [50, 74], fire: { video: "resimler/somine.mp4", box: [38.4, 21.2, 24, 24] } },
+    tall: { src: "resimler/oda-dikey.jpg", ar: 9 / 16, zoom: 1.5, focus: [50, 74], fire: { video: "resimler/somine.mp4", box: [29.6, 28.9, 42.7, 13.5] } },
   },
   event: "Düğün gecemizde", // davetiye sayfasındaki süslü başlık
   siteUrl: "https://ugur93.github.io/dugun-davetiye/",

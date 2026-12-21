@@ -199,8 +199,8 @@ export default function Invitation() {
     setOpening(true);
     // the card goes with a warm flare, the room lights up and the camera glides in
     // onto the table; the book is there, and its cover opens
-    setTimeout(() => setPhase("book"), 1300);
-    setTimeout(() => { go(1); setOpening(false); }, 1300 + 3200);
+    setTimeout(() => setPhase("book"), 3000);
+    setTimeout(() => { go(1); setOpening(false); }, 3000 + 2800);
   };
   // Turn the pages one by one (quickly) until `target` is open.
   const rollTo = (target) => {

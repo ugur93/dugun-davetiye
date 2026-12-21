@@ -312,3 +312,6 @@ the lower half.
 > background around the flames.
 
 Send them to me and I'll place the fire and the table precisely.
+
+Done: `oda.jpg`, `oda-dikey.jpg` (sources in `art/oda-*kaynak.jpg`; the loose flame and
+sparks above the fire painted out) and `somine.mp4` (9 s seamless loop, 0.56 MB).
