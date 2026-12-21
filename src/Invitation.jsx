@@ -141,7 +141,7 @@ export default function Invitation() {
     }, delay);
   };
   useEffect(() => {
-    if (phase === "book" && spread > 0) startStory(spread === 1 ? 3700 : 900);
+    if (phase === "book" && spread > 0) startStory(spread === 1 ? 1100 : 900);
   }, [phase, spread > 0]);
   useEffect(() => {
     if (!coach) return;
@@ -201,12 +201,12 @@ export default function Invitation() {
     if (byTap) { unlockSfx(); startMusic(); }
     setOpening(true);
     // the card goes with a warm flare and the camera glides to the book on the table;
-    // seen from above, the real book is in its place, opens and its pages run through
+    // seen from above, the real book is in its place and opens on the first page
     setTimeout(() => {
       setLie(overPaintedBook(stageRef.current));
       requestAnimationFrame(() => requestAnimationFrame(() => setPhase("book")));
-    }, 4150);
-    setTimeout(() => { go(1); setOpening(false); }, 4150 + 1650);
+    }, 2500);
+    setTimeout(() => { go(1); setOpening(false); }, 2500 + 900);
   };
   // Turn the pages one by one (quickly) until `target` is open.
   const rollTo = (target) => {
