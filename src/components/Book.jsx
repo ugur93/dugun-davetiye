@@ -54,7 +54,7 @@ function BackCover() {
  * or turned via the `spread` prop (0 = closed, 1..SPREADS = open spread).
  * A short tap opens the cover, or zooms the tapped page when open.
  */
-export default function Book({ pages, spread, zoomed, fast, active = [], onOpen, onZoom, onTap, onSwipe, onFlip }) {
+export default function Book({ pages, spread, zoomed, fast, slow, active = [], onOpen, onZoom, onTap, onSwipe, onFlip }) {
   // pop-up figures stand up on the pages being read and lie flat while a page turns
   const [flipping, setFlipping] = useState(false);
   // pop-up scenes stand on the pages being read (pop-on) and stay as they are on the
@@ -113,8 +113,8 @@ export default function Book({ pages, spread, zoomed, fast, active = [], onOpen,
   // Quicker page turns while rolling through several spreads.
   useEffect(() => {
     const settings = pf.current?.getSettings();
-    if (settings) settings.flippingTime = fast ? 350 : 800;
-  }, [fast]);
+    if (settings) settings.flippingTime = fast ? 350 : slow ? 1300 * Math.max(1, 1000 / host.current.offsetWidth) : 800; // page-flip turns small books quicker
+  }, [fast, slow]);
 
   // Route changes (buttons, keys, back button) turn the pages.
   useEffect(() => {

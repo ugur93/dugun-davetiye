@@ -1,9 +1,9 @@
 // The table the book lies on: plain dark wood with a soft vignette, or an
 // optional looping video (WEDDING.backgroundVideo).
 // The opening: the lily card is read in a warm room (WEDDING.room) where the book
-// already lies on the table before the fire; then the camera glides to the book and
-// looks straight down on the table, where the real book takes its place and opens.
-import { useEffect, useState } from "react";
+// already lies on the table before the fire; then the camera glides to the book, and the
+// real book, lying exactly over the painted one, lifts from that same table and opens.
+import { useEffect, useRef, useState } from "react";
 import { WEDDING } from "../content.js";
 import { isTall, pickRoom } from "../room.js";
 
@@ -27,7 +27,9 @@ const place = ([x, y, w, h]) => ({ left: `${x}%`, top: `${y}%`, width: `${w}%`, 
 const url = (f) => import.meta.env.BASE_URL + f;
 
 // The room: the book lies on the table before the fire; the camera glides to it.
-function Room({ onGone }) {
+function Room({ stage, onGone }) {
+  const video = useRef(null);
+  useEffect(() => { if (stage === "table" && isTall()) video.current?.pause(); }, [stage]); // out of view there
   const [room] = useState(pickRoom);
   const [fire, setFire] = useState(false);
   useEffect(() => {
@@ -43,6 +45,7 @@ function Room({ onGone }) {
       className="scenery"
       style={{ "--ar": room.ar, "--zoom": room.zoom, "--fx": `${fx}%`, "--fy": `${fy}%`, "--mx": `${50 - fx}%`, "--my": `${50 - fy}%`, backgroundImage: `url(${url(room.src)})` }}>
       <video
+        ref={video}
         className={`fire-video${fire ? " on" : ""}`}
         style={place(room.fire.box)}
         src={url(room.fire.video)}
@@ -58,14 +61,9 @@ function Room({ onGone }) {
 }
 
 // stage: "card" (the lily card before the room), "room" (gliding to the book on the
-// table), "table" (looking straight down on the table, where the real book opens)
+// table), "table" (the real book has taken the painted one's place and is read there)
 export default function Background({ stage = "table" }) {
-  const [hasRoom, setHasRoom] = useState(stage !== "table"); // not needed when a page link opens the book at once
-  useEffect(() => {
-    if (stage !== "table") return;
-    const t = setTimeout(() => setHasRoom(false), 2500); // it is hidden by now: stop the fire video
-    return () => clearTimeout(t);
-  }, [stage]);
+  const [hasRoom, setHasRoom] = useState(true); // false: its picture is missing, the table photo is used
   const [videos] = useState(pickVideos);
   const [videoIndex, setVideoIndex] = useState(0);
   const [videoReady, setVideoReady] = useState(false);
@@ -75,10 +73,8 @@ export default function Background({ stage = "table" }) {
   }, [videoSrc]);
   return (
     <div className={`room st-${stage}${hasRoom ? "" : " no-room"}${videoReady ? " has-video" : ""}`} aria-hidden="true">
-      {hasRoom && <Room onGone={() => setHasRoom(false)} />}
-      <div className="tabletop" style={{ backgroundImage: `url(${url(isTall() ? "resimler/masa-dikey.jpg" : "resimler/masa.jpg")})` }}>
-        <div className="fireglow" />
-      </div>
+      {hasRoom && <Room stage={stage} onGone={() => setHasRoom(false)} />}
+      {!hasRoom && <div className="tabletop" style={{ backgroundImage: `url(${url(isTall() ? "resimler/masa-dikey.jpg" : "resimler/masa.jpg")})` }} />}
       <div className="bokeh">
         {LIGHTS.map(([x, y, size, delay], i) => (
           <i key={i} style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, animationDelay: `${delay}s` }} />

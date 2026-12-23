@@ -50,6 +50,7 @@ export default function Invitation() {
   const pendingSide = useRef(null);
   const focusRef = useRef(null);
   const stageRef = useRef(null);
+  const [rise, setRise] = useState(false); // the book is lifting from the table and opening
   const [lie, setLie] = useState(null); // the closed book lying on the table of the room picture
   // Story mode: the book zooms in on one page at a time and turns by itself.
   const [auto, setAuto] = useState(false);
@@ -110,8 +111,9 @@ export default function Invitation() {
     if (!w) return;
     const h = w / 1.5;
     const s = Math.min((innerWidth * 0.96) / (w / 2), (innerHeight - TOP - BOTTOM - 12) / h);
-    const r = el.parentElement.getBoundingClientRect(); // the stage is never zoomed
-    const centre = r.top + r.height / 2;
+    // where the stage rests, also while it is still moving there
+    const stage = el.parentElement;
+    const centre = stage.offsetTop + stage.offsetHeight / 2;
     const cy = (TOP + innerHeight - BOTTOM) / 2;
     // pw/ph/cy: where the zoomed page sits on screen, for the spotlight around it
     setZoomFit({ s, dy: cy - centre, pw: (w / 2) * s, ph: h * s, cy });
@@ -141,7 +143,7 @@ export default function Invitation() {
     }, delay);
   };
   useEffect(() => {
-    if (phase === "book" && spread > 0) startStory(spread === 1 ? 1100 : 900);
+    if (phase === "book" && spread > 0) startStory(rise ? 0 : 900);
   }, [phase, spread > 0]);
   useEffect(() => {
     if (!coach) return;
@@ -201,12 +203,13 @@ export default function Invitation() {
     if (byTap) { unlockSfx(); startMusic(); }
     setOpening(true);
     // the card goes with a warm flare and the camera glides to the book on the table;
-    // seen from above, the real book is in its place and opens on the first page
+    // the real book takes its place there, lifts, opens and comes near in one movement
     setTimeout(() => {
       setLie(overPaintedBook(stageRef.current));
       requestAnimationFrame(() => requestAnimationFrame(() => setPhase("book")));
-    }, 2500);
-    setTimeout(() => { go(1); setOpening(false); }, 2500 + 900);
+    }, 2400);
+    setTimeout(() => { setRise(true); go(1); setOpening(false); }, 2400 + 280);
+    setTimeout(() => setRise(false), 2400 + 2600);
   };
   // Turn the pages one by one (quickly) until `target` is open.
   const rollTo = (target) => {
@@ -371,7 +374,7 @@ export default function Invitation() {
       </div>
 
       <main>
-        <div ref={stageRef} className={`stage${phase === "book" ? " show" : ""}`} style={lie ? { "--lie": lie } : undefined}>
+        <div ref={stageRef} className={`stage${phase === "book" ? " show" : ""}${rise ? " rise" : ""}`} style={lie ? { "--lie": lie } : undefined}>
           <div
             ref={focusRef}
             className="focus"
@@ -387,6 +390,7 @@ export default function Invitation() {
                 onTap={onPageTap}
                 onSwipe={(dir) => (dir > 0 ? next() : prev())}
                 fast={rolling}
+                slow={rise}
                 onFlip={onFlipped}
                 active={rolling || !spread || !zoomedOnce ? [] : zoomed ? [pageIdx] : [2 * (spread - 1), 2 * (spread - 1) + 1]}
               />
@@ -429,7 +433,7 @@ export default function Invitation() {
       {/* spotlight: everything around the page being read is dimmed */}
       {spread > 0 && zoomed && zoomFit.pw > 0 && (
         <div
-          className={`spotlight${rolling ? " off" : ""}`}
+          className={`spotlight${rolling ? " off" : ""}${rise ? " late" : ""}`}
           style={{ width: zoomFit.pw, height: zoomFit.ph, left: (innerWidth - zoomFit.pw) / 2, top: zoomFit.cy - zoomFit.ph / 2 }}
         />
       )}

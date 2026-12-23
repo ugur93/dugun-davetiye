@@ -43,8 +43,7 @@ def render(room, horizon, cx, y_mid, width_px, name, turn=-6, f=1200):
             tex = side(1200, d) if q is not left else np.full((90, 1200, 3), (22, 30, 74), np.uint8)
             put(tex, q)
     tex = cover.astype(np.float32)
-    g = np.linspace(1.0, .86, ch)[:, None, None]  # the fire lights the far end
-    tex = np.clip(tex * g * np.array([.80, .90, 1.0]), 0, 255)
+    # same colours as the real book, which takes its place unnoticed
     put(tex.astype(np.uint8), [P(-x, y, T), P(x, y, T), P(x, -y, T), P(-x, -y, T)])
     book = cv2.resize(canvas, (Wd, H), interpolation=cv2.INTER_AREA)
     # shadow: toward us (the light is behind), and tight round the base

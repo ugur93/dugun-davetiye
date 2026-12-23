@@ -967,7 +967,8 @@ html[lang="nb"] .place-card.paper .pc-title { font-size: 3.3cqw; letter-spacing:
   transition: transform 2.3s cubic-bezier(.45, .05, .25, 1) .15s;
 }
 .st-card .scenery { transform: none; transition: none; }
-.st-table .scenery { opacity: 0; transition: transform 2.3s cubic-bezier(.45, .05, .25, 1) .15s, opacity .5s ease .2s; }
+.st-table .scenery { transform: translate(var(--mx), var(--my)) scale(calc(var(--zoom) * 1.1)); transition: transform 1.7s cubic-bezier(.4, 0, .2, 1) .25s; }
+.st-table .book-prop { opacity: 0; transition: opacity .4s ease .25s; }
 .book-prop { position: absolute; display: block; }
 .fire-video {
   position: absolute; object-fit: cover; opacity: 0; transition: opacity 1.2s ease;
@@ -986,9 +987,8 @@ html[lang="nb"] .place-card.paper .pc-title { font-size: 3.3cqw; letter-spacing:
 @keyframes fireFlicker {
   0% { opacity: .75; } 17% { opacity: .95; } 31% { opacity: .7; } 52% { opacity: 1; } 68% { opacity: .78; } 83% { opacity: .92; } 100% { opacity: .82; }
 }
-/* the table from straight above, under the room picture: seen when that fades */
-.tabletop { position: absolute; inset: 0; z-index: -1; background: center / cover no-repeat; transition: transform 2s ease-out; }
-.st-card .tabletop, .st-room .tabletop { transform: scale(1.12); }
+/* only when the room picture is missing */
+.tabletop { position: absolute; inset: 0; z-index: -1; background: center / cover no-repeat; }
 /* the room is a little dimmed while the card is read */
 .veil {
   position: absolute; inset: 0; z-index: 2; opacity: 0; transition: opacity 1s ease;
@@ -1002,10 +1002,11 @@ html[lang="nb"] .place-card.paper .pc-title { font-size: 3.3cqw; letter-spacing:
 }
 .st-room .flare { animation: flare 1.1s ease-out; }
 @keyframes flare { 0% { opacity: 0; transform: scale(.6); } 22% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
-/* the real book appears exactly over the painted one (room.js), then the room fades as
-   the view turns to straight above */
+/* the real book appears exactly over the painted one (room.js); then in one movement it
+   lifts from the table, opens and comes near, until its first page can be read */
 .stage { transform: var(--lie, translateY(30px)); transition: none; }
-.stage.show { transition: opacity .15s linear, transform .9s cubic-bezier(.4, 0, .2, 1) .15s; }
+.stage.show { transition: opacity .25s linear, transform 1.5s cubic-bezier(.4, 0, .2, 1) .25s; }
+.stage.rise .focus, .stage.rise .tilt, .stage.rise .book { transition: transform 1.5s cubic-bezier(.4, 0, .2, 1); }
 
 @media (prefers-reduced-motion: reduce) {
   .scenery { transition: none; }
@@ -1014,3 +1015,4 @@ html[lang="nb"] .place-card.paper .pc-title { font-size: 3.3cqw; letter-spacing:
 /* the dimming around the page being read comes once the page has reached its place */
 @keyframes spotIn { from { opacity: 0; } }
 .spotlight:not(.off) { animation: spotIn .4s ease .6s backwards; }
+.spotlight.late:not(.off) { animation: spotIn .7s ease 1.35s backwards; }
