@@ -25,7 +25,7 @@ export const DIORAMAS = {
       { src: P + "1-arka.webp", size: [1100, 425], ripple: [0.58, 0.9], w: 0.94, d: -0.3, flat: true },
       { src: P + "1-kulube.webp", size: [1100, 656], x: 0.22, w: 0.54, d: -0.16 },
       { src: P + "kurbaga.webp", size: [618, 426], x: -0.02, h: 0.1, d: -0.08, hop: 0.03 },
-      { src: P + "1-ugur.webp", size: [373, 1100], x: -0.33, h: 0.44, d: 0.0 },
+      { src: P + "1-ugur.webp", size: [373, 1100], x: -0.31, h: 0.49, d: 0.08 },
       { src: P + "1-on.webp", size: [1100, 333], sway: 0.008, w: 1.06, d: 0.27, a: 82, flat: true },
     ],
     clouds: [
@@ -44,7 +44,7 @@ export const DIORAMAS = {
       { src: P + "2-arka.webp", size: [1100, 362], w: 0.94, d: -0.3, flat: true },
       { src: P + "2-begonvil-sol.webp", size: [742, 1100], sway: 0.007, x: -0.31, h: 0.61, d: -0.13 },
       { src: P + "2-begonvil-sag.webp", size: [819, 1100], sway: 0.007, x: 0.3, h: 0.61, d: -0.11 },
-      { src: P + "2-fatma.webp", size: [467, 1100], x: 0.0, h: 0.44, d: 0.05 },
+      { src: P + "2-fatma.webp", size: [467, 1100], x: 0.0, h: 0.49, d: 0.12 },
       { src: P + "2-on.webp", size: [1100, 283], sway: 0.01, w: 1.06, d: 0.27, a: 82, flat: true },
     ],
     clouds: [
@@ -63,7 +63,7 @@ export const DIORAMAS = {
       { src: P + "3-arka.webp", size: [1044, 486], w: 0.94, d: -0.3, flat: true },
       { src: P + "3-agac.webp", size: [830, 1100], sway: 0.005, x: -0.34, h: 0.54, d: -0.13 },
       { src: P + "3-agac-sag.webp", size: [830, 1100], sway: 0.005, x: 0.34, h: 0.54, d: -0.12 },
-      { src: P + "3-cift.webp", size: [649, 694], x: 0.0, h: 0.41, d: 0.04 },
+      { src: P + "3-cift.webp", size: [649, 694], x: 0.0, h: 0.46, d: 0.11 },
       { src: P + "3-on.webp", size: [1100, 329], edge: 0.25, sway: 0.01, w: 1.06, d: 0.27, a: 82, flat: true },
     ],
     clouds: [
@@ -71,9 +71,9 @@ export const DIORAMAS = {
       { src: P + "bulut-3.webp", size: [692, 284], x: 0.26, y: 0.46, z: -0.29, w: 0.21, from: 1 },
     ],
     birds: [
-      { src: P + "kelebek-mavi.webp", size: [534, 516], kind: "butterfly", x: 0.1, y: 0.3, z: 0.1, w: 0.095, from: 1 },
-      { src: P + "3-kus-1.webp", size: [471, 378], x: -0.11, y: 0.44, z: -0.02, w: 0.13, from: -1 },
-      { src: P + "3-kus-2.webp", size: [475, 360], x: 0.11, y: 0.44, z: -0.02, w: 0.13, from: 1 },
+      { src: P + "kelebek-mavi.webp", size: [534, 516], kind: "butterfly", x: 0.3, y: 0.2, z: 0.1, w: 0.095, from: 1 },
+      { src: P + "3-kus-1.webp", size: [471, 378], x: -0.16, y: 0.53, z: -0.02, w: 0.13, from: -1 },
+      { src: P + "3-kus-2.webp", size: [475, 360], x: 0.16, y: 0.51, z: -0.02, w: 0.13, from: 1 },
     ],
   },
   "resimler/4-deniz.jpg": {
@@ -86,7 +86,7 @@ export const DIORAMAS = {
       { src: P + "balik-1.webp", size: [407, 494], x: 0.2, h: 0.16, d: -0.2, flat: true, leap: 0.2, every: 5, delay: 0, dir: 1 },
       { src: P + "dalga-3.webp", size: [1100, 222], w: 1.0, h: 0.15, d: -0.17, flat: true, slide: 0.024, speed: 0.65 },
       { src: P + "4-kaya.webp", size: [697, 816], x: -0.34, h: 0.54, d: -0.1 },
-      { src: P + "4-cift.webp", size: [713, 990], x: -0.02, h: 0.51, d: 0.06 },
+      { src: P + "4-cift.webp", size: [713, 990], x: -0.02, h: 0.56, d: 0.12 },
       { src: P + "4-on.webp", size: [1100, 399], edge: 0.25, sway: 0.008, w: 1.06, d: 0.22, a: 82, flat: true },
     ],
     clouds: [
@@ -94,8 +94,8 @@ export const DIORAMAS = {
       { src: P + "bulut-5.webp", size: [464, 183], x: 0.12, y: 0.40, z: -0.29, w: 0.16, from: 1 },
     ],
     birds: [
-      { src: P + "4-kus-1.webp", size: [502, 405], x: -0.12, y: 0.48, z: -0.15, w: 0.13, from: -1 },
-      { src: P + "4-kus-2.webp", size: [497, 379], x: 0.12, y: 0.48, z: -0.15, w: 0.13, from: 1 },
+      { src: P + "4-kus-1.webp", size: [502, 405], x: 0.2, y: 0.54, z: -0.15, w: 0.13, from: -1 },
+      { src: P + "4-kus-2.webp", size: [497, 379], x: 0.36, y: 0.48, z: -0.15, w: 0.13, from: 1 },
     ],
   },
   "resimler/5-kral-kralice.jpg": {
@@ -107,7 +107,7 @@ export const DIORAMAS = {
       { src: P + "dalga-3.webp", size: [1100, 222], w: 1.0, h: 0.19, d: -0.21, flat: true, slide: 0.024, speed: 0.65 },
       { src: P + "5-lale.webp", size: [264, 1052], sway: 0.01, x: -0.4, h: 0.61, d: -0.02 },
       { src: P + "5-lale-sag.webp", size: [264, 1052], sway: 0.01, x: 0.4, h: 0.61, d: -0.02 },
-      { src: P + "5-kral.webp", size: [828, 1100], x: 0.0, h: 0.61, d: 0.06 },
+      { src: P + "5-kral.webp", size: [828, 1100], x: 0.0, h: 0.66, d: 0.13 },
     ],
     clouds: [
       { src: P + "bulut-1.webp", size: [858, 320], x: -0.22, y: 0.53, z: -0.29, w: 0.29, from: -1 },

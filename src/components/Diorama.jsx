@@ -29,7 +29,7 @@ const enqueue = (job) => { const p = queue.then(job); queue = p.catch(() => {});
 // each standing picture as a piece of card: its thickness shows as a darker sliver
 // just under its edges, it is a little shaded toward the fold and lit on top. Made
 // once, at most 800 px wide (it replaces the picture, so no more memory than before).
-function paperCard(img, edge = 1) {
+function paperCard(img, edge = 1, haze = 0) {
   const k = Math.min(1, 800 / img.naturalWidth);
   const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
   const r = Math.max(1.5, (w / 110) * edge); // how thick the card looks (edge: less for lacy pieces)
@@ -64,6 +64,11 @@ function paperCard(img, edge = 1) {
   sd.addColorStop(1, "rgba(50, 28, 10, .16)"); // the light comes from the left
   g.fillStyle = sd;
   g.fillRect(0, 0, w, h);
+  // farther pieces are paler, like hills in the distance, so the near ones stand out
+  if (haze > 0) {
+    g.fillStyle = `rgba(246, 233, 205, ${haze})`;
+    g.fillRect(0, 0, w, h);
+  }
   return c;
 }
 
@@ -74,7 +79,7 @@ const easeIn = (t) => t * t;
 const RAD = Math.PI / 180;
 
 // the reader's eye and where they look
-const EYE = [0, 0.72, 1.8], AT = [0, 0.22, -0.05];
+const EYE = [0, 0.68, 1.42], AT = [0, 0.22, -0.05];
 const F = (() => {
   const v = [AT[0] - EYE[0], AT[1] - EYE[1], AT[2] - EYE[2]];
   const n = Math.hypot(...v);
@@ -173,7 +178,7 @@ export default function Diorama({ scene, onError }) {
       const k = W / (box.x1 - box.x0);
       // tilting the phone moves the eye (and what it looks at) sideways and up; the
       // middle of the scene stays put, so the back slides one way, the front the other
-      const sx = TILT.x * 0.4, sy = -TILT.y * 0.15;
+      const sx = TILT.x * 0.36, sy = -TILT.y * 0.15;
       const mid = project(0, 0.2, 0, EYE), moved = project(-sx, 0.2 - sy, 0, EYE);
       const ox = mid.x - moved.x, oy = mid.y - moved.y;
       const screen = (x, y, z) => {
@@ -236,7 +241,13 @@ export default function Diorama({ scene, onError }) {
           const next = at(r1);
           const mid = at((r0 + r1) / 2);
           if (l.leap && mid.wy < 0) { prev = next; continue; } // still under the water
-          const y0 = Math.min(prev.y, next.y), dh = Math.abs(next.y - prev.y) + 0.8;
+          let y0 = Math.min(prev.y, next.y), dh = Math.abs(next.y - prev.y) + 0.8;
+          if (img === l.shadow) { // see-through: rows must not overlap, or stripes show
+            const y1 = Math.round(Math.max(prev.y, next.y));
+            y0 = Math.round(y0);
+            dh = y1 - y0;
+            if (!dh) { prev = next; continue; }
+          }
           ctx.drawImage(img, 0, r0, nw, r1 - r0, mid.x0, y0, mid.x1 - mid.x0, dh);
           prev = next;
         }
@@ -262,8 +273,13 @@ export default function Diorama({ scene, onError }) {
         const flat = l.ground ? 180 : 0;
         const a = (flat + ((l.a ?? 90) - flat) * p) * RAD;
         if (!l.ground && !l.flat && p > 0.02) {
-          ctx.globalAlpha = Math.min(1, p) * 0.3;
+          ctx.globalAlpha = Math.min(1, p) * 0.42;
           paint(l, l.shadow, a, true, p);
+          // and a soft shadow on whatever stands just behind it
+          if (!l.leap && !l.hop) {
+            ctx.globalAlpha = Math.min(1, p) * 0.3;
+            paint({ ...l, x: (l.x ?? 0) + 0.022, d: l.d - 0.03, w: l.w * 1.03 }, l.shadow, a, false, p);
+          }
           ctx.globalAlpha = 1;
         }
         paint(l, l.img, a, false, p);
@@ -341,7 +357,7 @@ export default function Diorama({ scene, onError }) {
         layers = layers.map((l, i) => {
           const img = imgs[i];
           if (!img || l.ground) return { ...l, img };
-          return { ...l, img: paperCard(img, l.edge), shadow: silhouette(img) };
+          return { ...l, img: paperCard(img, l.edge, Math.min(0.24, Math.max(0, -l.d - 0.05) * 0.9)), shadow: silhouette(img) };
         }).filter((l) => l.img);
         birds = birds.map((b, i) => ({ ...b, img: imgs[nl + i] })).filter((b) => b.img);
         clouds = clouds.map((c, i) => ({ ...c, img: imgs[nl + nb + i] })).filter((c) => c.img);
