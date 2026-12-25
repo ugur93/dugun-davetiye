@@ -8,7 +8,7 @@ import Background, { bgReady } from "./components/Background.jsx";
 import { WEDDING } from "./content.js";
 import { overPaintedBook } from "./room.js";
 import { useTilt } from "./tilt.js";
-import { setSfxMuted, unlockSfx } from "./sound.js";
+import { setAmbience, setSfxMuted, unlockSfx } from "./sound.js";
 import { pick, setLang, useLang, useTx } from "./i18n.js";
 
 const spreadFromPath = (pathname, SPREADS) => {
@@ -208,7 +208,7 @@ export default function Invitation() {
       setLie(overPaintedBook(stageRef.current));
       requestAnimationFrame(() => requestAnimationFrame(() => setPhase("book")));
     }, 2400);
-    setTimeout(() => { setRise(true); go(1); setOpening(false); }, 2400 + 280);
+    setTimeout(() => { setRise(true); go(1); setOpening(false); navigator.vibrate?.(25); }, 2400 + 280);
     setTimeout(() => setRise(false), 2400 + 2600);
   };
   // Turn the pages one by one (quickly) until `target` is open.
@@ -295,6 +295,19 @@ export default function Invitation() {
   const Current = pages[pageIdx];
   const running = auto && zoomed && !paused && !hidden && !rolling && phase === "book";
 
+  // what is heard softly under the music, and the light in the room, follow the story
+  const [place, setPlace] = useState("fire");
+  const placeNow = phase !== "book" || !spread ? "fire" : rolling ? null : ["lake", "garden", "meadow", "sea", "royal", "night"][pageIdx];
+  useEffect(() => { // a moment later: while a page turns, the page number passes through others
+    if (!placeNow) return;
+    const id = setTimeout(() => setPlace(placeNow), 200);
+    return () => clearTimeout(id);
+  }, [placeNow]);
+  useEffect(() => { setAmbience(hidden ? null : place); }, [place, hidden]);
+  useEffect(() => {
+    if (place === "night") navigator.vibrate?.([12, 90, 12]); // Android only
+  }, [place]);
+
   // Arriving on the invitation page (the last one) ends the autoplay.
   useEffect(() => {
     if (!auto || !zoomed || rolling || !Current?.stop) return;
@@ -327,7 +340,7 @@ export default function Invitation() {
 
   return (
     <>
-      <Background stage={phase === "book" ? "table" : opening ? "room" : "card"} />
+      <Background stage={phase === "book" ? "table" : opening ? "room" : "card"} light={place} />
 
       <Envelope
         show={phase === "names"}
@@ -421,7 +434,7 @@ export default function Invitation() {
                 <i
                   key={`${pageIdx}-${auto}`}
                   className={auto && !P.stop ? "run" : "full"}
-                  style={{ "--d": `${P.duration || 9000}ms`, animationPlayState: running ? "running" : "paused" }}
+                  style={{ "--d": `${P.duration(lang)}ms`, animationPlayState: running ? "running" : "paused" }}
                   onAnimationEnd={() => auto && next()}
                 />
               )}

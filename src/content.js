@@ -13,7 +13,12 @@ export const WEDDING = {
   // public/ klasöründeki ilk bulunan dosya çalar: kendi şarkınızı muzik.mp3 olarak koyun
   music: ["muzik.mp3"],
   // Ses efektleri (public/ içinde). Dosya yoksa sayfalar sessizce çevrilir.
-  sfx: { flip: "resimler/sayfa-cevirme.m4a", cover: "resimler/kapak-acilma.m4a" },
+  sfx: { flip: "resimler/sayfa-cevirme.m4a", cover: "resimler/kapak-acilma.m4a", bells: "ses/canlar.m4a", lantern: "ses/fener.m4a" },
+  // Masalın sesleri, müziğin altında hafifçe (tools/sounds.py üretir). [dosya, ses seviyesi 0–1]
+  ambience: {
+    fire: ["ses/ates.m4a", 0.5], lake: ["ses/gol.m4a", 0.3], garden: ["ses/bahce.m4a", 0.3], meadow: ["ses/bahce.m4a", 0.2],
+    sea: ["ses/deniz.m4a", 0.4], royal: ["ses/bahce.m4a", 0.12], night: ["ses/gece.m4a", 0.16],
+  },
   musicStart: 0, // şarkı en baştan çalar (ör. 8.5 yazarsanız 8,5. saniyeden başlar)
   cover: "resimler/kapak.jpg", // kapağın ortasındaki resim
   coverBanner: { ratio: 4 / 3, y: 0.147, width: 0.17 }, // resmin (en/boy 4:3) üstünde boş bir kurdele var: "Bir varmış, bir yokmuş…" oraya yazılır (y: kurdelenin ortası, width: yazının en fazla genişliği; resmin oranı olarak)

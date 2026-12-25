@@ -62,7 +62,9 @@ function Room({ stage, onGone }) {
 
 // stage: "card" (the lily card before the room), "room" (gliding to the book on the
 // table), "table" (the real book has taken the painted one's place and is read there)
-export default function Background({ stage = "table" }) {
+export default function Background({ stage = "table", light }) {
+  const [mood, setMood] = useState(light);
+  if (light && light !== mood) setMood(light); // while pages roll past, the light stays
   const [hasRoom, setHasRoom] = useState(true); // false: its picture is missing, the table photo is used
   const [videos] = useState(pickVideos);
   const [videoIndex, setVideoIndex] = useState(0);
@@ -75,6 +77,7 @@ export default function Background({ stage = "table" }) {
     <div className={`room st-${stage}${hasRoom ? "" : " no-room"}${videoReady ? " has-video" : ""}`} aria-hidden="true">
       {hasRoom && <Room stage={stage} onGone={() => setHasRoom(false)} />}
       {!hasRoom && <div className="tabletop" style={{ backgroundImage: `url(${url(isTall() ? "resimler/masa-dikey.jpg" : "resimler/masa.jpg")})` }} />}
+      {["lake", "garden", "sea", "royal", "night"].map((m) => <div key={m} className={`mood ${m}${mood === m || (m === "garden" && mood === "meadow") ? " on" : ""}`} />)}
       <div className="bokeh">
         {LIGHTS.map(([x, y, size, delay], i) => (
           <i key={i} style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, animationDelay: `${delay}s` }} />

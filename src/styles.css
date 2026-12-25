@@ -1016,3 +1016,22 @@ html[lang="nb"] .place-card.paper .pc-title { font-size: 3.3cqw; letter-spacing:
 @keyframes spotIn { from { opacity: 0; } }
 .spotlight:not(.off) { animation: spotIn .4s ease .6s backwards; }
 .spotlight.late:not(.off) { animation: spotIn .7s ease 1.35s backwards; }
+/* the light in the room follows the story: morning, noon, sunset, evening, lantern light */
+.mood { position: absolute; inset: 0; opacity: 0; transition: opacity 2.6s ease; pointer-events: none; }
+.mood.on { opacity: 1; }
+.mood.lake { background: linear-gradient(115deg, rgba(196, 220, 240, .34), rgba(150, 185, 215, .12) 45%, rgba(20, 30, 50, .2)); }
+.mood.garden { background: radial-gradient(ellipse 90% 80% at 20% 0%, rgba(255, 236, 180, .42), rgba(255, 220, 150, .1) 60%, transparent); }
+.mood.sea { background: linear-gradient(250deg, rgba(255, 132, 62, .46), rgba(240, 100, 80, .2) 50%, rgba(90, 40, 80, .28)); }
+.mood.royal { background: radial-gradient(ellipse 80% 70% at 50% 40%, rgba(255, 200, 90, .36), rgba(150, 80, 30, .14) 60%, rgba(40, 15, 30, .3)); }
+.mood.night { background: radial-gradient(ellipse 60% 45% at 50% 88%, rgba(255, 176, 80, .4), transparent 70%), linear-gradient(rgba(24, 22, 70, .62), rgba(40, 26, 66, .4)); }
+/* the invitation page: when and where side by side, the garden party standing below */
+.where { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; margin: 1.5cqw 3cqw 0; text-align: center; position: relative; z-index: 2; }
+.where > div { display: flex; flex-direction: column; justify-content: space-between; gap: 1.4cqw; }
+.where > div + div { border-left: .3cqw solid #c9a24b88; }
+.where p { margin: 0; font: 600 4.9cqw/1.12 "Cormorant Garamond", serif; color: #4b5d72; }
+.where .act { align-self: center; padding: 1.3cqw 4.5cqw; font-size: 4.3cqw; text-decoration: none; }
+.page:has(.party) .sequel { margin: 1.4cqw 0 0; }
+.page .scene.party { padding: 0 1cqw .5cqw; }
+.page:has(.party) .couple { padding-bottom: 0; margin-bottom: 0; }
+.page:has(.party) .where { margin-top: .5cqw; }
+.page:has(.party) .scene.party { flex: 1 1 0; min-height: 0; }

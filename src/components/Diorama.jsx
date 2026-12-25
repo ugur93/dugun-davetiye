@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { load, silhouette } from "./PopUp.jsx";
 import { TILT } from "../tilt.js";
+import { lanternChime } from "../sound.js";
 
 // A whole pop-up scene: a ground, a back panel, trees and houses, the people and
 // a front strip of flowers, each a paper layer on a hinge in the page. While the
@@ -29,7 +30,7 @@ const enqueue = (job) => { const p = queue.then(job); queue = p.catch(() => {});
 // each standing picture as a piece of card: its thickness shows as a darker sliver
 // just under its edges, it is a little shaded toward the fold and lit on top. Made
 // once, at most 800 px wide (it replaces the picture, so no more memory than before).
-function paperCard(img, edge = 1, haze = 0) {
+function paperCard(img, edge = 1, haze = 0, dusk = 0) {
   const k = Math.min(1, 800 / img.naturalWidth);
   const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
   const r = Math.max(1.5, (w / 110) * edge); // how thick the card looks (edge: less for lacy pieces)
@@ -64,6 +65,10 @@ function paperCard(img, edge = 1, haze = 0) {
   sd.addColorStop(1, "rgba(50, 28, 10, .16)"); // the light comes from the left
   g.fillStyle = sd;
   g.fillRect(0, 0, w, h);
+  if (dusk > 0) { // evening: everything a little blue and violet
+    g.fillStyle = `rgba(52, 44, 104, ${dusk})`;
+    g.fillRect(0, 0, w, h);
+  }
   // farther pieces are paler, like hills in the distance, so the near ones stand out
   if (haze > 0) {
     g.fillStyle = `rgba(246, 233, 205, ${haze})`;
@@ -132,6 +137,7 @@ function bounds(scene) {
     add(project(c.x - c.w / 2 - DRIFT, c.y + h / 2 + 0.01, c.z, EYE));
     add(project(c.x + c.w / 2 + DRIFT, c.y - h / 2 - 0.01, c.z, EYE));
   }
+  for (const s of scene.lights ?? []) for (const [x, y, z] of [s.from, s.to]) add(project(x * 1.03, y + 0.02, z, EYE));
   const px = (x1 - x0) * 0.02, py = (y1 - y0) * 0.01;
   return { x0: x0 - px, x1: x1 + px, y0: y0 - py, y1: y1 + py };
 }
@@ -151,6 +157,7 @@ export default function Diorama({ scene, onError }) {
     let layers = scene.layers.map((l) => ({ ...l, ...sizeOf(l), anim: { ...still } }));
     let birds = (scene.birds ?? []).map((b) => ({ ...b, h: (b.w * b.size[1]) / b.size[0], anim: { ...still } }));
     let clouds = (scene.clouds ?? []).map((c) => ({ ...c, anim: { ...still } }));
+    let lit = 0; // when the lanterns start to light, one after the other
     let ready = false, active = false, raf = 0, scale = 0, dead = false;
 
     const value = (a, now, ease) => {
@@ -268,6 +275,54 @@ export default function Diorama({ scene, onError }) {
         }
       };
 
+      // paper lanterns on strings; each warms up in its turn, from the outside in
+      const lanterns = (after) => {
+        let k = 0;
+        const total = scene.lights.reduce((a, b) => a + b.n, 0);
+        for (const [si, st] of scene.lights.entries()) {
+          if (st.after !== after) { k += st.n; continue; }
+          const at = (u) => {
+            const [a, b] = [st.from, st.to];
+            const sw = reduce ? 0 : Math.sin(s * 0.9 + u * 2 + si) * 0.004;
+            return screen(a[0] + (b[0] - a[0]) * u + sw, a[1] + (b[1] - a[1]) * u - st.sag * 4 * u * (1 - u), a[2] + (b[2] - a[2]) * u);
+          };
+          ctx.beginPath();
+          for (let i = 0; i <= 16; i++) { const p = at(i / 16); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }
+          ctx.strokeStyle = "#4a3222";
+          ctx.lineWidth = Math.max(1, W / 520);
+          ctx.stroke();
+          for (let i = 0; i < st.n; i++, k++) {
+            const p = at((i + 0.5) / st.n);
+            const turn = si ? total - 1 - k : k; // both sides together, toward the couple
+            const on = lit ? Math.min(1, Math.max(0, (now - lit - turn * 330) / 600)) : 0;
+            const glow = on * (reduce ? 1 : 0.9 + 0.1 * Math.sin(s * 2.3 + k * 1.7));
+            const r = W / 62, y = p.y + r * 1.3;
+            if (glow > 0) {
+              const g = ctx.createRadialGradient(p.x, y, 0, p.x, y, r * 4.6);
+              g.addColorStop(0, `rgba(255, 196, 92, ${0.75 * glow})`);
+              g.addColorStop(0.35, `rgba(255, 170, 70, ${0.28 * glow})`);
+              g.addColorStop(1, "rgba(255, 160, 60, 0)");
+              ctx.fillStyle = g;
+              ctx.fillRect(p.x - r * 5, y - r * 5, r * 10, r * 10);
+            }
+            const mix = (a, b) => Math.round(a + (b - a) * glow);
+            ctx.beginPath();
+            ctx.ellipse(p.x, y, r * 0.86, r, 0, 0, 7);
+            ctx.fillStyle = `rgb(${mix(196, 255)}, ${mix(168, 222)}, ${mix(140, 138)})`;
+            ctx.fill();
+            ctx.strokeStyle = glow > 0.5 ? "#b5672a" : "#5f4632";
+            ctx.lineWidth = Math.max(0.8, W / 700);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(p.x, y, r * 0.38, r, 0, 0, 7);
+            ctx.stroke();
+            ctx.fillStyle = "#6b4a2e";
+            ctx.fillRect(p.x - r * 0.34, y - r * 1.16, r * 0.68, r * 0.24);
+            ctx.fillRect(p.x - r * 0.34, y + r * 0.92, r * 0.68, r * 0.24);
+          }
+        }
+      };
+
       for (const [li, l] of layers.entries()) {
         const p = value(l.anim, now, easeOutBack);
         const flat = l.ground ? 180 : 0;
@@ -284,6 +339,21 @@ export default function Diorama({ scene, onError }) {
         }
         paint(l, l.img, a, false, p);
         if (li === (scene.cloudsAfter ?? 1)) sky();
+        if (scene.lights && value(l.anim, now, easeOut) > 0.6) lanterns(li);
+      }
+
+      // fireflies drifting over the grass once the lanterns burn
+      if (scene.fireflies && lit && now > lit && !reduce) {
+        for (let i = 0; i < scene.fireflies; i++) {
+          const p = screen(Math.sin(i * 2.4) * 0.46 + Math.sin(s * 0.3 + i * 1.9) * 0.05, 0.08 + 0.05 * (i % 4) + Math.sin(s * 0.5 + i) * 0.025, 0.14);
+          const a = Math.min(1, (now - lit) / 3000) * Math.max(0, Math.sin(s * 1.1 + i * 2.3)) * 0.9, r = W / 130;
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.4);
+          g.addColorStop(0, `rgba(255, 226, 120, ${a})`);
+          g.addColorStop(0.3, `rgba(240, 180, 60, ${a * 0.6})`);
+          g.addColorStop(1, "rgba(240, 170, 50, 0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(p.x - r * 3, p.y - r * 3, r * 6, r * 6);
+        }
       }
 
       for (const [i, b] of birds.entries()) {
@@ -316,7 +386,7 @@ export default function Diorama({ scene, onError }) {
     // on: the page is being read, rise. keep: a page before it or beside it, stay as
     // it is (a skipped one stays flat until it is read). Otherwise (turned back past
     // it): fold flat.
-    let state = "";
+    let state = "", chime = 0;
     const setState = (on, keep) => {
       const next = on ? "on" : keep ? "keep" : "off";
       if (next === state) return;
@@ -331,6 +401,14 @@ export default function Diorama({ scene, onError }) {
         else if (next === "off" && l.anim.to !== 0)
           l.anim = { from, to: 0, t0: now + (reduce ? 0 : (n - 1 - i) * 40), dur: reduce ? 1 : 420 };
       });
+      if (scene.lights) {
+        clearTimeout(chime);
+        if (next === "on" && !lit) {
+          const wait = reduce ? 0 : 350 + n * 170 + 700;
+          lit = now + wait;
+          chime = setTimeout(() => ready && active && lanternChime(), wait);
+        } else if (next === "off") lit = 0;
+      }
       birds.forEach((b, i) => {
         const from = value(b.anim, now, easeOut);
         if (next === "on" && b.anim.to !== 1)
@@ -356,8 +434,9 @@ export default function Diorama({ scene, onError }) {
         if (layers.some((l, i) => !imgs[i] && (l.ground || i < 2))) return failed.current();
         layers = layers.map((l, i) => {
           const img = imgs[i];
-          if (!img || l.ground) return { ...l, img };
-          return { ...l, img: paperCard(img, l.edge, Math.min(0.24, Math.max(0, -l.d - 0.05) * 0.9)), shadow: silhouette(img) };
+          if (!img || (l.ground && !l.dusk)) return { ...l, img };
+          if (l.ground) return { ...l, img: paperCard(img, 0.01, 0, l.dusk) };
+          return { ...l, img: paperCard(img, l.edge, l.haze ?? Math.min(0.24, Math.max(0, -l.d - 0.05) * 0.9), l.dusk), shadow: silhouette(img) };
         }).filter((l) => l.img);
         birds = birds.map((b, i) => ({ ...b, img: imgs[nl + i] })).filter((b) => b.img);
         clouds = clouds.map((c, i) => ({ ...c, img: imgs[nl + nb + i] })).filter((c) => c.img);
@@ -376,6 +455,7 @@ export default function Diorama({ scene, onError }) {
 
     return () => {
       dead = true;
+      clearTimeout(chime);
       cancelAnimationFrame(raf);
       mo?.disconnect();
       ro.disconnect();

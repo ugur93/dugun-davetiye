@@ -3,7 +3,6 @@ import PopUp from "./PopUp.jsx";
 import Diorama from "./Diorama.jsx";
 import { DIORAMAS } from "../dioramas.js";
 import { useState } from "react";
-import { INK } from "./Characters.jsx";
 import { SCENES } from "./Scenes.jsx";
 import { STORY, WEDDING } from "../content.js";
 import { downloadIcs } from "./Extras.jsx";
@@ -224,9 +223,6 @@ function FinalePage({ chapter }) {
   );
 }
 
-const Tile = ({ frame, children }) => (
-  <span className="tile" style={{ "--frame": frame }}>{children}</span>
-);
 const stop = (e) => e.stopPropagation();
 
 function InvitePage() {
@@ -235,6 +231,7 @@ function InvitePage() {
   const t = useTx();
   const l = useLang();
   const name = greetingName(g);
+  const [popOk, setPopOk] = useState(true);
   const [first, ...rest] = pick(W, "event", l);
   return (
     <>
@@ -246,9 +243,6 @@ function InvitePage() {
         <div className="line1"><Dropcap letter={first} color={GREEN} /><span className="red">{rest.join("")}</span></div>
         <div className="blue">{t(isSen(g) ? "seni de yanımızda görmek" : "sizleri de yanımızda görmek", isPlural(g) ? "er å ha dere hos oss" : "er å ha deg hos oss")}</div>
         <div className="red">{t("masalımızın en tatlı dileği.", "på bryllupskvelden vår.")}</div>
-        <div className="divider">
-          <GoldFlower size={14} /><Lozenge /><GoldFlower size={14} /><Lozenge /><GoldFlower size={14} />
-        </div>
       </div>
       {W.families && (
         <div className="families">
@@ -258,45 +252,34 @@ function InvitePage() {
         </div>
       )}
       <div className={W.families ? "couple with-families" : "couple"}>{W.bride}<GoldFlower size={26} />{W.groomFull || W.groom}</div>
-      <ul className="details">
-        <li>
-          <Tile frame={RED}>
-            <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="1.5" fill="#fbf3dc" stroke={INK} /><path d="M4 10h16" stroke={INK} /><path d="M8 4v4M16 4v4" stroke={INK} strokeWidth="1.6" /><path d="M8 17l1-4 3 2 3-2 1 4z" fill={GOLD} stroke={INK} strokeWidth=".6" /></svg>
-          </Tile>
-          <div>{pick(W, "dateText", l)}<br />{pick(W, "timeText", l)}</div>
-        </li>
-        <li>
-          <a className="mini-map" href={W.mapsUrl} target="_blank" rel="noopener noreferrer" onClick={stop} aria-label={t("Haritada aç", "Åpne i kart")}>
-            <Illustration chapter={{ scene: "map", image: W.map }} />
-            <svg className="pin" viewBox="0 0 24 24"><path d="M12 3a6.5 6.5 0 0 0-6.5 6.5c0 4.9 6.5 12 6.5 12s6.5-7.1 6.5-12A6.5 6.5 0 0 0 12 3z" fill={RED} stroke={INK} /><circle cx="12" cy="9.5" r="2.4" fill="#fbf3dc" /></svg>
-          </a>
-          <a className="venue-link" href={W.mapsUrl} target="_blank" rel="noopener noreferrer" onClick={stop}>
-            {W.venue}, {W.city}
-            <small>{t("Google Haritalar’da aç ›", "Åpne i Google Maps ›")}</small>
-          </a>
-        </li>
-      </ul>
-      <div className="actions invite-actions solo" onClick={stop}>
-        <button className="act" onClick={downloadIcs}>{t("Takvime ekle", "Legg i kalenderen")}</button>
+      <div className="where" onClick={stop}>
+        <div>
+          <p>{pick(W, "dateText", l)}<br />{pick(W, "timeText", l)}</p>
+          <button className="act" onClick={downloadIcs}>{t("Takvime ekle", "Legg i kalenderen")}</button>
+        </div>
+        <div>
+          <p>{W.venue.split("·").map((v, i) => <span key={i}>{v.trim()}{i ? "" : <br />}</span>)}, {W.city}</p>
+          <a className="act" href={W.mapsUrl} target="_blank" rel="noopener noreferrer">{t("Yol tarifi", "Åpne i kart")}</a>
+        </div>
       </div>
       <p className="sequel">{t("Masalın devamı 4 Temmuz’da…", "Fortsettelsen følger 4. juli …")}</p>
-      <BandBottom />
+      <div className="scene party">{popOk && <Diorama scene={DIORAMAS.davet} onError={() => setPopOk(false)} />}</div>
     </>
   );
 }
 
 // Book content in reading order: [left, right] for each spread; the story,
 // then the invitation (date, place, map) on the last page.
-// Story mode: how long each page stays before the book turns by itself
-// (a brisk reading pace, plus a moment to look at the picture).
-const readMs = (chars, extra = 1000) => Math.round(Math.min(Math.max(chars / 34 * 1000 + extra, 4500), 9000));
+// Story mode: how long each page stays before the book turns by itself: time to read
+// its text aloud-in-the-head (about 18 letters a second), after the picture has risen.
+const readMs = (chars) => Math.round(Math.min(Math.max((chars / 18) * 1000 + 2500, 7000), 24000));
 
 const storyPages = STORY.map((chapter) => {
   const P = () => (chapter.finale ? <FinalePage chapter={chapter} /> : <StoryPage chapter={chapter} />);
-  P.duration = chapter.finale ? 5000 : readMs((chapter.title + chapter.text).length);
+  P.duration = (lang) => (chapter.finale ? 9000 : readMs((pick(chapter, "title", lang) + pick(chapter, "text", lang)).length));
   return P;
 });
-InvitePage.duration = 8000;
+InvitePage.duration = () => 8000;
 InvitePage.stop = true; // autoplay ends on the invitation (date, place)
 
 export function buildPages() {
