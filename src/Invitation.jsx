@@ -25,6 +25,9 @@ function fadeIn(a, ms = 1500) {
   }, 50);
 }
 
+// the camera glides to the book on the table, and its cover is seen for a moment
+const GLIDE_MS = 3200;
+
 export default function Invitation() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -207,9 +210,9 @@ export default function Invitation() {
     setTimeout(() => {
       setLie(overPaintedBook(stageRef.current));
       requestAnimationFrame(() => requestAnimationFrame(() => setPhase("book")));
-    }, 2400);
-    setTimeout(() => { setRise(true); go(1); setOpening(false); navigator.vibrate?.(25); }, 2400 + 280);
-    setTimeout(() => setRise(false), 2400 + 2600);
+    }, GLIDE_MS);
+    setTimeout(() => { setRise(true); go(1); setOpening(false); navigator.vibrate?.(25); }, GLIDE_MS + 280);
+    setTimeout(() => setRise(false), GLIDE_MS + 2600);
   };
   // Turn the pages one by one (quickly) until `target` is open.
   const rollTo = (target) => {

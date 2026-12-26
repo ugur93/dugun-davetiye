@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { WEDDING } from "../content.js";
 import { isTall, pickRoom } from "../room.js";
+import PaintedBook from "./PaintedBook.jsx";
 
 // Resolves once the table video can play (or there is no video to wait for).
 let resolveBg;
@@ -55,7 +56,7 @@ function Room({ stage, onGone }) {
       />
       {/* the fire's light flickering over the room */}
       <div className="fireglow" style={{ left: "-10%", right: "-10%", top: `${room.fire.box[1] - 22}%`, height: "75%" }} />
-      <img className="book-prop" src={url(room.book.src)} style={place(room.book.box)} alt="" />
+      <PaintedBook src={url(room.book.src)} plate={room.book.plate} style={place(room.book.box)} stage={stage} />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { load, silhouette } from "./PopUp.jsx";
 import { TILT } from "../tilt.js";
 import { lanternChime } from "../sound.js";
+import { drawAlive, forget } from "../alive.js";
 
 // A whole pop-up scene: a ground, a back panel, trees and houses, the people and
 // a front strip of flowers, each a paper layer on a hinge in the page. While the
@@ -17,6 +18,8 @@ import { lanternChime } from "../sound.js";
 // (hop: how high), fish leap out of the sea in an arc (leap: how high, every: seconds
 // between leaps, dir: which way they swim), seen only above the page; butterflies
 // (birds with kind "butterfly") flutter about.
+// People breathe (breathe) and lean a little from side to side (lean); their hair, sleeves
+// and hems move in the breeze (alive, see alive.js); candles and windows glow (glow).
 // Drawn on a canvas, row by row, because CSS 3D in the book is blurry.
 // The scenes are in src/dioramas.js.
 
@@ -166,6 +169,18 @@ export default function Diorama({ scene, onError }) {
     };
     const moving = (now) => [...layers, ...birds, ...clouds].some((l) => now < l.anim.t0 + l.anim.dur);
 
+    // the layer's picture with its hair and hems moving, redrawn about 30 times a second
+    const alive = (l, now) => {
+      if (l.movedAt && now - l.movedAt < 30) return true;
+      l.movedAt = now;
+      const k = Math.min(1, Math.max(0.4, Math.ceil(((l.w * cv.width) / (box.x1 - box.x0) / l.img.width) * 10) / 10)); // no more pixels than are seen
+      const w = Math.round(l.img.width * k);
+      if (l.moved.width !== w) { l.moved.width = w; l.moved.height = Math.round(l.img.height * k); }
+      if (drawAlive(l.moved, l.img, l.alive, now / 1000)) return true;
+      l.moved = null; // not possible here: the picture stays still
+      return false;
+    };
+
     const fit = () => {
       const r = cv.getBoundingClientRect();
       if (!cv.offsetWidth || !r.width) return false;
@@ -200,6 +215,7 @@ export default function Diorama({ scene, onError }) {
         const up = 1 - r, ph = (l.x ?? 0) * 7;
         let dx = 0;
         if (l.sway) dx += l.sway * up * up * (Math.sin(s * 1.3 + ph) + 0.4 * Math.sin(s * 2.9 + ph * 0.5));
+        if (l.lean) dx += l.lean * up * Math.sin(s * 0.9 + ph);
         if (l.bob) dx += l.bob * 0.6 * up * Math.sin(s * 1.1 + 1.2);
         if (l.slide) dx += l.slide * Math.sin(s * l.speed + l.d * 40);
         if (l.ripple) {
@@ -219,6 +235,7 @@ export default function Diorama({ scene, onError }) {
         const go = !reduce && active && p > 0.98;
         let lift = !go ? 0 : l.bob ? l.bob * (0.5 + 0.5 * Math.sin(s * 1.1))
           : l.slide ? l.slide * 0.25 * (1 + Math.sin(s * l.speed * 1.6 + l.d * 25)) : 0;
+        const breath = go && l.breathe ? 1 + l.breathe * Math.sin(s * 1.5 + (l.x ?? 0) * 9) : 1;
         let swim = 0;
         if (l.hop && go) { // a quick hop every few seconds
           const v = ((s + (l.x ?? 0) * 3) % 4.2) / 0.45;
@@ -232,7 +249,7 @@ export default function Diorama({ scene, onError }) {
           swim = (l.dir ?? 1) * 0.08 * (u - 0.5);
         }
         const at = (r) => {
-          const t = ((nh - r) / nh) * l.h + lift;
+          const t = ((nh - r) / nh) * l.h * breath + lift;
           let [y, z] = onLayer(l, t, a);
           const wy = y;
           let x = cx + swim + (go ? live(l, r / nh) : 0);
@@ -323,6 +340,21 @@ export default function Diorama({ scene, onError }) {
         }
       };
 
+      // candle flames and lit windows: a soft light that flickers. [x, y, radius] in the picture
+      const glows = (l, a) => {
+        for (const [i, [fx, fy, r]] of l.glow.entries()) {
+          const [y, z] = onLayer(l, (1 - fy) * l.h, a);
+          const c = screen((l.x ?? 0) + (fx - 0.5) * l.w, y, z), R = r * k / c.d;
+          const f = reduce ? 0.8 : 0.72 + 0.16 * Math.sin(s * 5.3 + i * 2.1) + 0.12 * Math.sin(s * 9.7 + i * 4.3);
+          const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, R);
+          g.addColorStop(0, `rgba(255, 224, 140, ${0.75 * f})`);
+          g.addColorStop(0.3, `rgba(255, 186, 84, ${0.34 * f})`);
+          g.addColorStop(1, "rgba(255, 170, 60, 0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(c.x - R, c.y - R, R * 2, R * 2);
+        }
+      };
+
       for (const [li, l] of layers.entries()) {
         const p = value(l.anim, now, easeOutBack);
         const flat = l.ground ? 180 : 0;
@@ -337,7 +369,8 @@ export default function Diorama({ scene, onError }) {
           }
           ctx.globalAlpha = 1;
         }
-        paint(l, l.img, a, false, p);
+        paint(l, l.moved && active && p > 0.98 && alive(l, now) ? l.moved : l.img, a, false, p);
+        if (l.glow && p > 0.98) glows(l, a);
         if (li === (scene.cloudsAfter ?? 1)) sky();
         if (scene.lights && value(l.anim, now, easeOut) > 0.6) lanterns(li);
       }
@@ -438,6 +471,9 @@ export default function Diorama({ scene, onError }) {
           if (l.ground) return { ...l, img: paperCard(img, 0.01, 0, l.dusk) };
           return { ...l, img: paperCard(img, l.edge, l.haze ?? Math.min(0.24, Math.max(0, -l.d - 0.05) * 0.9), l.dusk), shadow: silhouette(img) };
         }).filter((l) => l.img);
+        if (!reduce) for (const l of layers) if (l.alive) {
+          l.moved = Object.assign(document.createElement("canvas"), { width: l.img.width, height: l.img.height });
+        }
         birds = birds.map((b, i) => ({ ...b, img: imgs[nl + i] })).filter((b) => b.img);
         clouds = clouds.map((c, i) => ({ ...c, img: imgs[nl + nb + i] })).filter((c) => c.img);
         ready = true;
@@ -455,6 +491,7 @@ export default function Diorama({ scene, onError }) {
 
     return () => {
       dead = true;
+      layers.forEach((l) => l.moved && forget(l.img));
       clearTimeout(chime);
       cancelAnimationFrame(raf);
       mo?.disconnect();
