@@ -318,13 +318,6 @@ sparks above the fire painted out) and `somine.mp4` (9 s seamless loop, 0.56 MB)
 
 ## 15. The ending: the garden party at dusk (on /yeni/)
 
-The invitation page has its own pop-up (`davet` in `src/dioramas.js`), for now made from
-the paintings of the other scenes. These would make it its own. Start each prompt with the style line
-at the top of this file.
-
-| File | Attach | Prompt (after the style line) |
-|---|---|---|
-| `6-cift.png` | `5-kral-kralice.jpg` | The same two people, same faces and hair, now as bride and groom having their first dance, holding each other and smiling. She wears a white lace wedding gown with a long skirt and small flowers in her hair; he wears a dark navy suit with a flower on the lapel. Full figures from head to shoes, feet visible. Only the couple, nothing else. Plain flat pure white background, no shadow on the ground. |
-| `6-masa.png` | `2-bahce.jpg` | One small round wedding table seen slightly from above, long ivory tablecloth with lace edge falling in soft folds to the ground, a low bouquet of pink roses and tulips, two lit candles, two glasses and plates, two simple wooden chairs with ribbons. Only the table and chairs, whole and not cut off. Plain flat pure light green background, no shadow. |
-| `6-arka.png` | `1-bataklik.jpg` | Wide panorama, 21:9: the bay of Izmir seen from a hillside garden just after sunset. Orange and pink light on the horizon, deep violet sky above with a few stars and a thin crescent moon, soft hills, the small lights of the city around the water and their reflections. No people, no trees in front, no text. |
-| `6-zemin.png` | `2-bahce.jpg` | An oval garden dance floor seen from above at an angle: pale stone paving in the middle with scattered rose petals, grass and small flowers around the edge, warm evening light. Nothing standing on it. Plain flat pure white background. |
+The invitation page has its own pop-up (`davet` in `src/dioramas.js`). The couple dancing, the
+feast table and the bay with the castle are painted for it; `tools/ending.py` cuts them out into
+`6-cift.webp`, `6-masa.webp` and `6-arka.webp`. The lanterns are drawn in code.

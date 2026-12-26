@@ -293,14 +293,14 @@ export default function Diorama({ scene, onError }) {
           ctx.stroke();
           for (let i = 0; i < st.n; i++, k++) {
             const p = at((i + 0.5) / st.n);
-            const turn = si ? total - 1 - k : k; // both sides together, toward the couple
+            const turn = 2 * Math.min(k, total - 1 - k); // from both ends, toward the middle
             const on = lit ? Math.min(1, Math.max(0, (now - lit - turn * 330) / 600)) : 0;
             const glow = on * (reduce ? 1 : 0.9 + 0.1 * Math.sin(s * 2.3 + k * 1.7));
             const r = W / 62, y = p.y + r * 1.3;
             if (glow > 0) {
               const g = ctx.createRadialGradient(p.x, y, 0, p.x, y, r * 4.6);
-              g.addColorStop(0, `rgba(255, 196, 92, ${0.75 * glow})`);
-              g.addColorStop(0.35, `rgba(255, 170, 70, ${0.28 * glow})`);
+              g.addColorStop(0, `rgba(255, 196, 92, ${0.95 * glow})`);
+              g.addColorStop(0.35, `rgba(255, 170, 70, ${0.42 * glow})`);
               g.addColorStop(1, "rgba(255, 160, 60, 0)");
               ctx.fillStyle = g;
               ctx.fillRect(p.x - r * 5, y - r * 5, r * 10, r * 10);

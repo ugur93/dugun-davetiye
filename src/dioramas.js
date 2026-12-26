@@ -124,17 +124,15 @@ export const DIORAMAS = {
   // in world units, hung after layer number `after`)
   davet: {
     layers: [
-      { src: P + "2-zemin.webp", size: [1100, 663], w: 1.1, h: 0.5, d: 0.24, a: 177, ground: true, dusk: 0.4 },
-      { src: P + "6-arka.webp", size: [1100, 425], w: 1.0, d: -0.26, flat: true, haze: 0 },
-      { src: P + "3-agac.webp", size: [830, 1100], sway: 0.005, x: -0.44, h: 0.4, d: -0.12, dusk: 0.45, haze: 0 },
-      { src: P + "3-agac-sag.webp", size: [830, 1100], sway: 0.005, x: 0.44, h: 0.4, d: -0.11, dusk: 0.45, haze: 0 },
-      { src: P + "2-begonvil-sol.webp", size: [742, 1100], sway: 0.004, x: -0.135, h: 0.4, d: -0.04, dusk: 0.28 },
-      { src: P + "2-begonvil-sag.webp", size: [819, 1100], sway: 0.004, x: 0.135, h: 0.4, d: -0.03, dusk: 0.28 },
-      { src: P + "3-cift.webp", size: [649, 694], x: 0.0, h: 0.3, d: 0.05, dusk: 0.06 },
+      { src: P + "2-zemin.webp", size: [1100, 663], w: 1.1, h: 0.5, d: 0.24, a: 177, ground: true, dusk: 0.26 },
+      { src: P + "6-arka.webp", size: [1400, 600], w: 1.16, d: -0.2, flat: true, haze: 0, dusk: 0.1 },
+      { src: P + "2-begonvil-sol.webp", size: [742, 1100], sway: 0.004, x: -0.43, h: 0.41, d: -0.06, dusk: 0.2 },
+      { src: P + "2-begonvil-sag.webp", size: [819, 1100], sway: 0.004, x: 0.43, h: 0.41, d: -0.05, dusk: 0.2 },
+      { src: P + "6-masa.webp", size: [796, 720], x: 0.27, h: 0.215, d: 0.06, dusk: 0.05 },
+      { src: P + "6-cift.webp", size: [758, 1000], x: -0.1, h: 0.36, d: 0.1 },
     ],
     lights: [
-      { after: 5, from: [-0.5, 0.36, -0.06], to: [-0.17, 0.4, -0.02], n: 5, sag: 0.07 },
-      { after: 5, from: [0.17, 0.4, -0.02], to: [0.5, 0.36, -0.06], n: 5, sag: 0.07 },
+      { after: 3, from: [-0.44, 0.41, -0.04], to: [0.44, 0.41, -0.04], n: 9, sag: 0.05 },
     ],
     fireflies: 9,
   },
