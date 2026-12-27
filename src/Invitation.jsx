@@ -27,8 +27,8 @@ function fadeIn(a, ms = 1500) {
 
 // the camera glides to the book on the table, and its cover is seen for a moment
 const GLIDE_MS = 3200;
-// the book opens where it lies and is seen open for a moment; then we lean over to page 1
-const OPEN_MS = 2300, LEAN_MS = 1500, SIDE_MS = 700;
+// then we lean over the closed book, and it opens there: page 1 is in its place at once
+const LEAN_MS = 1600, OPEN_MS = 1500, SIDE_MS = 700;
 
 export default function Invitation() {
   const { pathname } = useLocation();
@@ -54,7 +54,8 @@ export default function Invitation() {
   const [zoomFit, setZoomFit] = useState({ s: 2, dy: 0, pw: 0, ph: 0, cy: 0 });
   const pendingSide = useRef(null);
   const focusRef = useRef(null);
-  const [rise, setRise] = useState(false); // the book is opening on the table
+  const [rise, setRise] = useState(false); // from leaning over the closed book until it is open
+  const [over, setOver] = useState(null); // meanwhile: the side of the book we are above (0 left, 1 right: the cover)
   // Story mode: the book zooms in on one page at a time and turns by itself.
   const [auto, setAuto] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -119,7 +120,9 @@ export default function Invitation() {
     const centre = stage.offsetTop + stage.offsetHeight / 2;
     const cy = (TOP + innerHeight - BOTTOM) / 2;
     // pw/ph/cy: where the zoomed page sits on screen, for the spotlight around it
-    setZoomFit({ s, dy: cy - centre, pw: (w / 2) * s, ph: h * s, cy });
+    const fit = { s, dy: cy - centre, pw: (w / 2) * s, ph: h * s, cy };
+    setZoomFit(fit);
+    return fit;
   };
   useEffect(() => {
     if (!zoomed) return;
@@ -138,15 +141,12 @@ export default function Invitation() {
   const startStory = (delay) => {
     if (storyStarted.current) return;
     storyStarted.current = true;
-    setTimeout(() => {
-      zoomTo(0);
-      setAuto(true);
-      setPaused(false);
-      setCoach(true);
-    }, delay);
+    const read = () => { setAuto(true); setPaused(false); setCoach(true); };
+    setTimeout(() => { zoomTo(0); if (!rise) read(); }, delay);
+    if (rise) setTimeout(read, OPEN_MS); // once the cover has turned over
   };
   useEffect(() => {
-    if (phase === "book" && spread > 0) startStory(rise ? OPEN_MS : 900);
+    if (phase === "book" && spread > 0) startStory(rise ? 0 : 900);
   }, [phase, spread > 0]);
   useEffect(() => {
     if (!coach) return;
@@ -206,10 +206,18 @@ export default function Invitation() {
     if (byTap) { unlockSfx(); startMusic(); }
     setOpening(true);
     // the card goes with a warm flare and the camera glides to the book on the table;
-    // the real book takes its place there and opens without moving
+    // the real book takes its place there, we lean over it, and only then it opens. Where
+    // the screen is too narrow for both pages, the view follows the cover as it turns
     setTimeout(() => setPhase("book"), GLIDE_MS);
-    setTimeout(() => { setRise(true); go(1); setOpening(false); navigator.vibrate?.(25); }, GLIDE_MS + 280);
-    setTimeout(() => setRise(false), GLIDE_MS + 280 + OPEN_MS + LEAN_MS);
+    setTimeout(() => {
+      const fit = measureZoom();
+      setRise(true);
+      setOver(fit && innerWidth / 2 + fit.pw * 1.4 > innerWidth ? 1 : 0);
+      setOpening(false);
+    }, GLIDE_MS + 280);
+    const open = GLIDE_MS + 280 + LEAN_MS + 150;
+    setTimeout(() => { setOver(0); go(1); navigator.vibrate?.(25); }, open);
+    setTimeout(() => { setRise(false); setOver(null); }, open + OPEN_MS);
   };
   // Turn the pages one by one (quickly) until `target` is open.
   const rollTo = (target) => {
@@ -337,11 +345,11 @@ export default function Invitation() {
     x < innerWidth * 0.28 ? prev() : next();
   };
   // reading a page or sitting back, the book stays where it lies on the table
-  const reading = zoomed && spread > 0;
+  const reading = (zoomed && spread > 0) || over !== null;
   const wasReading = useRef(false);
   const lean = reading !== wasReading.current;
   useEffect(() => { wasReading.current = reading; }, [reading]);
-  useCamera(focusRef, reading && zoomFit.pw ? { ...zoomFit, side } : null, rise ? LEAN_MS : lean ? 1100 : SIDE_MS);
+  useCamera(focusRef, reading && zoomFit.pw ? { ...zoomFit, side: over ?? side } : null, rise ? (spread ? OPEN_MS : LEAN_MS) : lean ? 1100 : SIDE_MS);
 
   const playLabel = !zoomed || !auto ? t("Oynat", "Spill av") : paused ? t("Devam", "Fortsett") : t("Durdur", "Pause");
 
@@ -387,7 +395,7 @@ export default function Invitation() {
       )}
 
       {/* language: Türkçe / Norsk */}
-      <div className={`lang${zoomed && spread ? " hide" : ""}`} role="group" aria-label="Dil / Språk">
+      <div className={`lang${reading ? " hide" : ""}`} role="group" aria-label="Dil / Språk">
         {[["tr", "TR"], ["no", "NO"]].map(([code, label]) => (
           <button key={code} className={lang === code ? "on" : ""} onClick={() => setLang(code)} aria-pressed={lang === code}>{label}</button>
         ))}
@@ -432,7 +440,7 @@ export default function Invitation() {
       )}
 
       {/* story progress: one segment per page, the current one fills while it is read */}
-      {spread > 0 && zoomed && (
+      {spread > 0 && zoomed && !rise && (
         <div className="story-bar" aria-hidden="true">
           {pages.map((P, i) => (
             <span key={i} className={i < pageIdx ? "done" : ""}>
@@ -464,7 +472,7 @@ export default function Invitation() {
         />
       )}
 
-      {spread > 0 && zoomed && pageIdx >= 0 && pageIdx < INVITE && !rolling && (
+      {spread > 0 && zoomed && pageIdx >= 0 && pageIdx < INVITE && !rolling && !rise && (
         <button className="skip" onClick={skipToInvite}>
           {t("Davetiyeye geç", "Hopp til invitasjonen")}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 6l6 6-6 6M13 6l6 6-6 6" /></svg>
@@ -472,7 +480,7 @@ export default function Invitation() {
       )}
 
       {/* footer: what to do now, and big page controls everyone can see */}
-      <nav className={`ui${spread && (zoomed || !rise) ? " show" : ""}${zoomed && spread ? " zoomed" : ""}`}>
+      <nav className={`ui${spread && !rise ? " show" : ""}${zoomed && spread ? " zoomed" : ""}`}>
         {(() => {
           // Zoomed in, the page fills the space above the controls: no hint line there.
           const hint = !zoomed && t("Okumak için bir sayfaya dokunun", "Trykk på en side for å lese");
@@ -505,7 +513,7 @@ export default function Invitation() {
         )}
       </nav>
 
-      {zoomed && spread > 0 && (
+      {zoomed && spread > 0 && !rise && (
         <button className="unzoom" onClick={unzoom} aria-label={t("Kitabın tamamını göster", "Vis hele boken")}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
             <circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5M8 10.5h5" />
