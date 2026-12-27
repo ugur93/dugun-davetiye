@@ -1,7 +1,6 @@
 // The table the book lies on: plain dark wood with a soft vignette, or an
 // optional looping video (WEDDING.backgroundVideo).
-// The opening: the lily card is read by the sea (WEDDING.room) where the book
-// already lies on a table; then the camera glides to the book, and the
+// The opening: the closed book lies alone on a table by the sea (WEDDING.room). The
 // real book, lying exactly over the painted one, opens there without moving. To read a
 // page the camera leans over: `.camera` moves together with the book (useCamera, room.js).
 import { useEffect, useState } from "react";
@@ -29,12 +28,12 @@ const PETALS = [[8, 17, 0], [22, 21, -6], [37, 19, -12], [55, 23, -3], [68, 18, 
 const place = ([x, y, w, h]) => ({ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` });
 const url = (f) => import.meta.env.BASE_URL + f;
 
-// The place: the book lies on a table by the sea; the camera glides to it.
-function Room({ stage, still, spread, onGone }) {
+// The place: the book lies on a table by the sea; the camera is near it.
+function Room({ stage, still, landed, spread, onGone }) {
   const { room, view } = useRoom();
   useEffect(() => {
     if (!room) return onGone();
-    // the card waits for the room and the book on its table
+    // the start waits for the picture and the book on its table
     Promise.all([room.src, room.book.src].map((f) => new Promise((ok, no) => Object.assign(new Image(), { onload: ok, onerror: no, src: url(f) }))))
       .catch(onGone).then(resolveBg);
   }, []);
@@ -50,10 +49,9 @@ function Room({ stage, still, spread, onGone }) {
   );
 }
 
-// stage: "card" (the lily card before the room), "room" (gliding to the book on the
-// table), "table" (the real book has taken the painted one's place and is read there)
-// still: a page is being read, the sea rests; spread: the open pages
-export default function Background({ stage = "table", light, still, spread }) {
+// stage: "card" (loading), "room" (the closed book on the table, waiting to be opened), "table" (the real book has taken the painted one's place and is read there)
+// still: a page is being read, the sea rests; landed: the real book is shown; spread: the open pages
+export default function Background({ stage = "table", light, still, landed, spread }) {
   const [mood, setMood] = useState(light);
   if (light && light !== mood) setMood(light); // while pages roll past, the light stays
   const [hasRoom, setHasRoom] = useState(true); // false: its picture is missing, the table photo is used
@@ -65,8 +63,8 @@ export default function Background({ stage = "table", light, still, spread }) {
     if (!videoSrc && !hasRoom) resolveBg();
   }, [videoSrc]);
   return (
-    <div className={`room st-${stage}${hasRoom ? "" : " no-room"}${videoReady ? " has-video" : ""}`} aria-hidden="true">
-      {hasRoom && <Room stage={stage} still={still} spread={spread} onGone={() => setHasRoom(false)} />}
+    <div className={`room st-${stage}${hasRoom ? "" : " no-room"}${still && spread ? " reading" : ""}${videoReady ? " has-video" : ""}`} aria-hidden="true">
+      {hasRoom && <Room stage={stage} still={still} landed={landed} spread={spread} onGone={() => setHasRoom(false)} />}
       {!hasRoom && <div className="tabletop" style={{ backgroundImage: `url(${url(isTall() ? "resimler/masa-dikey.jpg" : "resimler/masa.jpg")})` }} />}
       {["lake", "garden", "sea", "royal", "night"].map((m) => <div key={m} className={`mood ${m}${mood === m || (m === "garden" && mood === "meadow") ? " on" : ""}`} />)}
       <div className="bokeh">
@@ -93,8 +91,6 @@ export default function Background({ stage = "table", light, still, spread }) {
           onError={() => setVideoIndex((i) => i + 1)}
         />
       )}
-      <div className="veil" />
-      <div className="flare" />
     </div>
   );
 }

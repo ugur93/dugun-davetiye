@@ -62,12 +62,13 @@ const css = (m) => {
  * the book and the table always get the same movement, as when we lean over the table
  * to read a page and sit back again.
  * focusRef: the book's element, untransformed in the middle of the stage.
- * page: null (sitting back, the whole book on the table) or { s, dy, side } to read.
+ * page: "start" (the closed book up close), null (sitting back, the whole open book on the
+ * table) or { s, dy, side } to read.
  */
 export function useCamera(focusRef, page, ms) {
   const now = useRef(null); // where the open book's corners are on screen
   const raf = useRef(0);
-  const key = page ? `${page.s},${page.dy},${page.side}` : "table";
+  const key = page?.s ? `${page.s},${page.dy},${page.side}` : page || "table";
   const [size, setSize] = useState(0);
   useEffect(() => {
     const on = () => { now.current = null; setSize((n) => n + 1); };
@@ -79,6 +80,7 @@ export function useCamera(focusRef, page, ms) {
     const room = pickRoom();
     const w = el?.offsetWidth, h = el?.offsetHeight;
     if (!w || !room) return;
+    el.style.setProperty("--cover", w / 2 / 700); // .flat-cover
     const st = el.parentElement.getBoundingClientRect(); // the stage itself never moves
     const ox = st.left + st.width / 2, oy = st.top + st.height / 2;
     const { W, H, zoom, focus } = viewOf(room);
@@ -89,7 +91,19 @@ export function useCamera(focusRef, page, ms) {
     ]));
     const book = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
     const onTable = book.map((p) => at(lying, p));
-    const to = page ? book.map(([x, y]) => [page.s * (x + (page.side ? -w / 4 : w / 4)), page.s * y + page.dy]) : onTable;
+    // the start: the closed book in the middle, a little up to leave room for the button
+    const corners = cover.map((p) => at(lying, p));
+    const mid = [0, 1].map((i) => corners.reduce((n, p) => n + p[i], 0) / 4);
+    const near = Math.max(1, Math.min((innerWidth * 0.64) / (corners[2][0] - corners[3][0]), (innerHeight * 0.4) / (corners[3][1] - corners[0][1])));
+    // never past the picture's edges
+    const edge = (i, screen, size, o) => {
+      const first = (screen / 2 - ((i ? focus[1] : focus[0]) / 100) * size * zoom - o); // the picture's edge now
+      const lo = screen - o - near * (first + size * zoom), hi = -o - near * first;
+      return Math.min(hi, Math.max(lo, (i ? innerHeight * 0.47 : innerWidth / 2) - o - near * mid[i]));
+    };
+    const slide = [edge(0, innerWidth, W, ox), edge(1, innerHeight, H, oy)];
+    const start = onTable.map((p) => p.map((v, i) => near * v + slide[i]));
+    const to = page === "start" ? start : page ? book.map(([x, y]) => [page.s * (x + (page.side ? -w / 4 : w / 4)), page.s * y + page.dy]) : onTable;
     const show = (q) => {
       now.current = q;
       el.style.transform = css(mapOf(book, q));

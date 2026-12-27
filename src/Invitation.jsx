@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import Book from "./components/Book.jsx";
 import { buildPages, invitePage } from "./components/Pages.jsx";
-import { greetingName, isPlural, isSen, useGuest } from "./guest.js";
-import Envelope from "./components/Envelope.jsx";
+import { greetingName, useGuest } from "./guest.js";
+import Start from "./components/Start.jsx";
 import Background, { bgReady } from "./components/Background.jsx";
 import { WEDDING } from "./content.js";
 import { useCamera } from "./room.js";
@@ -25,9 +25,7 @@ function fadeIn(a, ms = 1500) {
   }, 50);
 }
 
-// the camera glides to the book on the table, and its cover is seen for a moment
-const GLIDE_MS = 3200;
-// then we lean over the closed book, and it opens there: page 1 is in its place at once
+// after the tap we lean over the closed book, and it opens there: page 1 is in its place at once
 const LEAN_MS = 1600, OPEN_MS = 1500, SIDE_MS = 700;
 
 export default function Invitation() {
@@ -42,10 +40,9 @@ export default function Invitation() {
   const INVITE = invitePage(pages); // page index of the invitation (date, place)
   const spread = spreadFromPath(pathname, SPREADS);
 
-  // envelope → book. Deep links go straight to the book.
+  // the closed book on the table ("names") → the book. Deep links go straight to the book.
   const [phase, setPhase] = useState(spread > 0 ? "book" : "names");
   const [ready, setReady] = useState(false); // cover and paper loaded
-  const [opening, setOpening] = useState(false); // envelope opening → cover opening
   // Tapping a page zooms the book in on it (side 0 = left, 1 = right).
   const [zoomed, setZoomed] = useState(false);
   // pop-ups wait for the first zoom: the two-page view the book opens on only flashes by
@@ -55,6 +52,7 @@ export default function Invitation() {
   const pendingSide = useRef(null);
   const focusRef = useRef(null);
   const [rise, setRise] = useState(false); // from leaning over the closed book until it is open
+  const [landed, setLanded] = useState(spread > 0); // the real book has taken the painted one's place
   const [over, setOver] = useState(null); // meanwhile: the side of the book we are above (0 left, 1 right: the cover)
   // Story mode: the book zooms in on one page at a time and turns by itself.
   const [auto, setAuto] = useState(false);
@@ -72,8 +70,8 @@ export default function Invitation() {
   const audio = useRef(null);
   const userMuted = useRef(false);
 
-  // The envelope waits while the cover, paper and table video load
-  // (at least 1.2 s, at most 6 s), so the book appears without popping in.
+  // The start waits while the cover, paper and table picture load
+  // (at least 0.6 s, at most 6 s), so the book appears without popping in.
   useEffect(() => {
     if (phase !== "names") return;
     let done = false;
@@ -84,8 +82,8 @@ export default function Invitation() {
       i.onload = i.onerror = r;
       i.src = import.meta.env.BASE_URL + file;
     });
-    const minimum = new Promise((r) => setTimeout(r, 1200));
-    Promise.all([minimum, bgReady, img(WEDDING.cover), img(WEDDING.paper.left[0]), img(WEDDING.paper.right[0])]).then(show);
+    const minimum = new Promise((r) => setTimeout(r, 600));
+    Promise.all([minimum, bgReady, img(WEDDING.cover), img("resimler/kapak-duz.webp"), img(WEDDING.paper.left[0]), img(WEDDING.paper.right[0])]).then(show);
     const cap = setTimeout(show, 6000);
     return () => {
       done = true;
@@ -160,8 +158,8 @@ export default function Invitation() {
   }, []);
 
   // Music from the very start: browsers only allow sound after a touch, so it
-  // starts on the first interaction anywhere (also when the lily is dragged,
-  // or the page was opened straight on a /sayfa/1 link).
+  // starts on the first interaction anywhere (also when
+  // the page was opened straight on a /sayfa/1 link).
   useEffect(() => {
     const events = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
     const off = () => events.forEach((ev) => document.removeEventListener(ev, onTap, true));
@@ -196,26 +194,18 @@ export default function Invitation() {
     startMusic(); // called inside the tap itself, which iOS Safari requires
     go(1);
   };
-  // The lily is turned (music starts if it was a tap); when the card has been
-  // read, it fades away, the book appears on the table and its cover opens.
-  const turnFlower = (byTap) => {
-    if (byTap) { unlockSfx(); startMusic(); }
-  };
+  // From the start we lean over the closed book: a flat picture of its cover, which stays
+  // sharp while the view moves. Above it the real book takes its place, and only then it opens. Where the screen is too narrow for both pages, the view
+  // follows the cover as it turns.
   const enterBook = (byTap) => {
-    if (opening || phase !== "names") return;
+    if (phase !== "names") return;
     if (byTap) { unlockSfx(); startMusic(); }
-    setOpening(true);
-    // the card goes with a warm flare and the camera glides to the book on the table;
-    // the real book takes its place there, we lean over it, and only then it opens. Where
-    // the screen is too narrow for both pages, the view follows the cover as it turns
-    setTimeout(() => setPhase("book"), GLIDE_MS);
-    setTimeout(() => {
-      const fit = measureZoom();
-      setRise(true);
-      setOver(fit && innerWidth / 2 + fit.pw * 1.4 > innerWidth ? 1 : 0);
-      setOpening(false);
-    }, GLIDE_MS + 280);
-    const open = GLIDE_MS + 280 + LEAN_MS + 150;
+    setPhase("book");
+    setRise(true);
+    const fit = measureZoom();
+    setOver(fit && innerWidth / 2 + fit.pw * 1.4 > innerWidth ? 1 : 0);
+    setTimeout(() => setLanded(true), LEAN_MS);
+    const open = LEAN_MS + 400;
     setTimeout(() => { setOver(0); go(1); navigator.vibrate?.(25); }, open);
     setTimeout(() => { setRise(false); setOver(null); }, open + OPEN_MS);
   };
@@ -349,23 +339,15 @@ export default function Invitation() {
   const wasReading = useRef(false);
   const lean = reading !== wasReading.current;
   useEffect(() => { wasReading.current = reading; }, [reading]);
-  useCamera(focusRef, reading && zoomFit.pw ? { ...zoomFit, side: over ?? side } : null, rise ? (spread ? OPEN_MS : LEAN_MS) : lean ? 1100 : SIDE_MS);
+  useCamera(focusRef, reading && zoomFit.pw ? { ...zoomFit, side: over ?? side } : spread ? null : "start", rise ? (spread ? OPEN_MS : LEAN_MS) : lean ? 1100 : SIDE_MS);
 
   const playLabel = !zoomed || !auto ? t("Oynat", "Spill av") : paused ? t("Devam", "Fortsett") : t("Durdur", "Pause");
 
   return (
     <>
-      <Background stage={phase === "book" ? "table" : opening ? "room" : "card"} light={place} still={reading} spread={spread} />
+      <Background stage={phase === "book" ? "table" : ready ? "room" : "card"} light={place} still={reading} landed={landed} spread={spread} />
 
-      <Envelope
-        show={phase === "names"}
-        ready={ready}
-        name={greetingName(guest)}
-        plural={isPlural(guest)}
-        sen={isSen(guest)}
-        onTurn={turnFlower}
-        onProceed={enterBook}
-      />
+      <Start show={phase === "names" && ready} name={greetingName(guest)} onOpen={enterBook} />
 
       <audio
         ref={audio}
@@ -407,7 +389,10 @@ export default function Invitation() {
             ref={focusRef}
             className="focus"
           >
-            <div className={`tilt${spread ? " open" : ""}${zoomed && spread ? " zoomed" : ""}`}>
+            {(phase === "names" || !landed || rise) && (
+              <img className="flat-cover" src={import.meta.env.BASE_URL + "resimler/kapak-duz.webp"} alt="" style={{ opacity: spread ? 0 : 1 }} />
+            )}
+            <div className={`tilt${landed ? "" : " waiting"}${spread ? " open" : ""}${zoomed && spread ? " zoomed" : ""}`}>
               <Book
                 pages={pages}
                 spread={spread}
@@ -427,7 +412,7 @@ export default function Invitation() {
       </main>
 
       {!spread && (
-        <div className={`open-cta${phase === "book" && !opening && !rise ? " show" : ""}`}>
+        <div className={`open-cta${phase === "book" && !rise ? " show" : ""}`}>
           <p className="cover-date">{pick(WEDDING, "dateText", lang)} · {WEDDING.venue.split("·")[0].trim()}, {WEDDING.city}</p>
           <button className="open-btn" onClick={open}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

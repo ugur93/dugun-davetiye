@@ -3,11 +3,11 @@ import { drawAlive, forget } from "../alive.js";
 import { load } from "./PopUp.jsx";
 import { PARTS } from "./CoverPlate.jsx";
 
-// The painted book lying on the table of the room. While the camera glides to it the
-// picture on its cover comes alive, and once there a golden light sweeps over its gold.
+// The painted book lying on the table of the room. While it waits to be opened the
+// picture on its cover comes alive, and now and then a golden light sweeps over its gold.
 // It stays under the open book as its thick block of pages; gone: while a page is read.
 // plate: the corners of the cover's picture in the painting, in % (from top left, clockwise)
-const SWEEP = [1.8, 1.5]; // seconds after the glide starts, and how long
+const SWEEP = [1.4, 1.5, 5.5]; // seconds after it is seen, how long, and again after
 const LOUDER = 1.7; // the picture is small here, so it moves a bit more
 const still = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -67,7 +67,7 @@ export default function PaintedBook({ src, plate, style, stage, gone }) {
       last = now;
       const cv = canvas.current, g = cv.getContext("2d"), w = cv.width, h = cv.height, { base } = pics.current;
       if (!drawAlive(cv, base, parts, now / 1000)) { g.clearRect(0, 0, w, h); g.drawImage(base, 0, 0); }
-      const u = ((now - t0) / 1000 - SWEEP[0]) / SWEEP[1];
+      const s = (now - t0) / 1000 - SWEEP[0], u = s < 0 ? -1 : (s % SWEEP[2]) / SWEEP[1];
       if (u < 0 || u > 1) return;
       // a slanting band of light, from left to right: bright on the gold, faint on the leather
       const gold = (pics.current.gold ??= goldOf(base, plate));

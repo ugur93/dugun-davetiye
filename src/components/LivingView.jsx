@@ -49,7 +49,7 @@ export default function LivingView({ src, view, running }) {
         g.ellipse(x * w, Y, r * 2.4, r * 0.55, 0, 0, 7);
         g.fill();
       }
-      for (const [i, [cx, cy, cr]] of view.candles.entries()) {
+      for (const [i, [cx, cy, cr]] of (view.candles ?? []).entries()) {
         const f = 0.7 + 0.18 * Math.sin(s * 5.1 + i * 2.2) + 0.12 * Math.sin(s * 9.3 + i * 4.1), R = cr * w;
         const c = g.createRadialGradient(cx * w, cy * h, 0, cx * w, cy * h, R);
         c.addColorStop(0, `rgba(255, 190, 90, ${0.38 * f})`);

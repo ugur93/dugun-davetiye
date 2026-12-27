@@ -4,7 +4,7 @@ Writes public/resimler/kitap-masada*.webp and prints their place in % for src/co
 import sys, cv2, numpy as np
 cover = cv2.imread(sys.argv[1]); ch, cw = cover.shape[:2]
 W, D, T = .75, 1.0, .05   # width, length, thickness
-def render(room, horizon, cx, y_mid, width_px, name, turn=-6, f=1200, dark=.62):
+def render(room, horizon, cx, y_mid, width_px, name, turn=-6, f=1200, dark=.62, sharp=1.5):
     im = cv2.imread(room); H, Wd = im.shape[:2]; cy = H / 2
     th = np.arctan((cy - horizon) / f); c, s = np.cos(th), np.sin(th)
     # camera at height 1 looking down by th; table point (X right, Z away, Y up)
@@ -57,12 +57,17 @@ def render(room, horizon, cx, y_mid, width_px, name, turn=-6, f=1200, dark=.62):
     rgb = book[..., :3] + np.array([4, 7, 14]) * (sh * (1 - al))[..., None]
     out = np.dstack([rgb / np.maximum(A, 1e-3)[..., None], A * 255]).clip(0, 255).astype(np.uint8)
     ys, xs = np.where(out[..., 3] > 3); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-    cv2.imwrite(f"public/resimler/{name}.webp", out[y0:y1, x0:x1], [cv2.IMWRITE_WEBP_QUALITY, 88])
+    # sharper than the picture it lies in: the view comes close to it
+    A2 = np.dstack([canvas[..., :3] / np.maximum(canvas[..., 3:] / 255, 1e-3), canvas[..., 3:]])[y0 * ss:y1 * ss, x0 * ss:x1 * ss]
+    base = cv2.resize(out[y0:y1, x0:x1], None, fx=ss, fy=ss, interpolation=cv2.INTER_CUBIC).astype(np.float32)
+    top = (A2[..., 3:] > 250).astype(np.float32); big = A2 * top + base * (1 - top)
+    big = cv2.resize(big, None, fx=sharp / ss, fy=sharp / ss, interpolation=cv2.INTER_AREA)  # much larger than shown, it would look grainy
+    cv2.imwrite(f"public/resimler/{name}.webp", big.clip(0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 86])
     q = np.array([P(-x, y, T), P(x, y, T), P(x, -y, T), P(-x, -y, T)]); m = q.mean(0)
     print(name, "box", [float(round(v, 2)) for v in (x0 / Wd * 100, y0 / H * 100, (x1 - x0) / Wd * 100, (y1 - y0) / H * 100)], "middle", (m / [Wd, H] * 100).round(1), "corners", (q / [Wd, H] * 100).round(2).tolist())
     a_ = out[..., 3:] / 255.; return (im * (1 - a_) + out[..., :3] * a_).astype(np.uint8)
 # a little to the right: its left page opens onto the table beside it
 a = render("public/resimler/deniz.jpg", 220, 1130, 822, 335, "kitap-masada", turn=-3, dark=.5)
-b = render("public/resimler/deniz-dikey.jpg", 515, 712, 1335, 335, "kitap-masada-dikey", turn=-2, dark=.5)
+b = render("public/resimler/deniz-dikey.jpg", 515, 712, 1335, 335, "kitap-masada-dikey", turn=-2, dark=.5, sharp=1.25)
 if len(sys.argv) > 2:
     b2 = cv2.resize(b, (633, 1125)); cv2.imwrite(sys.argv[2], np.hstack([a, b2]))

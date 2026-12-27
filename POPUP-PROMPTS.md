@@ -324,6 +324,8 @@ feast table and the bay with the castle are painted for it; `tools/ending.py` cu
 
 ## 16. Opening by the sea
 
-`public/resimler/deniz-dikey.jpg` (phones, 9:16) and `deniz.jpg` (computers, 16:9): a table by the sea at
-sunset. The book is drawn onto the table by `tools/book_on_table.py`; the sea, flowers and candles are
-moved in code (`view` in `src/content.js`). The fireplace pictures are kept in `art/`.
+The site starts with the closed book alone on the table; a tap (or 8 seconds) leans the view over it and it opens.
+Originals: `art/deniz-dikey.jpg` (phones) and `art/deniz.jpg` (computers). `tools/clear_table.py` clears the
+table, `tools/book_on_table.py` draws the book onto it. The sea and flowers are moved in code (`view` in
+`src/content.js`). The fireplace pictures, the lily and its card are kept in `art/`.
+If the cover changes: also replace `public/resimler/kapak-duz.webp` (the cover seen straight on).
