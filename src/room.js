@@ -1,37 +1,38 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { WEDDING } from "./content.js";
 
-// the room picture (portrait on phones), or null when there is none
+// the picture of the place (portrait on phones), or null when there is none
 export const isTall = () => matchMedia("(max-aspect-ratio: 1/1)").matches;
 export function pickRoom() {
   const r = WEDDING.room;
   return (r && ((isTall() && r.tall) || r.wide)) || null;
 }
 
-// The transform that lays the real closed book exactly over the painted one on the
-// table, once the camera has glided to it. `stage` holds the book, untransformed.
-export function overPaintedBook(stage) {
-  const room = pickRoom();
-  const cover = stage.querySelector(".cover-front");
-  const tilt = stage.querySelector(".tilt");
-  if (!room || !cover?.offsetWidth) return null;
-  const keep = [stage.style.transition, stage.style.transform];
-  stage.style.transition = "none";
-  stage.style.transform = "none";
-  const s = stage.getBoundingClientRect(), c = cover.getBoundingClientRect();
-  const turn = new DOMMatrix(getComputedStyle(tilt).transform);
-  [stage.style.transition, stage.style.transform] = keep;
-  // measured from the middle of the stage, where its transform starts
-  const ox = s.left + s.width / 2, oy = s.top + s.height / 2;
-  const cx = c.left + c.width / 2 - ox, cy = c.top + c.height / 2 - oy;
-  const { a: big } = new DOMMatrix(getComputedStyle(stage.querySelector(".book")).transform); // closed, it is drawn larger
-  const w = (cover.offsetWidth / 2) * big, h = (cover.offsetHeight / 2) * big;
-  const from = [[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => [cx + turn.a * x + turn.c * y, cy + turn.b * x + turn.d * y]);
+// How the picture is shown once the camera has glided to the book: near enough for the
+// open book to fill the screen, never past the picture's edges. All in px / %.
+export function viewOf(room) {
   const W = Math.max(innerWidth, innerHeight * room.ar), H = W / room.ar;
-  const to = room.book.corners.map(([x, y]) => [
-    innerWidth / 2 + ((x - room.focus[0]) / 100) * W * room.zoom - ox,
-    innerHeight / 2 + ((y - room.focus[1]) / 100) * H * room.zoom - oy,
-  ]);
-  // the 8 numbers of the perspective map from → to (Gaussian elimination)
+  const [a, b, c, d] = room.book.corners;
+  const spread = (2 * (c[0] - d[0]) * W) / 100; // the open book, along its near edge
+  const zoom = Math.max(1, Math.min(room.zoom, (innerWidth * 0.95) / spread));
+  const inside = (f, screen, size) => { const m = (50 * screen) / (size * zoom); return Math.min(100 - m, Math.max(m, f)); };
+  return { W, H, zoom, focus: [inside(room.focus[0], innerWidth, W), inside(room.focus[1], innerHeight, H)] };
+}
+
+// the picture for this screen; again when the screen is turned or resized
+export function useRoom() {
+  const [state, set] = useState(() => { const room = pickRoom(); return { room, view: room && viewOf(room) }; });
+  useEffect(() => {
+    const on = () => { const room = pickRoom(); set({ room, view: room && viewOf(room) }); };
+    addEventListener("resize", on);
+    return () => removeEventListener("resize", on);
+  }, []);
+  return state;
+}
+
+// ---- perspective maps, as 3×3 matrices [a b c d e f g h 1] ----
+// the map that takes four points to four others (Gaussian elimination)
+function mapOf(from, to) {
   const m = from.flatMap(([x, y], i) => {
     const [u, v] = to[i];
     return [[x, y, 1, 0, 0, 0, -u * x, -u * y, u], [0, 0, 0, x, y, 1, -v * x, -v * y, v]];
@@ -45,6 +46,67 @@ export function overPaintedBook(stage) {
       for (let k = i; k < 9; k++) m[r][k] -= f * m[i][k];
     }
   }
-  const [a, b, tx, d, e, ty, g, j] = m.map((r, i) => r[8] / r[i]);
-  return `matrix3d(${[a, d, 0, g, b, e, 0, j, 0, 0, 1, 0, tx, ty, 0, 1].map((n) => +n.toFixed(8)).join(",")})`;
+  return [...m.map((r, i) => r[8] / r[i]), 1];
+}
+const at = (m, [x, y]) => {
+  const w = m[6] * x + m[7] * y + m[8];
+  return [(m[0] * x + m[1] * y + m[2]) / w, (m[3] * x + m[4] * y + m[5]) / w];
+};
+const css = (m) => {
+  const [a, b, c, d, e, f, g, h] = m.map((n) => +n.toFixed(9));
+  return !g && !h ? `matrix(${a},${d},${b},${e},${c},${f})` : `matrix3d(${a},${d},0,${g},${b},${e},0,${h},0,0,1,0,${c},${f},0,1)`;
+};
+
+/**
+ * The camera. The open book lies on the table of the picture and never moves on it:
+ * the book and the table always get the same movement, as when we lean over the table
+ * to read a page and sit back again.
+ * focusRef: the book's element, untransformed in the middle of the stage.
+ * page: null (sitting back, the whole book on the table) or { s, dy, side } to read.
+ */
+export function useCamera(focusRef, page, ms) {
+  const now = useRef(null); // where the open book's corners are on screen
+  const raf = useRef(0);
+  const key = page ? `${page.s},${page.dy},${page.side}` : "table";
+  const [size, setSize] = useState(0);
+  useEffect(() => {
+    const on = () => { now.current = null; setSize((n) => n + 1); };
+    addEventListener("resize", on);
+    return () => removeEventListener("resize", on);
+  }, []);
+  useLayoutEffect(() => {
+    const el = focusRef.current, table = document.querySelector(".camera");
+    const room = pickRoom();
+    const w = el?.offsetWidth, h = el?.offsetHeight;
+    if (!w || !room) return;
+    const st = el.parentElement.getBoundingClientRect(); // the stage itself never moves
+    const ox = st.left + st.width / 2, oy = st.top + st.height / 2;
+    const { W, H, zoom, focus } = viewOf(room);
+    const cover = [[0, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [0, h / 2]];
+    const lying = mapOf(cover, room.book.corners.map(([x, y]) => [
+      innerWidth / 2 + ((x - focus[0]) / 100) * W * zoom - ox,
+      innerHeight / 2 + ((y - focus[1]) / 100) * H * zoom - oy,
+    ]));
+    const book = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
+    const onTable = book.map((p) => at(lying, p));
+    const to = page ? book.map(([x, y]) => [page.s * (x + (page.side ? -w / 4 : w / 4)), page.s * y + page.dy]) : onTable;
+    const show = (q) => {
+      now.current = q;
+      el.style.transform = css(mapOf(book, q));
+      if (!table) return;
+      table.style.transformOrigin = `${ox}px ${oy}px`;
+      table.style.transform = q === onTable ? "none" : css(mapOf(onTable, q));
+    };
+    cancelAnimationFrame(raf.current);
+    const from = now.current;
+    if (!from || matchMedia("(prefers-reduced-motion: reduce)").matches) return show(to);
+    const t0 = performance.now();
+    const step = (t) => {
+      const u = Math.min(1, Math.max(0, (t - t0) / ms)), k = u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2;
+      show(u === 1 ? to : from.map((p, i) => p.map((v, j) => v + (to[i][j] - v) * k)));
+      if (u < 1) raf.current = requestAnimationFrame(step);
+    };
+    raf.current = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf.current);
+  }, [key, size]);
 }

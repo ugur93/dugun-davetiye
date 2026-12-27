@@ -6,7 +6,7 @@ import { greetingName, isPlural, isSen, useGuest } from "./guest.js";
 import Envelope from "./components/Envelope.jsx";
 import Background, { bgReady } from "./components/Background.jsx";
 import { WEDDING } from "./content.js";
-import { overPaintedBook } from "./room.js";
+import { useCamera } from "./room.js";
 import { useTilt } from "./tilt.js";
 import { setAmbience, setSfxMuted, unlockSfx } from "./sound.js";
 import { pick, setLang, useLang, useTx } from "./i18n.js";
@@ -27,6 +27,8 @@ function fadeIn(a, ms = 1500) {
 
 // the camera glides to the book on the table, and its cover is seen for a moment
 const GLIDE_MS = 3200;
+// the book opens where it lies and is seen open for a moment; then we lean over to page 1
+const OPEN_MS = 2300, LEAN_MS = 1500, SIDE_MS = 700;
 
 export default function Invitation() {
   const { pathname } = useLocation();
@@ -52,9 +54,7 @@ export default function Invitation() {
   const [zoomFit, setZoomFit] = useState({ s: 2, dy: 0, pw: 0, ph: 0, cy: 0 });
   const pendingSide = useRef(null);
   const focusRef = useRef(null);
-  const stageRef = useRef(null);
-  const [rise, setRise] = useState(false); // the book is lifting from the table and opening
-  const [lie, setLie] = useState(null); // the closed book lying on the table of the room picture
+  const [rise, setRise] = useState(false); // the book is opening on the table
   // Story mode: the book zooms in on one page at a time and turns by itself.
   const [auto, setAuto] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -146,7 +146,7 @@ export default function Invitation() {
     }, delay);
   };
   useEffect(() => {
-    if (phase === "book" && spread > 0) startStory(rise ? 0 : 900);
+    if (phase === "book" && spread > 0) startStory(rise ? OPEN_MS : 900);
   }, [phase, spread > 0]);
   useEffect(() => {
     if (!coach) return;
@@ -206,13 +206,10 @@ export default function Invitation() {
     if (byTap) { unlockSfx(); startMusic(); }
     setOpening(true);
     // the card goes with a warm flare and the camera glides to the book on the table;
-    // the real book takes its place there, lifts, opens and comes near in one movement
-    setTimeout(() => {
-      setLie(overPaintedBook(stageRef.current));
-      requestAnimationFrame(() => requestAnimationFrame(() => setPhase("book")));
-    }, GLIDE_MS);
+    // the real book takes its place there and opens without moving
+    setTimeout(() => setPhase("book"), GLIDE_MS);
     setTimeout(() => { setRise(true); go(1); setOpening(false); navigator.vibrate?.(25); }, GLIDE_MS + 280);
-    setTimeout(() => setRise(false), GLIDE_MS + 2600);
+    setTimeout(() => setRise(false), GLIDE_MS + 280 + OPEN_MS + LEAN_MS);
   };
   // Turn the pages one by one (quickly) until `target` is open.
   const rollTo = (target) => {
@@ -339,11 +336,18 @@ export default function Invitation() {
     setCoach(false);
     x < innerWidth * 0.28 ? prev() : next();
   };
+  // reading a page or sitting back, the book stays where it lies on the table
+  const reading = zoomed && spread > 0;
+  const wasReading = useRef(false);
+  const lean = reading !== wasReading.current;
+  useEffect(() => { wasReading.current = reading; }, [reading]);
+  useCamera(focusRef, reading && zoomFit.pw ? { ...zoomFit, side } : null, rise ? LEAN_MS : lean ? 1100 : SIDE_MS);
+
   const playLabel = !zoomed || !auto ? t("Oynat", "Spill av") : paused ? t("Devam", "Fortsett") : t("Durdur", "Pause");
 
   return (
     <>
-      <Background stage={phase === "book" ? "table" : opening ? "room" : "card"} light={place} />
+      <Background stage={phase === "book" ? "table" : opening ? "room" : "card"} light={place} still={reading} spread={spread} />
 
       <Envelope
         show={phase === "names"}
@@ -390,11 +394,10 @@ export default function Invitation() {
       </div>
 
       <main>
-        <div ref={stageRef} className={`stage${phase === "book" ? " show" : ""}${rise ? " rise" : ""}`} style={lie ? { "--lie": lie } : undefined}>
+        <div className={`stage${phase === "book" ? " show" : ""}`}>
           <div
             ref={focusRef}
             className="focus"
-            style={zoomed && spread ? { transform: `translateY(${zoomFit.dy}px) scale(${zoomFit.s}) translateX(${side ? -25 : 25}%)` } : undefined}
           >
             <div className={`tilt${spread ? " open" : ""}${zoomed && spread ? " zoomed" : ""}`}>
               <Book
@@ -416,7 +419,7 @@ export default function Invitation() {
       </main>
 
       {!spread && (
-        <div className={`open-cta${phase === "book" && !opening ? " show" : ""}`}>
+        <div className={`open-cta${phase === "book" && !opening && !rise ? " show" : ""}`}>
           <p className="cover-date">{pick(WEDDING, "dateText", lang)} · {WEDDING.venue.split("·")[0].trim()}, {WEDDING.city}</p>
           <button className="open-btn" onClick={open}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -469,7 +472,7 @@ export default function Invitation() {
       )}
 
       {/* footer: what to do now, and big page controls everyone can see */}
-      <nav className={`ui${spread ? " show" : ""}${zoomed && spread ? " zoomed" : ""}`}>
+      <nav className={`ui${spread && (zoomed || !rise) ? " show" : ""}${zoomed && spread ? " zoomed" : ""}`}>
         {(() => {
           // Zoomed in, the page fills the space above the controls: no hint line there.
           const hint = !zoomed && t("Okumak için bir sayfaya dokunun", "Trykk på en side for å lese");

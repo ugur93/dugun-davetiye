@@ -4,7 +4,8 @@ import { load } from "./PopUp.jsx";
 import { PARTS } from "./CoverPlate.jsx";
 
 // The painted book lying on the table of the room. While the camera glides to it the
-// picture on its cover comes alive, and once there the firelight sweeps over its gold.
+// picture on its cover comes alive, and once there a golden light sweeps over its gold.
+// It stays under the open book as its thick block of pages; gone: while a page is read.
 // plate: the corners of the cover's picture in the painting, in % (from top left, clockwise)
 const SWEEP = [1.8, 1.5]; // seconds after the glide starts, and how long
 const LOUDER = 1.7; // the picture is small here, so it moves a bit more
@@ -38,7 +39,7 @@ function goldOf(img, plate) {
   return c;
 }
 
-export default function PaintedBook({ src, plate, style, stage }) {
+export default function PaintedBook({ src, plate, style, stage, gone }) {
   const canvas = useRef(null);
   const pics = useRef(null);
 
@@ -107,5 +108,5 @@ export default function PaintedBook({ src, plate, style, stage }) {
     return () => cancelAnimationFrame(raf);
   }, [stage, plate]);
 
-  return <canvas ref={canvas} className="book-prop" style={style} aria-hidden="true" />;
+  return <canvas ref={canvas} className={`book-prop${gone ? " gone" : ""}`} style={style} aria-hidden="true" />;
 }
