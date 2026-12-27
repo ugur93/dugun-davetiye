@@ -231,7 +231,7 @@ readable on it.
 İpuçları:
 - Ortası çok koyu ya da lekeli çıkarsa: "make the center lighter and cleaner" yazın.
 - Kâğıdın kenarında masa ya da gölge görünürse: "the paper must fill the whole image edge to edge" yazın.
-- Kaydedin: **`public/resimler/sayfa.jpg`**. Site bunu otomatik olarak bütün sayfalarda kullanır, kodla çizilen kâğıdı devre dışı bırakır.
+- Kaydedin: **`art/sayfa.jpg`**, sonra `python tools/paper.py`: sayfaların kâğıdını (`public/resimler/kagit-*.webp`) bundan üretir.
 
 ### Telefon için dikey arka plan videosu
 Yatay `arka-plan.mp4` telefonda kenarlarından kırpılıyor, mumlar ve güller ekrandan çıkıyor. Aynı promptla **9:16 dikey** bir versiyon üretip `public/arka-plan-dikey.mp4` olarak koyarsanız telefonda o kullanılır.

@@ -25,7 +25,8 @@ export const WEDDING = {
   // Boyanmış süs şeritleri (yoksa kodla çizilenler kullanılır)
   ornaments: { top: "resimler/serit-ust.png", bottom: "resimler/serit-alt.png" },
   card: "resimler/kart.webp", // zambağın altındaki yuvarlak davetiye kartının kâğıdı (yoksa kodla çizilen lila daire)
-  paper: "resimler/sayfa.jpg", // yatay parşömen: sol yarısı sol sayfaya, sağ yarısı sağ sayfaya (yoksa kodla çizilen kâğıt)
+  // kitabın kâğıdı (tools/paper.py üretir): sol ve sağ sayfalar, ikişer çeşit, sırayla kullanılır; doku: mürekkebin üstünde kâğıt lifleri
+  paper: { left: ["resimler/kagit-sol-1.webp", "resimler/kagit-sol-2.webp"], right: ["resimler/kagit-sag-1.webp", "resimler/kagit-sag-2.webp"], grain: "resimler/kagit-doku.webp" },
   // Arka plan: null = kodla çizilmiş mum ışıklı masa. Hareketli video için:
   // backgroundVideo: { wide: "resimler/arka-plan.mp4", tall: "resimler/arka-plan-dikey.mp4" },
   backgroundVideo: null,

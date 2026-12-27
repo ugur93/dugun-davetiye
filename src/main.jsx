@@ -12,15 +12,16 @@ import "./styles.css";
 // so deep links like /sayfa/2 still boot the SPA.
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-// Use a real parchment photo for the pages when one has been added.
+// The painted paper for the pages; until it is there (or if it is missing) a drawn one shows.
 if (WEDDING.paper) {
-  const src = import.meta.env.BASE_URL + WEDDING.paper;
-  const img = new Image();
-  img.onload = () => {
-    document.documentElement.style.setProperty("--paper", `url("${src}")`);
-    document.documentElement.classList.add("real-paper");
-  };
-  img.src = src;
+  const { left, right, grain } = WEDDING.paper;
+  const files = { "--paper-l0": left[0], "--paper-r0": right[0], "--paper-l1": left[1], "--paper-r1": right[1], "--grain": grain };
+  const load = (f) => new Promise((ok, no) => Object.assign(new Image(), { onload: ok, onerror: no, src: import.meta.env.BASE_URL + f }));
+  Promise.all(Object.values(files).map(load)).then(() => {
+    const root = document.documentElement;
+    for (const [name, f] of Object.entries(files)) root.style.setProperty(name, `url("${import.meta.env.BASE_URL}${f}")`);
+    root.classList.add("real-paper");
+  }).catch(() => {});
 }
 
 // …/?link opens the personal-link maker (a query, since GitHub Pages' 404 redirect keeps only the query)

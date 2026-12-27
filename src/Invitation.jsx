@@ -84,7 +84,7 @@ export default function Invitation() {
       i.src = import.meta.env.BASE_URL + file;
     });
     const minimum = new Promise((r) => setTimeout(r, 1200));
-    Promise.all([minimum, bgReady, img(WEDDING.cover), img(WEDDING.paper)]).then(show);
+    Promise.all([minimum, bgReady, img(WEDDING.cover), img(WEDDING.paper.left[0]), img(WEDDING.paper.right[0])]).then(show);
     const cap = setTimeout(show, 6000);
     return () => {
       done = true;
@@ -450,7 +450,14 @@ export default function Invitation() {
       {spread > 0 && zoomed && zoomFit.pw > 0 && (
         <div
           className={`spotlight${rolling ? " off" : ""}${rise ? " late" : ""}`}
-          style={{ width: zoomFit.pw, height: zoomFit.ph, left: (innerWidth - zoomFit.pw) / 2, top: zoomFit.cy - zoomFit.ph / 2 }}
+          style={(() => { // with the edges of the pages below and the cover on its outer side (.under in styles.css)
+            const read = spread / (pages.length / 2);
+            const out = zoomFit.pw * (0.016 + 2 * (side ? 0.013 - 0.009 * read : 0.004 + 0.009 * read));
+            return {
+              width: zoomFit.pw + out, height: zoomFit.ph * 1.024,
+              left: (innerWidth - zoomFit.pw) / 2 - (side ? 0 : out), top: zoomFit.cy - zoomFit.ph * 0.509,
+            };
+          })()}
         />
       )}
 

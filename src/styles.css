@@ -156,24 +156,6 @@ main {
 .scene img, .scene video { filter: sepia(.15) saturate(.9); }
 .page.left { border-radius: 10px 3px 3px 10px; }
 .page.right { border-radius: 3px 10px 10px 3px; }
-/* like a real open book: a deep crease at the spine, the page curving up out of it
-   (a light band where it catches the light, then flat), turning down a little at the
-   outer edge, where the edges of the pages below show as fine lines */
-.book .page::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4; border-radius: inherit; --g: to right; --spine: 0%; }
-.book .page.left::after { --g: to left; --spine: 100%; }
-.book .page.left::after, .book .page.right::after {
-  background:
-    linear-gradient(var(--g),
-      rgba(25, 12, 2, .85) 0, rgba(35, 18, 4, .6) 1.2%, rgba(50, 28, 8, .38) 4%,
-      rgba(60, 34, 10, .2) 8%, rgba(70, 40, 10, .06) 12%, rgba(255, 244, 218, .3) 15.5%,
-      rgba(255, 244, 218, 0) 24%, transparent 72%, rgba(70, 40, 10, .12) 88%, rgba(55, 30, 8, .32) 100%),
-    radial-gradient(ellipse 30% 55% at var(--spine) 0%, rgba(50, 28, 8, .28), transparent),
-    radial-gradient(ellipse 30% 55% at var(--spine) 100%, rgba(50, 28, 8, .28), transparent),
-    linear-gradient(rgba(70, 40, 10, .12), transparent 7%, transparent 93%, rgba(70, 40, 10, .16)),
-    var(--edges) no-repeat;
-}
-.book .page.right::after { --edges: repeating-linear-gradient(to right, rgba(255, 246, 225, .55) 0 .28cqw, rgba(120, 82, 36, .32) .28cqw .42cqw) right / 2.6cqw 100%; }
-.book .page.left::after { --edges: repeating-linear-gradient(to left, rgba(255, 246, 225, .55) 0 .28cqw, rgba(120, 82, 36, .32) .28cqw .42cqw) left / 2.6cqw 100%; }
 .red { color: #9b4456; }
 .blue { color: #4b5d72; }
 
@@ -517,12 +499,6 @@ main {
 /* the finale video has its own swallows */
 .scene.alive:has(video) .fly { display: none; }
 
-/* real parchment photo (public/resimler/sayfa.jpg) replaces the drawn paper */
-/* one landscape sheet spread across both pages, its fold on the spine */
-.real-paper .page { background: var(--paper) no-repeat; background-size: 200% 100%; box-shadow: none; }
-.real-paper .page.left { background-position: left center; }
-.real-paper .page.right { background-position: right center; }
-.real-paper .page::before { opacity: .35; }
 
 /* ---------- map + travel ---------- */
 .map-scene { padding: 1cqw 3cqw 3cqw; align-items: center; }
@@ -735,7 +711,6 @@ main {
 .intro h2 em { font-size: .55em; padding: 0 .25em; }
 
 /* softer page ageing */
-.real-paper .page::before { opacity: .18; }
 .page::before { opacity: .6; }
 .band-top, .band-bottom, .dropcap, .qr, .tile, .bird, .divider, .couple svg, .families svg { filter: none; }
 
@@ -1035,3 +1010,47 @@ html[lang="nb"] .place-card.paper .pc-title { font-size: 3.3cqw; letter-spacing:
 .page:has(.party) .couple { padding-bottom: 0; margin-bottom: 0; }
 .page:has(.party) .where { margin-top: .5cqw; }
 .page:has(.party) .scene.party { flex: 1 1 0; min-height: 0; }
+
+/* ---------- the pages: painted old paper (tools/paper.py), printed on, in a bound book ---------- */
+.real-paper .page { background: var(--pp) center / 100% 100% no-repeat; box-shadow: none; border-radius: 0; }
+.real-paper .page.left { --pp: var(--paper-l0); }
+.real-paper .page.right { --pp: var(--paper-r0); }
+.real-paper .page.left.v1 { --pp: var(--paper-l1); }
+.real-paper .page.right.v1 { --pp: var(--paper-r1); }
+/* the ink has sunk into the paper: its fibres show through the words */
+.real-paper .page::before { background: var(--grain) 0 0 / 46cqw; mix-blend-mode: normal; opacity: 1; z-index: 2; }
+.real-paper .page .scene { position: relative; z-index: 3; }
+.chapter, .story, .lead, .invite-head, .couple, .families, .where p, .sequel { text-shadow: 0 .16cqw .05cqw rgba(255, 250, 234, .75); }
+.real-paper .band-bottom { background: rgba(255, 249, 234, .22); box-shadow: inset 0 0 0 .3cqw rgba(190, 148, 62, .85), inset 0 0 0 1cqw transparent; outline: .2cqw solid rgba(190, 148, 62, .5); outline-offset: -1.1cqw; }
+/* the page dives into the spine: soft and deep, over the ink too */
+.book .page::after {
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; --g: to right; --spine: 0%;
+  background:
+    linear-gradient(var(--g), rgba(24, 11, 2, .82) 0, rgba(34, 17, 4, .55) 1.3%, rgba(48, 26, 8, .32) 3.6%, rgba(60, 34, 12, .15) 7%, rgba(70, 40, 14, .05) 11%, transparent 16%),
+    radial-gradient(ellipse 22% 40% at var(--spine) 0%, rgba(50, 28, 8, .22), transparent),
+    radial-gradient(ellipse 22% 40% at var(--spine) 100%, rgba(50, 28, 8, .22), transparent);
+}
+.book .page.left::after { --g: to left; --spine: 100%; }
+/* what lies under the open pages; --w is the width of the book, --read how much is read (0 … 1) */
+.under { position: absolute; inset: 0; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.book.open .under { opacity: 1; }
+.under i { position: absolute; }
+.under .l { right: 50%; opacity: 0; transition: opacity .25s; }
+.book.open .under .l { opacity: 1; transition-delay: 1.15s; } /* once the cover has turned over */
+.under .r { left: 50%; }
+.under { --tl: calc(var(--w) * (.004 + .009 * var(--read))); --tr: calc(var(--w) * (.013 - .009 * var(--read))); }
+.stack { top: .35%; bottom: -.75%; background-color: #dcc79c; box-shadow: 0 2px 5px rgba(20, 10, 2, .5); }
+.stack.l, .stack.r {
+  /* the edges of many sheets: fine, uneven lines down the side and along the bottom */
+  background-image:
+    linear-gradient(transparent calc(100% - var(--w) * .0062), #7d5a30 calc(100% - var(--w) * .006), #ead9b2 calc(100% - var(--w) * .0048), #a98352 calc(100% - var(--w) * .0038), #ecdcb8 calc(100% - var(--w) * .003), #94703f calc(100% - var(--w) * .002), #dcc697 calc(100% - var(--w) * .0012), #6f4c24),
+    repeating-linear-gradient(var(--g), rgba(92, 58, 22, .5) 0 .5px, transparent 1.1px 2.3px),
+    repeating-linear-gradient(var(--g), rgba(255, 246, 222, .55) 0 .8px, transparent 1.4px 3.7px),
+    linear-gradient(var(--g), rgba(50, 28, 8, .55), transparent 40%, transparent 70%, rgba(60, 34, 10, .4));
+}
+.stack.l { --g: to right; left: calc(-1 * var(--tl)); border-radius: 3px 0 0 4px; background-size: 100% 100%, var(--tl) 100%, var(--tl) 100%, var(--tl) 100%; background-repeat: no-repeat; }
+.stack.r { --g: to left; right: calc(-1 * var(--tr)); border-radius: 0 3px 4px 0; background-size: 100% 100%, var(--tr) 100%, var(--tr) 100%, var(--tr) 100%; background-position: 0 0, right, right, right; background-repeat: no-repeat; }
+.board { top: -.9%; bottom: -1.5%; background: linear-gradient(rgba(255, 205, 150, .16), transparent 3%, transparent 97%, rgba(0, 0, 0, .35)), #5b2015; box-shadow: inset 0 0 0 1px rgba(30, 8, 2, .6), inset 0 0 6px rgba(20, 4, 0, .6), 0 6px 14px rgba(0, 0, 0, .55); }
+.board.l { left: calc(-1 * var(--tl) - var(--w) * .008); border-radius: 5px 0 0 5px; }
+.board.r { right: calc(-1 * var(--tr) - var(--w) * .008); border-radius: 0 5px 5px 0; }
+.spotlight { border-radius: 5px; }

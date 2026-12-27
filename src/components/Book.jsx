@@ -151,11 +151,15 @@ export default function Book({ pages, spread, zoomed, fast, slow, active = [], o
   return (
     <div className={`book${spread ? " open" : ""}`} ref={root}>
       <div className="shadow" />
+      {/* under the open pages: the leather boards, and the stack of pages read and to come */}
+      <div className="under" aria-hidden="true" style={{ "--read": spread / spreads }}>
+        <i className="board l" /><i className="board r" /><i className="stack l" /><i className="stack r" />
+      </div>
       <div className="flip-host" ref={host} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
         <div className="pf-page" data-density="hard"><Cover /></div>
         {pages.map((Content, i) => (
           <div className="pf-page" key={i}>
-            <div className={`page ${i % 2 ? "right" : "left"}${!flipping && active.includes(i) ? " pop-on" : ""}${i <= lastActive ? " pop-keep" : ""}`}><Content /></div>
+            <div className={`page ${i % 2 ? "right" : "left"} v${(i >> 1) % 2}${!flipping && active.includes(i) ? " pop-on" : ""}${i <= lastActive ? " pop-keep" : ""}`}><Content /></div>
           </div>
         ))}
         <div className="pf-page" data-density="hard"><BackCover /></div>
