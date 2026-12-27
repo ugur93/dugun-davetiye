@@ -65,7 +65,7 @@ export const coverCreak = () => play("cover", 0.75);
 export const royalBells = () => play("bells", 0.4);
 export const lanternChime = () => play("lantern", 0.4);
 
-// The story's background sounds, softly under the music: the fire, the lake, birds, the
+// The story's background sounds, softly under the music: the lake, birds, the
 // sea, crickets. One loops at a time and they fade into each other. They start with the
 // first tap, like the music, and go quiet with the music button.
 const LOOP_PAD = 0.25; // as in tools/sounds.py

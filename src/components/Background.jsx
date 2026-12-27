@@ -1,11 +1,12 @@
 // The table the book lies on: plain dark wood with a soft vignette, or an
 // optional looping video (WEDDING.backgroundVideo).
-// The opening: the lily card is read in a warm room (WEDDING.room) where the book
-// already lies on the table before the fire; then the camera glides to the book, and the
+// The opening: the lily card is read by the sea (WEDDING.room) where the book
+// already lies on a table; then the camera glides to the book, and the
 // real book, lying exactly over the painted one, lifts from that same table and opens.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { WEDDING } from "../content.js";
 import { isTall, pickRoom } from "../room.js";
+import LivingView from "./LivingView.jsx";
 import PaintedBook from "./PaintedBook.jsx";
 
 // Resolves once the table video can play (or there is no video to wait for).
@@ -27,12 +28,9 @@ const PETALS = [[8, 17, 0], [22, 21, -6], [37, 19, -12], [55, 23, -3], [68, 18, 
 const place = ([x, y, w, h]) => ({ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` });
 const url = (f) => import.meta.env.BASE_URL + f;
 
-// The room: the book lies on the table before the fire; the camera glides to it.
+// The place: the book lies on a table by the sea; the camera glides to it.
 function Room({ stage, onGone }) {
-  const video = useRef(null);
-  useEffect(() => { if (stage === "table" && isTall()) video.current?.pause(); }, [stage]); // out of view there
   const [room] = useState(pickRoom);
-  const [fire, setFire] = useState(false);
   useEffect(() => {
     if (!room) return onGone();
     // the card waits for the room and the book on its table
@@ -45,17 +43,7 @@ function Room({ stage, onGone }) {
     <div
       className="scenery"
       style={{ "--ar": room.ar, "--zoom": room.zoom, "--fx": `${fx}%`, "--fy": `${fy}%`, "--mx": `${50 - fx}%`, "--my": `${50 - fy}%`, backgroundImage: `url(${url(room.src)})` }}>
-      <video
-        ref={video}
-        className={`fire-video${fire ? " on" : ""}`}
-        style={place(room.fire.box)}
-        src={url(room.fire.video)}
-        autoPlay muted loop playsInline preload="auto"
-        onCanPlay={() => setFire(true)}
-        onError={() => setFire(false)}
-      />
-      {/* the fire's light flickering over the room */}
-      <div className="fireglow" style={{ left: "-10%", right: "-10%", top: `${room.fire.box[1] - 22}%`, height: "75%" }} />
+      {room.view && <LivingView src={url(room.src)} view={room.view} running={stage !== "table"} />}
       <PaintedBook src={url(room.book.src)} plate={room.book.plate} style={place(room.book.box)} stage={stage} />
     </div>
   );

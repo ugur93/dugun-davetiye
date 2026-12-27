@@ -932,7 +932,7 @@ html[lang="nb"] .place-card.paper .pc-title { font-size: 3.3cqw; letter-spacing:
 .linkmaker a { color: #7a3a58; }
 
 /* ---------- the opening: the room, the camera glides to the book on the table ---------- */
-/* the room picture, as large as needed to cover the screen; things on it (the fire,
+/* the room picture, as large as needed to cover the screen; things on it (the sea,
    the book) are placed in % of the picture */
 .scenery {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%;
@@ -945,23 +945,8 @@ html[lang="nb"] .place-card.paper .pc-title { font-size: 3.3cqw; letter-spacing:
 .st-table .scenery { transform: translate(var(--mx), var(--my)) scale(calc(var(--zoom) * 1.1)); transition: transform 1.7s cubic-bezier(.4, 0, .2, 1) .25s; }
 .st-table .book-prop { opacity: 0; transition: opacity .4s ease .25s; }
 .book-prop { position: absolute; display: block; }
-.fire-video {
-  position: absolute; object-fit: cover; opacity: 0; transition: opacity 1.2s ease;
-  /* its edges melt into the fireplace */
-  -webkit-mask: linear-gradient(transparent, #000 32%, #000 90%, transparent), linear-gradient(90deg, transparent 8%, #000 18%, #000 84%, transparent 94%);
-  -webkit-mask-composite: source-in;
-  mask: linear-gradient(transparent, #000 32%, #000 90%, transparent), linear-gradient(90deg, transparent 8%, #000 18%, #000 84%, transparent 94%);
-  mask-composite: intersect;
-}
-.fire-video.on { opacity: 1; }
-.fireglow {
-  position: absolute; left: 0; right: 0; top: -35%; height: 80%;
-  background: radial-gradient(ellipse 50% 50% at 50% 30%, rgba(255, 150, 60, .5), rgba(255, 110, 30, .18) 45%, transparent 72%);
-  mix-blend-mode: screen; animation: fireFlicker 3.2s ease-in-out infinite alternate;
-}
-@keyframes fireFlicker {
-  0% { opacity: .75; } 17% { opacity: .95; } 31% { opacity: .7; } 52% { opacity: 1; } 68% { opacity: .78; } 83% { opacity: .92; } 100% { opacity: .82; }
-}
+.living-view { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; transition: opacity .6s ease; -webkit-mask: linear-gradient(#000 94%, transparent); mask: linear-gradient(#000 94%, transparent); }
+.living-view.on { opacity: 1; }
 /* only when the room picture is missing */
 .tabletop { position: absolute; inset: 0; z-index: -1; background: center / cover no-repeat; }
 /* the room is a little dimmed while the card is read */
@@ -969,7 +954,7 @@ html[lang="nb"] .place-card.paper .pc-title { font-size: 3.3cqw; letter-spacing:
   position: absolute; inset: 0; z-index: 2; opacity: 0; transition: opacity 1s ease;
   background: radial-gradient(ellipse 75% 60% at 50% 48%, rgba(40, 20, 8, .5), rgba(30, 14, 5, .28) 70%, rgba(20, 9, 3, .42));
 }
-.st-card .veil { opacity: 1; }
+.st-card .veil { opacity: .45; }
 /* a warm flare as the card goes */
 .flare {
   position: absolute; inset: -20%; z-index: 3; opacity: 0;
@@ -985,7 +970,7 @@ html[lang="nb"] .place-card.paper .pc-title { font-size: 3.3cqw; letter-spacing:
 
 @media (prefers-reduced-motion: reduce) {
   .scenery { transition: none; }
-  .fireglow, .st-room .flare { animation: none; }
+  .st-room .flare { animation: none; }
 }
 /* the dimming around the page being read comes once the page has reached its place */
 @keyframes spotIn { from { opacity: 0; } }

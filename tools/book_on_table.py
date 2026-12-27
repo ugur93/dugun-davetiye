@@ -4,7 +4,7 @@ Writes public/resimler/kitap-masada*.webp and prints their place in % for src/co
 import sys, cv2, numpy as np
 cover = cv2.imread(sys.argv[1]); ch, cw = cover.shape[:2]
 W, D, T = .75, 1.0, .085   # width, length, thickness
-def render(room, horizon, cx, y_mid, width_px, name, turn=-6, f=1200):
+def render(room, horizon, cx, y_mid, width_px, name, turn=-6, f=1200, dark=.62):
     im = cv2.imread(room); H, Wd = im.shape[:2]; cy = H / 2
     th = np.arctan((cy - horizon) / f); c, s = np.cos(th), np.sin(th)
     # camera at height 1 looking down by th; table point (X right, Z away, Y up)
@@ -49,7 +49,7 @@ def render(room, horizon, cx, y_mid, width_px, name, turn=-6, f=1200):
     # shadow: toward us (the light is behind), and tight round the base
     sh = np.zeros((H, Wd), np.float32)
     cv2.fillConvexPoly(sh, np.int32([P(-x, y, 0), P(x, y, 0), P(x + .05, -y - .13, 0), P(-x - .03, -y - .13, 0)]), 1.)
-    sh = cv2.GaussianBlur(sh, (0, 0), width_px / 28) * .62
+    sh = cv2.GaussianBlur(sh, (0, 0), width_px / 28) * dark
     t2 = np.zeros((H, Wd), np.float32)
     cv2.fillConvexPoly(t2, np.int32([P(-x, y, 0), P(x, y, 0), P(x, -y - .012, 0), P(-x, -y - .012, 0)]), 1.)
     sh = np.maximum(sh, cv2.GaussianBlur(t2, (0, 0), width_px / 90) * .8)
@@ -61,7 +61,7 @@ def render(room, horizon, cx, y_mid, width_px, name, turn=-6, f=1200):
     q = np.array([P(-x, y, T), P(x, y, T), P(x, -y, T), P(-x, -y, T)]); m = q.mean(0)
     print(name, "box", [float(round(v, 2)) for v in (x0 / Wd * 100, y0 / H * 100, (x1 - x0) / Wd * 100, (y1 - y0) / H * 100)], "middle", (m / [Wd, H] * 100).round(1), "corners", (q / [Wd, H] * 100).round(2).tolist())
     a_ = out[..., 3:] / 255.; return (im * (1 - a_) + out[..., :3] * a_).astype(np.uint8)
-a = render("public/resimler/oda.jpg", -195, 1000, 735, 340, "kitap-masada")
-b = render("public/resimler/oda-dikey.jpg", 35, 562, 1330, 400, "kitap-masada-dikey")
+a = render("public/resimler/deniz.jpg", -195, 1000, 735, 340, "kitap-masada")
+b = render("public/resimler/deniz-dikey.jpg", 515, 545, 1335, 385, "kitap-masada-dikey", dark=.5)
 if len(sys.argv) > 2:
     b2 = cv2.resize(b, (633, 1125)); cv2.imwrite(sys.argv[2], np.hstack([a, b2]))

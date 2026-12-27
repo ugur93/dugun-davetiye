@@ -299,8 +299,8 @@ export default function Invitation() {
   const running = auto && zoomed && !paused && !hidden && !rolling && phase === "book";
 
   // what is heard softly under the music, and the light in the room, follow the story
-  const [place, setPlace] = useState("fire");
-  const placeNow = phase !== "book" || !spread ? "fire" : rolling ? null : ["lake", "garden", "meadow", "sea", "royal", "night"][pageIdx];
+  const [place, setPlace] = useState("start");
+  const placeNow = phase !== "book" || !spread ? "start" : rolling ? null : ["lake", "garden", "meadow", "sea", "royal", "night"][pageIdx];
   useEffect(() => { // a moment later: while a page turns, the page number passes through others
     if (!placeNow) return;
     const id = setTimeout(() => setPlace(placeNow), 200);

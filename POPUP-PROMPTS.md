@@ -322,15 +322,9 @@ The invitation page has its own pop-up (`davet` in `src/dioramas.js`). The coupl
 feast table and the bay with the castle are painted for it; `tools/ending.py` cuts them out into
 `6-cift.webp`, `6-masa.webp` and `6-arka.webp`. The lanterns are drawn in code.
 
-## 16. Opening by the sea (instead of the fireplace)
+## 16. Opening by the sea
 
-Edits of the two room pictures, so the table stays in the same place and the painted book still fits.
-Attach `public/resimler/oda-dikey.jpg` (9:16) and `public/resimler/oda.jpg` (16:9), one at a time.
-
-> Edit this photo. Keep the wooden table exactly as it is: same size, same position, same angle, same
-> camera, with the lace cloth, rose petals, lavender, key and wax seal in the same places, and the middle
-> of the table empty. Replace the whole room and fireplace behind the table with the open sea at golden
-> sunset […]
-
-Video (from the finished picture): only the sea, clouds and candle flames move, fixed camera, seamless loop.
-Then: `room` in `src/content.js` (pictures, `fire` becomes the sea video), and waves instead of the fire sound.
+`public/resimler/deniz-dikey.jpg` (phones, 9:16) and `deniz.jpg` (computers, 16:9): a table by the sea at
+sunset. The book is drawn onto the table by `tools/book_on_table.py`; the sea, flowers and candles are
+moved in code (`view` in `src/content.js`). The fireplace pictures are kept in `art/`.
+`deniz.jpg` still has the old brown table: to be replaced by a wide version of the whitewashed one.

@@ -16,7 +16,7 @@ export const WEDDING = {
   sfx: { flip: "resimler/sayfa-cevirme.m4a", cover: "resimler/kapak-acilma.m4a", bells: "ses/canlar.m4a", lantern: "ses/fener.m4a" },
   // Masalın sesleri, müziğin altında hafifçe (tools/sounds.py üretir). [dosya, ses seviyesi 0–1]
   ambience: {
-    fire: ["ses/ates.m4a", 0.5], lake: ["ses/gol.m4a", 0.3], garden: ["ses/bahce.m4a", 0.3], meadow: ["ses/bahce.m4a", 0.2],
+    start: ["ses/deniz.m4a", 0.35], lake: ["ses/gol.m4a", 0.3], garden: ["ses/bahce.m4a", 0.3], meadow: ["ses/bahce.m4a", 0.2],
     sea: ["ses/deniz.m4a", 0.4], royal: ["ses/bahce.m4a", 0.12], night: ["ses/gece.m4a", 0.16],
   },
   musicStart: 0, // şarkı en baştan çalar (ör. 8.5 yazarsanız 8,5. saniyeden başlar)
@@ -30,15 +30,23 @@ export const WEDDING = {
   // Arka plan: null = kodla çizilmiş mum ışıklı masa. Hareketli video için:
   // backgroundVideo: { wide: "resimler/arka-plan.mp4", tall: "resimler/arka-plan-dikey.mp4" },
   backgroundVideo: null,
-  // Açılış: kart karanlıkta, sonra kamera şömineli odadan masaya yaklaşır. Resimler
-  // public/resimler/ içine konunca kullanılır; yoksa masa fotoğrafı ve çizilmiş ateş ışığı.
+  // Açılış: kart karanlıkta, sonra kamera deniz kenarındaki masaya yaklaşır. Resimler
+  // public/resimler/ içine konunca kullanılır; yoksa masa fotoğrafı.
   // focus: kitabın ortası (resimde %), zoom: ne kadar yaklaşılacağı, book: masada duran
   // kapalı kitap (tools/book_on_table.py çizer; kapak değişirse yeniden çalıştırın),
   // plate: kapaktaki resmin köşeleri (kitap resminde %), kamera yaklaşırken resim canlanır,
-  // fire.box: ateşin resimdeki yeri % [sol, üst, genişlik, yükseklik]
+  // view: resmin üst kısmında kımıldayanlar (deniz, çiçekler, mumlar; components/LivingView.jsx)
   room: {
-    wide: { src: "resimler/oda.jpg", ar: 16 / 9, zoom: 2.1, focus: [49.9, 64.8], book: { src: "resimler/kitap-masada.webp", box: [36.0, 50.76, 25.4, 39.11], plate: [[37, 21.4], [75.3, 23.7], [74.6, 46.2], [32.2, 42.9]], corners: [[43.7, 50.78], [58.54, 52.29], [58.96, 79.55], [38.48, 76.65]] }, fire: { video: "resimler/somine.mp4", box: [38.4, 21.2, 24, 24] } },
-    tall: { src: "resimler/oda-dikey.jpg", ar: 9 / 16, zoom: 2.2, focus: [49.8, 67.1], book: { src: "resimler/kitap-masada-dikey.webp", box: [20.09, 54.95, 54.13, 32.45], plate: [[38.2, 21.5], [74.9, 24.1], [74.1, 47.5], [32.8, 44.4]], corners: [[36.87, 54.96], [67.72, 56.24], [69.19, 79.98], [25.3, 77.38]] }, fire: { video: "resimler/somine.mp4", box: [29.6, 28.9, 42.7, 13.5] } },
+    wide: {
+      src: "resimler/deniz.jpg", ar: 16 / 9, zoom: 2.1, focus: [49.9, 64.8],
+      book: { src: "resimler/kitap-masada.webp", box: [36.0, 50.76, 25.4, 39.11], plate: [[37, 21.4], [75.3, 23.7], [74.6, 46.2], [32.2, 42.9]], corners: [[43.7, 50.78], [58.54, 52.29], [58.96, 79.55], [38.48, 76.65]] },
+      view: {height: 0.48, glint: 0.5, alive: [[0.45, 0.611, 0.28, 0.176, 0.0016, 0.006, 1.15, 0, 9], [0.825, 0.574, 0.21, 0.13, 0.0016, 0.005, 1.2, 1, 9], [0.54, 0.796, 0.12, 0.115, 0.002, 0.008, 1, 0.5, 5], [0.165, 0.111, 0.13, 0.204, 0.0025, 0.006, 0.8, 0, 0.6], [0.28, 0.185, 0.045, 0.13, 0.003, 0.01, 1.05, 1, 0.5], [0.17, 0.407, 0.04, 0.111, 0.003, 0.01, 1, 2, 0.5], [0.75, 0.13, 0.28, 0.167, 0.004, 0.002, 0.22, 0]], glitter: [0.592, 0.45, 0.02, 0.06, 0.89], candles: [[0.211, 0.715, 0.022], [0.2425, 0.689, 0.022], [0.205, 0.863, 0.022], [0.233, 0.878, 0.022], [0.702, 0.737, 0.022], [0.733, 0.733, 0.022], [0.936, 0.744, 0.022], [0.8805, 0.948, 0.022]]},
+    },
+    tall: {
+      src: "resimler/deniz-dikey.jpg", ar: 9 / 16, zoom: 2.35, focus: [48.2, 66.6],
+      book: { src: "resimler/kitap-masada-dikey.webp", box: [18.84, 57.95, 53.78, 24.85], plate: [[38.9, 19.2], [73.9, 21.6], [73.4, 43.1], [33.4, 40.3]], corners: [[36.24, 57.98], [65.06, 58.84], [67.36, 75.71], [24.33, 73.78]] },
+      view: {height: 0.6, alive: [[0.338, 0.708, 0.569, 0.258, 0.003, 0.0042, 1.15, 0, 11], [0.676, 0.608, 0.373, 0.179, 0.003, 0.0034, 1.25, 1.3, 15], [0.373, 0.858, 0.356, 0.079, 0.006, 0.005, 0.9, 0.6, 3], [0.222, 0.117, 0.293, 0.158, 0.0035, 0.0035, 0.8, 0, 0.6], [0.436, 0.158, 0.124, 0.108, 0.006, 0.007, 1.05, 1, 0.5], [0.249, 0.283, 0.124, 0.083, 0.005, 0.006, 1.0, 2, 0.5], [0.107, 0.492, 0.116, 0.092, 0.006, 0.007, 1.1, 0.7, 0.5], [0.756, 0.142, 0.338, 0.142, 0.007, 0.001, 0.22, 0], [0.889, 0.933, 0.02, 0.025, 0.0022, 0.004, 8, 0]], glitter: [0.655, 0.445, 0.05, 0.09, 0.87], candles: [[0.889, 0.918, 0.11]]},
+    },
   },
   event: "Düğün gecemizde", // davetiye sayfasındaki süslü başlık
   siteUrl: "https://ugur93.github.io/dugun-davetiye/",
