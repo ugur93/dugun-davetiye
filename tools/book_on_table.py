@@ -61,7 +61,7 @@ def render(room, horizon, cx, y_mid, width_px, name, turn=-6, f=1200, dark=.62):
     q = np.array([P(-x, y, T), P(x, y, T), P(x, -y, T), P(-x, -y, T)]); m = q.mean(0)
     print(name, "box", [float(round(v, 2)) for v in (x0 / Wd * 100, y0 / H * 100, (x1 - x0) / Wd * 100, (y1 - y0) / H * 100)], "middle", (m / [Wd, H] * 100).round(1), "corners", (q / [Wd, H] * 100).round(2).tolist())
     a_ = out[..., 3:] / 255.; return (im * (1 - a_) + out[..., :3] * a_).astype(np.uint8)
-a = render("public/resimler/deniz.jpg", -195, 1000, 735, 340, "kitap-masada")
+a = render("public/resimler/deniz.jpg", 220, 1000, 822, 335, "kitap-masada", dark=.5)
 b = render("public/resimler/deniz-dikey.jpg", 515, 545, 1335, 385, "kitap-masada-dikey", dark=.5)
 if len(sys.argv) > 2:
     b2 = cv2.resize(b, (633, 1125)); cv2.imwrite(sys.argv[2], np.hstack([a, b2]))

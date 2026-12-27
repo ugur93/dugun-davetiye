@@ -327,4 +327,3 @@ feast table and the bay with the castle are painted for it; `tools/ending.py` cu
 `public/resimler/deniz-dikey.jpg` (phones, 9:16) and `deniz.jpg` (computers, 16:9): a table by the sea at
 sunset. The book is drawn onto the table by `tools/book_on_table.py`; the sea, flowers and candles are
 moved in code (`view` in `src/content.js`). The fireplace pictures are kept in `art/`.
-`deniz.jpg` still has the old brown table: to be replaced by a wide version of the whitewashed one.
