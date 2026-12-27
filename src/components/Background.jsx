@@ -1,12 +1,11 @@
 // The table the book lies on: plain dark wood with a soft vignette, or an
 // optional looping video (WEDDING.backgroundVideo).
-// The opening: the closed book lies alone on a table by the sea (WEDDING.room). The
+// The opening: the closed book lies alone on a painted fairy-tale table (WEDDING.room). The
 // real book, lying exactly over the painted one, opens there without moving. To read a
 // page the camera leans over: `.camera` moves together with the book (useCamera, room.js).
 import { useEffect, useState } from "react";
 import { WEDDING } from "../content.js";
 import { isTall, useRoom } from "../room.js";
-import LivingView from "./LivingView.jsx";
 import PaintedBook from "./PaintedBook.jsx";
 
 // Resolves once the table video can play (or there is no video to wait for).
@@ -28,29 +27,32 @@ const PETALS = [[8, 17, 0], [22, 21, -6], [37, 19, -12], [55, 23, -3], [68, 18, 
 const place = ([x, y, w, h]) => ({ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` });
 const url = (f) => import.meta.env.BASE_URL + f;
 
-// The place: the book lies on a table by the sea; the camera is near it.
+// The place: the book lies on the painted table, seen from above. The vines grow in the corners
+// of the screen, whatever its shape, and slip out of view as the camera leans in.
 function Room({ stage, still, landed, spread, onGone }) {
   const { room, view } = useRoom();
   useEffect(() => {
     if (!room) return onGone();
     // the start waits for the picture and the book on its table
-    Promise.all([room.src, room.book.src].map((f) => new Promise((ok, no) => Object.assign(new Image(), { onload: ok, onerror: no, src: url(f) }))))
+    Promise.all([room.src, room.book.src, WEDDING.room.vine].filter(Boolean).map((f) => new Promise((ok, no) => Object.assign(new Image(), { onload: ok, onerror: no, src: url(f) }))))
       .catch(onGone).then(resolveBg);
   }, []);
   if (!room) return null;
   const [fx, fy] = view.focus;
   return (
+    <>
     <div className="camera"><div
       className="scenery"
       style={{ "--ar": room.ar, "--zoom": view.zoom, "--fx": `${fx}%`, "--fy": `${fy}%`, "--mx": `${50 - fx}%`, "--my": `${50 - fy}%`, backgroundImage: `url(${url(room.src)})` }}>
-      {room.view && <LivingView src={url(room.src)} view={room.view} running={!still} />}
       <PaintedBook src={url(room.book.src)} plate={room.book.plate} style={place(room.book.box)} stage={stage} gone={stage === "table" && (still || spread > 1)} />
     </div></div>
+    {WEDDING.room.vine && ["tl", "tr", "bl", "br"].map((c) => <img key={c} className={`vine ${c}`} src={url(WEDDING.room.vine)} alt="" />)}
+    </>
   );
 }
 
 // stage: "card" (loading), "room" (the closed book on the table, waiting to be opened), "table" (the real book has taken the painted one's place and is read there)
-// still: a page is being read, the sea rests; landed: the real book is shown; spread: the open pages
+// still: a page is being read; landed: the real book is shown; spread: the open pages
 export default function Background({ stage = "table", light, still, landed, spread }) {
   const [mood, setMood] = useState(light);
   if (light && light !== mood) setMood(light); // while pages roll past, the light stays

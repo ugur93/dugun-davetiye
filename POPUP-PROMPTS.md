@@ -322,10 +322,11 @@ The invitation page has its own pop-up (`davet` in `src/dioramas.js`). The coupl
 feast table and the bay with the castle are painted for it; `tools/ending.py` cuts them out into
 `6-cift.webp`, `6-masa.webp` and `6-arka.webp`. The lanterns are drawn in code.
 
-## 16. Opening by the sea
+## 16. The fairy-tale table
 
-The site starts with the closed book alone on the table; a tap (or 8 seconds) leans the view over it and it opens.
-Originals: `art/deniz-dikey.jpg` (phones) and `art/deniz.jpg` (computers). `tools/clear_table.py` clears the
-table, `tools/book_on_table.py` draws the book onto it. The sea and flowers are moved in code (`view` in
-`src/content.js`). The fireplace pictures, the lily and its card are kept in `art/`.
-If the cover changes: also replace `public/resimler/kapak-duz.webp` (the cover seen straight on).
+The site starts with the closed book alone on a painted table, seen from above; a tap (or 8 seconds) leans
+the view over it and it opens. Originals: `art/masa-masal-dikey.jpg` (phones) and `art/masa-masal.jpg`
+(computers). `tools/fairy_table.py` takes the vines off the corners (they are laid in the corners of every
+screen instead), `tools/book_on_table.py` draws the book onto the table.
+If the cover changes: replace `public/resimler/kapak-duz.webp` (the cover seen straight on) and run the latter.
+Earlier openings (the sea, the fireplace, the lily card) are kept in `art/`.

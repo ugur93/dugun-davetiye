@@ -94,7 +94,7 @@ export function useCamera(focusRef, page, ms) {
     // the start: the closed book in the middle, a little up to leave room for the button
     const corners = cover.map((p) => at(lying, p));
     const mid = [0, 1].map((i) => corners.reduce((n, p) => n + p[i], 0) / 4);
-    const near = Math.max(1, Math.min((innerWidth * 0.64) / (corners[2][0] - corners[3][0]), (innerHeight * 0.4) / (corners[3][1] - corners[0][1])));
+    const near = Math.max(1, Math.min((innerWidth * 0.66) / (corners[2][0] - corners[3][0]), (innerHeight * 0.58) / (corners[3][1] - corners[0][1])));
     // never past the picture's edges
     const edge = (i, screen, size, o) => {
       const first = (screen / 2 - ((i ? focus[1] : focus[0]) / 100) * size * zoom - o); // the picture's edge now

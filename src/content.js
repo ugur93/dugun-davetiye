@@ -16,7 +16,7 @@ export const WEDDING = {
   sfx: { flip: "resimler/sayfa-cevirme.m4a", cover: "resimler/kapak-acilma.m4a", bells: "ses/canlar.m4a", lantern: "ses/fener.m4a" },
   // Masalın sesleri, müziğin altında hafifçe (tools/sounds.py üretir). [dosya, ses seviyesi 0–1]
   ambience: {
-    start: ["ses/deniz.m4a", 0.35], lake: ["ses/gol.m4a", 0.3], garden: ["ses/bahce.m4a", 0.3], meadow: ["ses/bahce.m4a", 0.2],
+    start: ["ses/bahce.m4a", 0.3], lake: ["ses/gol.m4a", 0.3], garden: ["ses/bahce.m4a", 0.3], meadow: ["ses/bahce.m4a", 0.2],
     sea: ["ses/deniz.m4a", 0.4], royal: ["ses/bahce.m4a", 0.12], night: ["ses/gece.m4a", 0.16],
   },
   musicStart: 0, // şarkı en baştan çalar (ör. 8.5 yazarsanız 8,5. saniyeden başlar)
@@ -29,22 +29,19 @@ export const WEDDING = {
   // Arka plan: null = kodla çizilmiş mum ışıklı masa. Hareketli video için:
   // backgroundVideo: { wide: "resimler/arka-plan.mp4", tall: "resimler/arka-plan-dikey.mp4" },
   backgroundVideo: null,
-  // Açılış: kart karanlıkta, sonra kamera deniz kenarındaki masaya yaklaşır. Resimler
-  // public/resimler/ içine konunca kullanılır; yoksa masa fotoğrafı.
-  // focus: açık kitabın ortası (resimde %), zoom: en çok ne kadar yaklaşılacağı (room.js), book: masada duran
-  // kapalı kitap (tools/book_on_table.py çizer; kapak değişirse yeniden çalıştırın),
-  // plate: kapaktaki resmin köşeleri (kitap resminde %), kamera yaklaşırken resim canlanır,
-  // view: resmin üst kısmında kımıldayanlar (deniz, çiçekler, mumlar; components/LivingView.jsx)
+  // Açılış: çizilmiş masal masası, üstünde sadece kapalı kitap (tools/fairy_table.py ve
+  // tools/book_on_table.py üretir; kapak değişirse yeniden çalıştırın).
+  // focus: açık kitabın ortası (resimde %), zoom: en çok ne kadar yaklaşılacağı (room.js), corners: kapağın köşeleri,
+  // plate: kapaktaki resmin köşeleri (kitap resminde %), vine: ekranın dört köşesindeki sarmaşık
   room: {
+    vine: "resimler/sarmasik.webp",
     wide: {
-      src: "resimler/deniz.jpg", ar: 16 / 9, zoom: 1.9, focus: [45.6, 68],
-      book: { src: "resimler/kitap-masada.webp", box: [43.2, 62.67, 25.65, 28.62], plate: [[33.8, 21.9], [70.6, 22.8], [71.8, 44.8], [30.4, 43.3]], corners: [[49.91, 63.13], [64.17, 63.66], [66.11, 83.14], [45.63, 82.05]] },
-      view: {height: 0.64, glint: 0.6, alive: [[0.39, 0.722, 0.38, 0.188, 0.0018, 0.0052, 1.15, 0, 10], [0.87, 0.722, 0.215, 0.194, 0.0018, 0.0048, 1.2, 1, 10], [0.575, 0.694, 0.13, 0.174, 0.002, 0.005, 1.25, 0.5, 10], [0.095, 0.958, 0.105, 0.058, 0.004, 0.005, 0.9, 0.6, 3], [0.115, 0.181, 0.165, 0.264, 0.0025, 0.005, 0.8, 0, 0.6], [0.295, 0.208, 0.1, 0.181, 0.004, 0.009, 1.05, 1, 0.5], [0.15, 0.417, 0.065, 0.125, 0.0035, 0.008, 1, 2, 0.5], [0.065, 0.771, 0.055, 0.111, 0.004, 0.009, 1.1, 0.7, 0.5], [0.725, 0.181, 0.28, 0.167, 0.004, 0.0015, 0.22, 0]], glitter: [0.582, 0.53, 0.024, 0.05, 0.9]},
+      src: "resimler/masal-masa.jpg", ar: 16 / 9, zoom: 1.12, focus: [50, 53],
+      book: { src: "resimler/kitap-masada.webp", box: [46.25, 16.67, 27.08, 59.17], plate: [[27.81, 40.24], [71.05, 38.7], [72.48, 65.38], [29.25, 66.91]], corners: [[49.43, 23.79], [69.01, 22.27], [70.15, 68.69], [50.57, 70.21]] },
     },
     tall: {
-      src: "resimler/deniz-dikey.jpg", ar: 9 / 16, zoom: 1.36, focus: [44.5, 62.5],
-      book: { src: "resimler/kitap-masada-dikey.webp", box: [40.18, 59.45, 45.33, 20.1], plate: [[33.4, 22.8], [69.6, 23.6], [70.8, 46.8], [30.1, 46.2]], corners: [[51.16, 59.76], [76.7, 60.03], [80.67, 74.52], [44.42, 73.98]] },
-      view: {height: 0.6, alive: [[0.338, 0.708, 0.569, 0.258, 0.003, 0.0042, 1.15, 0, 11], [0.676, 0.608, 0.373, 0.179, 0.003, 0.0034, 1.25, 1.3, 15], [0.373, 0.858, 0.356, 0.079, 0.006, 0.005, 0.9, 0.6, 3], [0.222, 0.117, 0.293, 0.158, 0.0035, 0.0035, 0.8, 0, 0.6], [0.436, 0.158, 0.124, 0.108, 0.006, 0.007, 1.05, 1, 0.5], [0.249, 0.283, 0.124, 0.083, 0.005, 0.006, 1.0, 2, 0.5], [0.107, 0.492, 0.116, 0.092, 0.006, 0.007, 1.1, 0.7, 0.5], [0.756, 0.142, 0.338, 0.142, 0.007, 0.001, 0.22, 0]], glitter: [0.655, 0.445, 0.05, 0.09, 0.87]},
+      src: "resimler/masal-masa-dikey.jpg", ar: 9 / 16, zoom: 1.3, focus: [50, 48],
+      book: { src: "resimler/kitap-masada-dikey.webp", box: [42.78, 28.39, 52.41, 36.3], plate: [[27.78, 40.25], [71.1, 38.71], [72.53, 65.38], [29.21, 66.92]], corners: [[48.89, 32.76], [86.86, 31.83], [89.07, 60.3], [51.11, 61.24]] },
     },
   },
   event: "Düğün gecemizde", // davetiye sayfasındaki süslü başlık
