@@ -328,5 +328,6 @@ The site starts with the closed book alone on a painted table, seen from above; 
 the view over it and it opens. Originals: `art/masa-masal-dikey.jpg` (phones) and `art/masa-masal.jpg`
 (computers). `tools/fairy_table.py` takes the vines off the corners (they are laid in the corners of every
 screen instead), `tools/book_on_table.py` draws the book onto the table.
-If the cover changes: replace `public/resimler/kapak-duz.webp` (the cover seen straight on) and run the latter.
+If the cover changes: run `tools/flat_cover.cjs` on the running site, save its picture as
+`public/resimler/kapak-duz.webp` (1050×1400, the cover seen straight on) and run the latter again.
 Earlier openings (the sea, the fireplace, the lily card) are kept in `art/`.

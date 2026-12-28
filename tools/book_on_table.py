@@ -3,7 +3,7 @@ usage: python tools/book_on_table.py   (public/resimler/kapak-duz.webp is the co
 Writes public/resimler/kitap-masada*.webp and prints their place in % for src/content.js."""
 import cv2, numpy as np
 cover = cv2.imread("public/resimler/kapak-duz.webp"); ch, cw = cover.shape[:2]
-PLATE = (.201, .366, .799, .706)  # the picture on the cover: left, top, right, bottom
+PLATE = (.201, .364, .799, .703)  # the picture on the cover: left, top, right, bottom
 
 # spine: where the book's back lies (% of the picture), middle: its height; width: the cover's, %
 def draw(name, size, spine, middle, width, turn, sharp=1.5):

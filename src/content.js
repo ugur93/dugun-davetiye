@@ -37,17 +37,17 @@ export const WEDDING = {
     vine: "resimler/sarmasik.webp",
     wide: {
       src: "resimler/masal-masa.jpg", ar: 16 / 9, zoom: 1.12, focus: [50, 53],
-      book: { src: "resimler/kitap-masada.webp", box: [46.25, 16.67, 27.08, 59.17], plate: [[27.81, 40.24], [71.05, 38.7], [72.48, 65.38], [29.25, 66.91]], corners: [[49.43, 23.79], [69.01, 22.27], [70.15, 68.69], [50.57, 70.21]] },
+      book: { src: "resimler/kitap-masada.webp", box: [46.25, 16.67, 27.08, 59.17], plate: [[27.81, 40.08], [71.04, 38.55], [72.47, 65.14], [29.23, 66.68]], corners: [[49.43, 23.79], [69.01, 22.27], [70.15, 68.69], [50.57, 70.21]] },
     },
     tall: {
       src: "resimler/masal-masa-dikey.jpg", ar: 9 / 16, zoom: 1.3, focus: [50, 48],
-      book: { src: "resimler/kitap-masada-dikey.webp", box: [42.78, 28.39, 52.41, 36.3], plate: [[27.78, 40.25], [71.1, 38.71], [72.53, 65.38], [29.21, 66.92]], corners: [[48.89, 32.76], [86.86, 31.83], [89.07, 60.3], [51.11, 61.24]] },
+      book: { src: "resimler/kitap-masada-dikey.webp", box: [42.78, 28.39, 52.41, 36.3], plate: [[27.77, 40.09], [71.09, 38.56], [72.52, 65.15], [29.2, 66.68]], corners: [[48.89, 32.76], [86.86, 31.83], [89.07, 60.3], [51.11, 61.24]] },
     },
   },
   event: "Düğün gecemizde", // davetiye sayfasındaki süslü başlık
   siteUrl: "https://ugur93.github.io/dugun-davetiye/",
   // Ailelerin isimleri davetiye sayfasında çiftin isimlerinin üstünde çıkar (önce kızın ailesi)
-  groomFull: "Uğur Alpay", // davetiye sayfasının sonunda: Fatma ✦ Uğur Alpay
+  groomFull: "Uğur Alpay", // kapakta ve davetiye sayfasının sonunda: Fatma ✦ Uğur Alpay
   families: [{ parents: "Ebru & Özkan", surname: "ÇETİNKAYA" }, { parents: "Havva & Muhsin", surname: "CENAR" }],
   // Harita sayfası: public/resimler/harita.jpg (yoksa kodla çizilmiş harita görünür)
   map: "resimler/harita.jpg",

@@ -457,6 +457,8 @@ export default function Invitation() {
         />
       )}
 
+      {spread > 0 && zoomed && !rise && <div className={`bar-edge${place === "night" ? " night" : ""}`} />}
+
       {spread > 0 && zoomed && pageIdx >= 0 && pageIdx < INVITE && !rolling && !rise && (
         <button className="skip" onClick={skipToInvite}>
           {t("Davetiyeye geç", "Hopp til invitasjonen")}
