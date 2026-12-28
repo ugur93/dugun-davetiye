@@ -870,14 +870,18 @@ body { background: #1c110a; } /* the table photo is drawn by .scenery (Backgroun
   transform-origin: var(--fx) var(--fy); transform: translate(var(--mx), var(--my)) scale(var(--zoom));
 }
 .book-prop { transition: opacity .5s ease; }
-.book-prop.gone { opacity: 0; }
+.book-prop.gone { opacity: 0; transition-delay: .35s; } /* only once the real one covers it */
 .book-prop { position: absolute; display: block; }
 /* only when the room picture is missing */
 .tabletop { position: absolute; inset: 0; z-index: -1; background: center / cover no-repeat; }
 /* the real book appears exactly over the painted one and stays there: only the camera
    moves (useCamera in room.js), with the book and the table together */
 .camera { position: absolute; inset: 0; }
-.room { background-color: #cda066; } /* the table goes on, where the picture ends */
+.camera { background: #cda066; box-shadow: 0 0 0 100vmax #cda066; } /* the table goes on, where the picture ends */
+/* Safari colours the strip behind its toolbar like this fixed layer: bright wood at the
+   start, dark while a page is read (as the dimmed table) */
+.room { background-color: #c69a62; }
+.room.reading { background-color: #35281a; }
 /* the left page lies lower than the thick right side: its shadow on the table */
 .board.l { box-shadow: inset 0 0 0 1px rgba(30, 8, 2, .6), 0 calc(var(--w) * .012) 0 #3d140c, 0 calc(var(--w) * .022) calc(var(--w) * .02) calc(var(--w) * .004) rgba(20, 10, 4, .6); }
 .stage, .stage.show { transform: none; perspective: none; transition: none; }
