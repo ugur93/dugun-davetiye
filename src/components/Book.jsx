@@ -110,6 +110,19 @@ export default function Book({ pages, spread, zoomed, fast, slow, active = [], o
     pf.current = book;
   }, []);
 
+  // the pages always fill the book, also when its size changes without the window's
+  useEffect(() => {
+    let was = host.current.offsetWidth;
+    const ro = new ResizeObserver(() => {
+      const w = host.current?.offsetWidth;
+      if (!w || w === was) return;
+      was = w;
+      pf.current?.update();
+    });
+    ro.observe(host.current);
+    return () => ro.disconnect();
+  }, []);
+
   // Quicker page turns while rolling through several spreads.
   useEffect(() => {
     const settings = pf.current?.getSettings();

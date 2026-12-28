@@ -5,11 +5,14 @@ import Invitation from "./Invitation.jsx";
 import Admin from "./Admin.jsx";
 import LinkMaker from "./LinkMaker.jsx";
 import { WEDDING } from "./content.js";
+import { stayFresh } from "./fresh.js";
 import "page-flip/src/Style/stPageFlip.css";
 import "./styles.css";
 
 // GitHub Pages serves 404.html (a copy of index.html) for unknown paths,
 // so deep links like /sayfa/2 still boot the SPA.
+stayFresh();
+
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 // The painted paper for the pages; until it is there (or if it is missing) a drawn one shows.

@@ -73,7 +73,15 @@ export function useCamera(focusRef, page, ms) {
   useEffect(() => {
     const on = () => { now.current = null; setSize((n) => n + 1); };
     addEventListener("resize", on);
-    return () => removeEventListener("resize", on);
+    // Safari may change the book's size later than it tells about it
+    let was = 0;
+    const ro = new ResizeObserver(() => {
+      const w = focusRef.current?.offsetWidth ?? 0;
+      if (was && w && w !== was) on();
+      was = w || was;
+    });
+    if (focusRef.current) ro.observe(focusRef.current);
+    return () => { removeEventListener("resize", on); ro.disconnect(); };
   }, []);
   useLayoutEffect(() => {
     const el = focusRef.current, table = document.querySelector(".camera");
