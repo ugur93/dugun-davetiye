@@ -325,9 +325,9 @@ feast table and the bay with the castle are painted for it; `tools/ending.py` cu
 ## 16. The fairy-tale table
 
 The site starts with the closed book alone on a painted table, seen from above; a tap (or 8 seconds) leans
-the view over it and it opens. Originals: `art/masa-masal-dikey.jpg` (phones) and `art/masa-masal.jpg`
-(computers). `tools/fairy_table.py` takes the vines off the corners (they are laid in the corners of every
-screen instead), `tools/book_on_table.py` draws the book onto the table.
+the view over it and it opens. Originals: `art/masa-koyu-dikey.jpg` (phones) and `art/masa-koyu.jpg`
+(computers), dark wood in candlelight. `tools/fairy_table.py` cuts them to size and takes the vine for the
+corners of the screen from the earlier light table (`art/masa-masal*.jpg`), `tools/book_on_table.py` draws the book onto the table.
 If the cover changes: run `tools/flat_cover.cjs` on the running site, save its picture as
 `public/resimler/kapak-duz.webp` (1050×1400, the cover seen straight on) and run the latter again.
 Earlier openings (the sea, the fireplace, the lily card) are kept in `art/`.
