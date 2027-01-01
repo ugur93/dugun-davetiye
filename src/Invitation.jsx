@@ -260,12 +260,14 @@ export default function Invitation() {
   const next = () => {
     if (!spread) return open();
     if (turnedJustNow()) return;
+    if (zoomed) setNear(true);
     if (zoomed && side === 0) return setSide(1);
     if (zoomed) pendingSide.current = 0;
     go(spread + 1);
   };
   const prev = () => {
     if (turnedJustNow()) return;
+    if (zoomed) setNear(true);
     if (zoomed && side === 1) return setSide(0);
     if (zoomed) pendingSide.current = 1;
     go(spread - 1);
@@ -349,7 +351,14 @@ export default function Invitation() {
   useEffect(() => { wasReading.current = reading; }, [reading]);
   // one page fills the screen: the view stays, and every step turns a page over
   const single = zoomFit.pw > 0 && zoomFit.pw * 1.35 > innerWidth;
-  useCamera(focusRef, reading && zoomFit.pw ? { ...zoomFit, side: over ?? side } : spread ? null : "start", rise ? (spread ? OPEN_MS : LEAN_MS) : lean ? 1100 : single ? 0 : SIDE_MS);
+  const [near, setNear] = useState(false); // the view has come down to the page
+  useEffect(() => {
+    if (!zoomed) return setNear(false);
+    const id = setTimeout(() => setNear(true), 1150);
+    return () => clearTimeout(id);
+  }, [zoomed]);
+  const solo = single && spread > 0 && !rolling && (rise || (zoomed && near));
+  useCamera(focusRef, reading && zoomFit.pw ? { ...zoomFit, side: solo || (rise && single) ? 1 : over ?? side } : spread ? null : "start", rise ? (spread ? OPEN_MS : LEAN_MS) : lean ? 1100 : single ? 0 : SIDE_MS, solo && { side });
 
   const playLabel = !zoomed || !auto ? t("Oynat", "Spill av") : paused ? t("Devam", "Fortsett") : t("Durdur", "Pause");
 
@@ -408,7 +417,7 @@ export default function Invitation() {
                 pages={pages}
                 spread={spread}
                 side={side}
-                single={single}
+                solo={solo}
                 onTurn={setTurning}
                 zoomed={zoomed && spread > 0}
                 onOpen={open}
@@ -462,10 +471,11 @@ export default function Invitation() {
           className={`spotlight${rolling || turning ? " off" : ""}${moved ? " moved" : ""}${rise ? " late" : ""}`}
           style={(() => { // with the edges of the pages below and the cover on its outer side (.under in styles.css)
             const read = spread / (pages.length / 2);
-            const out = zoomFit.pw * (0.016 + 2 * (side ? 0.013 - 0.009 * read : 0.004 + 0.009 * read));
+            const right = solo || side;
+            const out = zoomFit.pw * (0.016 + 2 * (right ? 0.013 - 0.009 * read : 0.004 + 0.009 * read));
             return {
               width: zoomFit.pw + out, height: zoomFit.ph * 1.024,
-              left: (innerWidth - zoomFit.pw) / 2 - (side ? 0 : out), top: zoomFit.cy - zoomFit.ph * 0.509,
+              left: (innerWidth - zoomFit.pw) / 2 - (right ? 0 : out), top: zoomFit.cy - zoomFit.ph * 0.509,
             };
           })()}
         />

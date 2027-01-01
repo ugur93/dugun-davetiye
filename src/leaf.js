@@ -38,13 +38,14 @@ function div(cls, css) {
 function face(page, W, x, w) {
   const el = div("leaf-face", `width:${w}px`);
   let copy;
-  if (typeof page === "string") copy = div(`page ${page}`, "");
+  if (typeof page === "string") copy = div(`page blank ${page}`, "");
   else {
     copy = page.cloneNode(true);
+    if (page.tagName === "IMG") copy.className = ""; // the cover
     copy.classList.remove("pop-on", "pop-keep");
     copy.querySelectorAll(".pop-canvas").forEach((c) => c.remove());
   }
-  copy.style.cssText = `position:absolute;inset:auto;top:0;left:${-x}px;width:${W}px;height:100%`;
+  copy.style.cssText = `max-width:none;position:absolute;inset:auto;top:0;left:${-x}px;width:${W}px;height:100%`;
   el.append(copy);
   let slice = null, pic = null, times = 0;
   const redraw = () => { // a page that has just been turned to gets its size and picture a moment later
@@ -71,10 +72,11 @@ const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2);
  * front: the page on top before the turn; back: the one seen after it ("left": empty).
  * rest: a page that still lies on the other side until the sheet covers it, { page, x }.
  * dir: 1 forward, -1 back (the same movement, backwards).
+ * stiff: a board (the cover), which does not bend.
  * swap: shows the new pages in the real book, called once the old ones are copied.
  */
-export function turnLeaf({ host, hinge, W, front, back, rest, dir, ms, swap, onLate, onDone }) {
-  const N = W > 300 ? 14 : 10, sw = W / N;
+export function turnLeaf({ host, hinge, W, front, back, rest, dir, ms, stiff, swap, onLate, onDone }) {
+  const N = stiff ? 1 : W > 300 ? 14 : 10, sw = W / N;
   const at = (i) => (i === N ? W : Math.round(i * sw)); // whole px, so that no letter is cut in two
   host.replaceChildren();
   host.style.perspectiveOrigin = `${hinge + W / 2}px 45%`;
@@ -116,7 +118,7 @@ export function turnLeaf({ host, hinge, W, front, back, rest, dir, ms, swap, onL
   const pose = (t) => {
     const e = ease(t);
     // the free edge goes first, and is the last to lie down
-    const bend = 1.75 * Math.sin(2 * Math.PI * Math.min(1, t * 1.02)) * (t < 0.5 ? 1 : 0.8);
+    const bend = stiff ? 0 : 1.75 * Math.sin(2 * Math.PI * Math.min(1, t * 1.02)) * (t < 0.5 ? 1 : 0.8);
     const angle = (s) => clamp(Math.PI * e + bend * (s ** 1.4 - 0.25), 0, Math.PI);
     let last = 0, x = 0;
     for (const s of strips) {

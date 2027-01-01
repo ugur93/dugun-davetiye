@@ -65,7 +65,8 @@ const css = (m) => {
  * page: "start" (the closed book up close), null (sitting back, the whole open book on the
  * table) or { s, dy, side } to read.
  */
-export function useCamera(focusRef, page, ms) {
+export function useCamera(focusRef, page, ms, solo) {
+  const last = useRef({});
   const now = useRef(null); // where the open book's corners are on screen
   const raf = useRef(0);
   const key = page?.s ? `${page.s},${page.dy},${page.side}` : page || "table";
@@ -121,6 +122,14 @@ export function useCamera(focusRef, page, ms) {
         table.style.transform = move;
       }
     };
+    // solo: the left page has moved to the right half of the book (Book.jsx). When that
+    // begins or ends, the view moves along, so that the page stays where it is on screen.
+    const old = last.current;
+    last.current = { solo: !!solo, page0: solo ? solo.side === 0 : page?.side === 0 };
+    if (now.current && !!solo !== !!old.solo && old.page0) {
+      const m = mapOf(book, now.current), dx = solo ? -w / 2 : w / 2;
+      now.current = book.map(([x, y]) => at(m, [x + dx, y]));
+    }
     cancelAnimationFrame(raf.current);
     const from = now.current;
     if (!from || !ms || matchMedia("(prefers-reduced-motion: reduce)").matches) return show(to);
@@ -132,5 +141,6 @@ export function useCamera(focusRef, page, ms) {
     };
     raf.current = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf.current);
-  }, [key, size]);
+  }, [key, size, !!solo]);
+  useLayoutEffect(() => { if (solo) last.current.page0 = solo.side === 0; }, [solo?.side]);
 }

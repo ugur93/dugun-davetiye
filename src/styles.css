@@ -998,3 +998,9 @@ html { background: #1c110a; }
 /* its shadow on the pages below */
 .leaf-cast { position: absolute; top: 0; height: 100%; opacity: 0; background: linear-gradient(to right, rgba(24, 11, 2, .5), rgba(24, 11, 2, .34) 75%, transparent); }
 .leaf-cast.l { background: linear-gradient(to left, rgba(24, 11, 2, .5), rgba(24, 11, 2, .34) 75%, transparent); }
+/* solo: the page being read lies on the right half, bound at its left */
+.real-paper .book.solo .page.left:not(.blank) { --pp: var(--paper-r0); }
+.real-paper .book.solo .page.left.v1:not(.blank) { --pp: var(--paper-r1); }
+.book.solo .page.left:not(.blank)::after { --g: to right; --spine: 0%; }
+.book.solo.s0 .pf-page:has(> .page.left) { left: 50% !important; }
+.book.solo.s0 .pf-page:has(> .page.right) { visibility: hidden; }
