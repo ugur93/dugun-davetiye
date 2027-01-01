@@ -10,8 +10,9 @@ export const WEDDING = {
   address: "Postacılar Mah. 7368/5 Sk. No: 15/D, Bayraklı / İzmir",
   venueUrl: "https://seyirtepedugun.com/saklivadi-bahce/",
   mapsUrl: "https://maps.app.goo.gl/PtJ54kaioFWqGFReA",
-  // public/ klasöründeki ilk bulunan dosya çalar: kendi şarkınızı muzik.mp3 olarak koyun
-  music: ["muzik.mp3"],
+  // public/ klasöründeki ilk bulunan dosya çalar: kendi şarkınızı sarki.mp3 olarak koyun
+  // (şimdiki, uzun sessiz girişi kesilmiş hali: ffmpeg -ss 21.9 -i art/muzik-tam.mp3 -c copy public/sarki.mp3)
+  music: ["sarki.mp3"],
   // Ses efektleri (public/ içinde). Dosya yoksa sayfalar sessizce çevrilir.
   sfx: { flip: "resimler/sayfa-cevirme.m4a", cover: "resimler/kapak-acilma.m4a", bells: "ses/canlar.m4a", lantern: "ses/fener.m4a" },
   // Masalın sesleri, müziğin altında hafifçe (tools/sounds.py üretir). [dosya, ses seviyesi 0–1]

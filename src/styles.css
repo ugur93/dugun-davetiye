@@ -841,14 +841,14 @@ body { background: #1c110a; } /* the table photo is drawn by .scenery (Backgroun
 .st-card .scenery { opacity: 0; }
 .room::before { background: radial-gradient(ellipse 95% 85% at 50% 47%, rgba(20, 10, 4, 0) 50%, rgba(20, 10, 4, .4) 100%); }
 /* the candlelight on the table, breathing a little */
-.scenery::after {
+.wood .scenery::after {
   content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 48% 34% at 55% 42%, rgba(255, 176, 84, .2), rgba(255, 150, 60, .07) 55%, transparent);
   animation: candle 5.5s ease-in-out infinite;
 }
 @keyframes candle { 0%, 100% { opacity: .55; } 22% { opacity: .85; } 38% { opacity: .65; } 60% { opacity: 1; } 78% { opacity: .75; } }
 .start .open-btn { box-shadow: 0 0 0 2px #2a150a, 0 8px 20px rgba(10, 4, 0, .6); animation: none; }
 .vine {
-  position: absolute; width: min(33vw, 26vh); height: auto; pointer-events: none; transform: scale(var(--fx, 1), var(--fy, 1));
+  position: absolute; width: min(28vw, 21vh); height: auto; pointer-events: none; transform: scale(var(--fx, 1), var(--fy, 1));
   transition: translate 1.3s cubic-bezier(.6, 0, .8, .4), opacity 1s ease; --o: 10px;
 }
 /* the upper ones hang below the buttons */
@@ -882,12 +882,12 @@ body { background: #1c110a; } /* the table photo is drawn by .scenery (Backgroun
 /* the real book appears exactly over the painted one and stays there: only the camera
    moves (useCamera in room.js), with the book and the table together */
 .camera { position: absolute; inset: 0; }
-.camera { background: #33201a; box-shadow: 0 0 0 100vmax #33201a; } /* the table goes on, where the picture ends */
+.camera.wood { background: #33201a; box-shadow: 0 0 0 100vmax #33201a; } /* the table goes on, where the picture ends */
 /* Safari colours the strip behind its toolbar like this fixed layer: wood at the
    start, darker while a page is read (as the dimmed table) */
 .room { background-color: #33201a; }
 .room.reading { background-color: #170e0a; }
-.room.reading .camera { background: none; box-shadow: none; }
+.room.reading .camera.wood { background: none; box-shadow: none; }
 html { background: #1c110a; }
 /* Safari looks at what is fixed to the screen's lower edge, and may keep the first colour it
    saw: while reading, a thin strip as dark as the dimmed table is put there anew */
@@ -909,11 +909,16 @@ html { background: #1c110a; }
 
 @media (prefers-reduced-motion: reduce) {
   .scenery { transition: none; }
-  .scenery::after { animation: none; }
+  .wood .scenery::after { animation: none; }
 }
 /* the dimming around the page being read comes once the page has reached its place */
 @keyframes spotIn { from { opacity: 0; } }
 .spotlight:not(.off) { animation: spotIn .5s ease .95s backwards; }
+/* while a page turns the whole book is lit, and only the table stays dim */
+.spotlight.moved:not(.off) { animation: none; }
+.spotlight.moved { transition: opacity .35s ease; }
+.table-dim { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: rgba(10, 6, 3, .62); opacity: 0; transition: opacity .35s ease; }
+.table-dim.on { opacity: 1; }
 .spotlight.late:not(.off) { animation: spotIn .7s ease 1.5s backwards; }
 /* the light in the room follows the story: morning, noon, sunset, evening, lantern light */
 .mood { position: absolute; inset: 0; opacity: 0; transition: opacity 2.6s ease; pointer-events: none; }
@@ -978,3 +983,18 @@ html { background: #1c110a; }
 .board.l { left: calc(-1 * var(--tl) - var(--w) * .008); border-radius: 5px 0 0 5px; }
 .board.r { right: calc(-1 * var(--tr) - var(--w) * .008); border-radius: 0 5px 5px 0; }
 .spotlight { border-radius: 5px; }
+
+/* ---------- a sheet turning over (leaf.js) ---------- */
+.leaf { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.leaf:empty { display: none; }
+.leaf-strip { position: absolute; top: 0; height: 100%; width: 0; transform-origin: 0 50%; transform-style: preserve-3d; }
+.leaf > .leaf-strip { left: 0; }
+.leaf-face { isolation: isolate; position: absolute; left: 0; top: 0; height: 100%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.leaf-face.back { transform: rotateY(180deg); }
+.leaf-slice { position: absolute; z-index: 3; filter: sepia(.15) saturate(.9); mix-blend-mode: darken; }
+.leaf-shade { position: absolute; inset: 0; z-index: 6; opacity: 0; }
+.leaf-shade.a { background: linear-gradient(to right, #2a1504, rgba(42, 21, 4, 0)); }
+.leaf-shade.b { background: linear-gradient(to left, #2a1504, rgba(42, 21, 4, 0)); }
+/* its shadow on the pages below */
+.leaf-cast { position: absolute; top: 0; height: 100%; opacity: 0; background: linear-gradient(to right, rgba(24, 11, 2, .5), rgba(24, 11, 2, .34) 75%, transparent); }
+.leaf-cast.l { background: linear-gradient(to left, rgba(24, 11, 2, .5), rgba(24, 11, 2, .34) 75%, transparent); }

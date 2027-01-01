@@ -15,6 +15,8 @@ function create() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
+    // on iPhones, be heard like the music also when the ringer is off
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
     ctx.onstatechange = () => ambient();
     load();
   }
@@ -23,7 +25,7 @@ function create() {
 
 function audio() {
   const c = create();
-  if (c?.state === "suspended") c.resume();
+  if (c && c.state !== "running") c.resume();
   ambient();
   return c;
 }
@@ -39,7 +41,7 @@ function load() {
   }
 }
 
-function play(name, volume) {
+function play(name, volume, wait = 0) {
   if (muted) return;
   const c = audio();
   const buf = buffers[name];
@@ -50,7 +52,7 @@ function play(name, volume) {
   const g = c.createGain();
   g.gain.value = volume;
   src.connect(g).connect(c.destination);
-  src.start();
+  src.start(c.currentTime + wait);
 }
 
 // The context starts suspended (no sound before a tap) but the files are
@@ -60,7 +62,7 @@ create();
 // Call from a tap: browsers only allow sound after a user gesture.
 export const unlockSfx = () => audio();
 
-export const pageFlip = () => play("flip", 0.6);
+export const pageFlip = (wait) => play("flip", 1.4, wait); // heard over the music
 export const coverCreak = () => play("cover", 0.75);
 export const royalBells = () => play("bells", 0.4);
 export const lanternChime = () => play("lantern", 0.4);

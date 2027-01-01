@@ -84,7 +84,7 @@ export function useCamera(focusRef, page, ms) {
     return () => { removeEventListener("resize", on); ro.disconnect(); };
   }, []);
   useLayoutEffect(() => {
-    const el = focusRef.current, table = document.querySelector(".camera");
+    const el = focusRef.current, tables = document.querySelectorAll(".camera"); // the wood, and the painted book on it
     const room = pickRoom();
     const w = el?.offsetWidth, h = el?.offsetHeight;
     if (!w || !room) return;
@@ -115,13 +115,15 @@ export function useCamera(focusRef, page, ms) {
     const show = (q) => {
       now.current = q;
       el.style.transform = css(mapOf(book, q));
-      if (!table) return;
-      table.style.transformOrigin = `${ox}px ${oy}px`;
-      table.style.transform = q === onTable ? "none" : css(mapOf(onTable, q));
+      const move = q === onTable ? "none" : css(mapOf(onTable, q));
+      for (const table of tables) {
+        table.style.transformOrigin = `${ox}px ${oy}px`;
+        table.style.transform = move;
+      }
     };
     cancelAnimationFrame(raf.current);
     const from = now.current;
-    if (!from || matchMedia("(prefers-reduced-motion: reduce)").matches) return show(to);
+    if (!from || !ms || matchMedia("(prefers-reduced-motion: reduce)").matches) return show(to);
     const t0 = performance.now();
     const step = (t) => {
       const u = Math.min(1, Math.max(0, (t - t0) / ms)), k = u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2;

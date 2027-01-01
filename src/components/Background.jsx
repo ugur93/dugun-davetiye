@@ -39,14 +39,16 @@ function Room({ stage, still, landed, spread, onGone }) {
   }, []);
   if (!room) return null;
   const [fx, fy] = view.focus;
+  const where = { "--ar": room.ar, "--zoom": view.zoom, "--fx": `${fx}%`, "--fy": `${fy}%`, "--mx": `${50 - fx}%`, "--my": `${50 - fy}%` };
+  // painted on the wood, so the book lies over them
+  const vines = WEDDING.room.vine && ["tl", "tr", "bl", "br"].map((c) => <img key={c} className={`vine ${c}`} src={url(WEDDING.room.vine)} alt="" />);
   return (
     <>
-    <div className="camera"><div
-      className="scenery"
-      style={{ "--ar": room.ar, "--zoom": view.zoom, "--fx": `${fx}%`, "--fy": `${fy}%`, "--mx": `${50 - fx}%`, "--my": `${50 - fy}%`, backgroundImage: `url(${url(room.src)})` }}>
+    <div className="camera wood"><div className="scenery" style={{ ...where, backgroundImage: `url(${url(room.src)})` }} /></div>
+    {vines}
+    <div className="camera"><div className="scenery" style={where}>
       <PaintedBook src={url(room.book.src)} plate={room.book.plate} style={place(room.book.box)} stage={stage} gone={stage === "table" && (still || spread > 1)} />
     </div></div>
-    {WEDDING.room.vine && ["tl", "tr", "bl", "br"].map((c) => <img key={c} className={`vine ${c}`} src={url(WEDDING.room.vine)} alt="" />)}
     </>
   );
 }
