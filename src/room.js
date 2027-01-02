@@ -65,11 +65,7 @@ const css = (m) => {
  * page: "start" (the closed book up close), null (sitting back, the whole open book on the
  * table) or { s, dy, side } to read.
  */
-// while a page turns over on a phone, the view follows it: 0 the right half … 1 the left one
-export const camera = { follow: () => {} };
-
-export function useCamera(focusRef, page, ms, solo) {
-  const last = useRef({});
+export function useCamera(focusRef, page, ms) {
   const now = useRef(null); // where the open book's corners are on screen
   const raf = useRef(0);
   const key = page?.s ? `${page.s},${page.dy},${page.side}` : page || "table";
@@ -125,24 +121,9 @@ export function useCamera(focusRef, page, ms, solo) {
         table.style.transform = move;
       }
     };
-    // solo: the left page has moved to the right half of the book (Book.jsx). When that
-    // begins or ends, the view moves along, so that the page stays where it is on screen.
-    const old = last.current;
-    last.current = { solo: !!solo, page0: solo ? solo.side === 0 : page?.side === 0 };
-    if (now.current && !!solo !== !!old.solo && old.page0) {
-      const m = mapOf(book, now.current), dx = solo ? -w / 2 : w / 2;
-      now.current = book.map(([x, y]) => at(m, [x + dx, y]));
-    }
-    if (page?.s) {
-      const [right, left] = [-w / 4, w / 4].map((dx) => book.map(([x, y]) => [page.s * (x + dx), page.s * y + page.dy]));
-      camera.follow = (k) => {
-        cancelAnimationFrame(raf.current);
-        el.style.transform = css(mapOf(book, right.map((p, i) => [p[0] + (left[i][0] - p[0]) * k, p[1]])));
-      };
-    }
     cancelAnimationFrame(raf.current);
     const from = now.current;
-    if (!from || !ms || matchMedia("(prefers-reduced-motion: reduce)").matches) return show(to);
+    if (!from || matchMedia("(prefers-reduced-motion: reduce)").matches) return show(to);
     const t0 = performance.now();
     const step = (t) => {
       const u = Math.min(1, Math.max(0, (t - t0) / ms)), k = u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2;
@@ -151,6 +132,5 @@ export function useCamera(focusRef, page, ms, solo) {
     };
     raf.current = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf.current);
-  }, [key, size, !!solo]);
-  useLayoutEffect(() => { if (solo) last.current.page0 = solo.side === 0; }, [solo?.side]);
+  }, [key, size]);
 }

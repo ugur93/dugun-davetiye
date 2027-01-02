@@ -914,11 +914,6 @@ html { background: #1c110a; }
 /* the dimming around the page being read comes once the page has reached its place */
 @keyframes spotIn { from { opacity: 0; } }
 .spotlight:not(.off) { animation: spotIn .5s ease .95s backwards; }
-/* while a page turns the whole book is lit, and only the table stays dim */
-.spotlight.moved:not(.off) { animation: none; }
-.spotlight.moved { transition: opacity .35s ease; }
-.table-dim { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: rgba(10, 6, 3, .62); opacity: 0; transition: opacity .35s ease; }
-.table-dim.on { opacity: 1; }
 .spotlight.late:not(.off) { animation: spotIn .7s ease 1.5s backwards; }
 /* the light in the room follows the story: morning, noon, sunset, evening, lantern light */
 .mood { position: absolute; inset: 0; opacity: 0; transition: opacity 2.6s ease; pointer-events: none; }
@@ -983,26 +978,3 @@ html { background: #1c110a; }
 .board.l { left: calc(-1 * var(--tl) - var(--w) * .008); border-radius: 5px 0 0 5px; }
 .board.r { right: calc(-1 * var(--tr) - var(--w) * .008); border-radius: 0 5px 5px 0; }
 .spotlight { border-radius: 5px; }
-
-/* ---------- a sheet turning over (leaf.js) ---------- */
-.leaf { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
-.leaf:empty { display: none; }
-.leaf-strip { position: absolute; top: 0; height: 100%; width: 0; transform-origin: 0 50%; transform-style: preserve-3d; }
-.leaf > .leaf-strip { left: 0; }
-.leaf-face { isolation: isolate; position: absolute; left: 0; top: 0; height: 100%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.leaf-face.back { transform: rotateY(180deg); }
-.leaf-slice { position: absolute; z-index: 3; filter: sepia(.15) saturate(.9); mix-blend-mode: darken; }
-.leaf-shade { position: absolute; inset: 0; z-index: 6; opacity: 0; }
-.leaf-shade.a { background: linear-gradient(to right, #2a1504, rgba(42, 21, 4, 0)); }
-.leaf-shade.b { background: linear-gradient(to left, #2a1504, rgba(42, 21, 4, 0)); }
-/* its shadow on the pages below */
-.leaf-cast { position: absolute; top: 0; height: 100%; opacity: 0; background: linear-gradient(to right, rgba(24, 11, 2, .5), rgba(24, 11, 2, .34) 75%, transparent); }
-.leaf-cast.l { background: linear-gradient(to left, rgba(24, 11, 2, .5), rgba(24, 11, 2, .34) 75%, transparent); }
-/* solo: the page being read lies on the right half, bound at its left */
-.real-paper .book.solo .page.left:not(.blank) { --pp: var(--paper-r0); }
-.real-paper .book.solo .page.left.v1:not(.blank) { --pp: var(--paper-r1); }
-.book.solo .page.left:not(.blank)::after { --g: to right; --spine: 0%; }
-.book.solo.s0 .pf-page:has(> .page.left) { left: 50% !important; }
-.book.solo.s0 .pf-page:has(> .page.right) { visibility: hidden; }
-.leaf-face { z-index: 0; }
-.leaf-fade { opacity: 0; transition: opacity .4s ease; }

@@ -1,11 +1,9 @@
 import CoverPlate from "./CoverPlate.jsx";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PageFlip } from "page-flip";
 import { WEDDING } from "../content.js";
 import { coverCreak, pageFlip, unlockSfx } from "../sound.js";
 import { useTx } from "../i18n.js";
-import { turnLeaf } from "../leaf.js";
-import { camera } from "../room.js";
 
 // page-flip indices: 0 = cover, then pages[i] is page i + 1, so spread n
 // shows pages 2n-1 (left) and 2n (right); the last index is the back cover.
@@ -54,13 +52,9 @@ function BackCover() {
 /**
  * A real page-curl book (page-flip). Pages can be dragged by their corners
  * or turned via the `spread` prop (0 = closed, 1..SPREADS = open spread).
- * From page to page a sheet turns over (leaf.js); page-flip turns the covers and dragged corners.
- * solo: one page fills the screen. Then every page is shown as a right-hand one, bound at its
- * left, and every step turns it over: the next page is on its back, and the view follows it
- * as it lands (and then, unseen, it is laid on the right-hand side again for the next turn).
  * A short tap opens the cover, or zooms the tapped page when open.
  */
-export default function Book({ pages, spread, side, zoomed, solo, fast, slow, active = [], onOpen, onZoom, onTap, onSwipe, onFlip, onTurn }) {
+export default function Book({ pages, spread, zoomed, fast, slow, active = [], onOpen, onZoom, onTap, onSwipe, onFlip }) {
   // pop-up figures stand up on the pages being read and lie flat while a page turns
   const [flipping, setFlipping] = useState(false);
   // pop-up scenes stand on the pages being read (pop-on) and stay as they are on the
@@ -72,10 +66,8 @@ export default function Book({ pages, spread, side, zoomed, solo, fast, slow, ac
   const host = useRef(null);
   const root = useRef(null);
   const pf = useRef(null);
-  const leafHost = useRef(null);
-  const leaf = useRef(null); // ends the sheet that is turning now
   const latest = useRef({});
-  latest.current = { spread, zoomed, onOpen, onZoom, onTap, onSwipe, onFlip, onTurn };
+  latest.current = { spread, zoomed, onOpen, onZoom, onTap, onSwipe, onFlip };
 
   // While zoomed in on a page, swipes move between pages instead of
   // dragging page corners: keep page-flip from seeing the presses.
@@ -114,7 +106,7 @@ export default function Book({ pages, spread, side, zoomed, solo, fast, slow, ac
       if (e.data !== "flipping") return;
       book.getCurrentPageIndex() === 0 ? coverCreak() : pageFlip();
     });
-    book.on("flip", (e) => !leaf.current && latest.current.onFlip(indexToSpread(e.data)));
+    book.on("flip", (e) => latest.current.onFlip(indexToSpread(e.data)));
     pf.current = book;
   }, []);
 
@@ -138,67 +130,11 @@ export default function Book({ pages, spread, side, zoomed, solo, fast, slow, ac
   }, [fast, slow]);
 
   // Route changes (buttons, keys, back button) turn the pages.
-  const was = useRef({ spread, side, zoomed, solo });
-  useLayoutEffect(() => {
-    const book = pf.current, old = was.current;
-    was.current = { spread, side, zoomed, solo };
+  useEffect(() => {
+    const book = pf.current;
     if (!book) return;
-    const shown = indexToSpread(book.getCurrentPageIndex());
-    const from = 2 * (old.spread - 1) + old.side, to = 2 * (spread - 1) + side;
-    const cover = solo && !old.spread && spread === 1;
-    const alone = solo && (old.solo || (old.spread && old.zoomed) || cover);
-    const changed = old.spread !== spread && shown !== spread;
-    // (shown is 0 while the cover is still turning)
-    const turning = cover ? changed : shown && old.spread && spread && (changed || (alone && from !== to));
-    if (!turning) {
-      if (changed) { leaf.current?.(); book.flip(spreadToIndex(spread), "top"); }
-      else if (!solo && zoomed && old.zoomed && spread && old.spread === spread && side !== old.side) {
-        // both pages are in view: only the eyes move to the other one
-        latest.current.onTurn(true);
-        const id = setTimeout(() => latest.current.onTurn(false), 600);
-        leaf.current = () => { clearTimeout(id); leaf.current = null; latest.current.onTurn(false); };
-      }
-      return;
-    }
-    leaf.current?.();
-    const show = () => shown !== spread && book.turnToPage(spreadToIndex(spread));
-    const page = (i) => () => host.current.querySelectorAll(".pf-page > .page")[i];
-    const W = host.current.offsetWidth / 2;
-    const dir = (alone ? to > from : spread > shown) ? 1 : -1;
-    const low = Math.min(spread, shown); // the sheet between this open spread and the next
-    const lower = Math.min(from, to);
-    setFlipping(true);
-    latest.current.onTurn(true);
-    leaf.current = () => {};
-    leaf.current = turnLeaf({
-      host: leafHost.current, W, dir, swap: show,
-      ms: cover ? 1450 : fast ? 480 : alone ? 1350 : 1150,
-      stiff: cover,
-      ...(alone
-        ? {
-            hinge: W,
-            ...(cover
-              ? { back: () => "left", front: () => root.current.parentElement.parentElement.querySelector(".flat-cover") }
-              : {
-                  front: page(lower), back: page(lower + 1), types: { front: "right", back: "left" },
-                  rest: [
-                    { page: lower > 0 ? page(lower - 1) : "left", x: 0, type: "left" },
-                    { page: lower + 2 < pages.length ? page(lower + 2) : "right", x: W, type: "right" },
-                  ],
-                  follow: (k) => camera.follow(k),
-                  fade: dir > 0 ? { page: page(to), x: W, type: "left", at: "end" } : { page: page(from), x: 0, type: "right", at: "start" },
-                }),
-          }
-        : {
-            hinge: W, front: page(2 * low - 1), back: page(2 * low),
-            rest: [dir > 0 ? { page: page(2 * low - 2), x: 0 } : { page: page(2 * low + 1), x: W }],
-          }),
-      onLate: () => setFlipping(false),
-      onDone: () => { leaf.current = null; latest.current.onTurn(false); if (changed && latest.current.spread === spread) latest.current.onFlip(spread); },
-    });
-    cover ? coverCreak() : pageFlip(fast ? 0 : 0.12);
-  }, [spread, side, zoomed]);
-  useEffect(() => () => leaf.current?.(), []);
+    if (indexToSpread(book.getCurrentPageIndex()) !== spread) book.flip(spreadToIndex(spread), "top");
+  }, [spread]);
 
   // A tap opens the book or zooms in on the tapped page; when zoomed, a tap
   // turns the page (left edge: back) and a horizontal swipe moves to the next/previous page.
@@ -226,7 +162,7 @@ export default function Book({ pages, spread, side, zoomed, solo, fast, slow, ac
   };
 
   return (
-    <div className={`book${spread ? " open" : ""}${solo ? ` solo s${side}` : ""}`} ref={root}>
+    <div className={`book${spread ? " open" : ""}`} ref={root}>
       <div className="shadow" />
       {/* under the open pages: the leather boards, and the stack of pages read and to come */}
       <div className="under" aria-hidden="true" style={{ "--read": spread / spreads }}>
@@ -241,7 +177,6 @@ export default function Book({ pages, spread, side, zoomed, solo, fast, slow, ac
         ))}
         <div className="pf-page" data-density="hard"><BackCover /></div>
       </div>
-      <div className="leaf" ref={leafHost} aria-hidden="true" />
     </div>
   );
 }
