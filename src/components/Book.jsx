@@ -5,6 +5,7 @@ import { WEDDING } from "../content.js";
 import { coverCreak, pageFlip, unlockSfx } from "../sound.js";
 import { useTx } from "../i18n.js";
 import { turnLeaf } from "../leaf.js";
+import { camera } from "../room.js";
 
 // page-flip indices: 0 = cover, then pages[i] is page i + 1, so spread n
 // shows pages 2n-1 (left) and 2n (right); the last index is the back cover.
@@ -55,7 +56,8 @@ function BackCover() {
  * or turned via the `spread` prop (0 = closed, 1..SPREADS = open spread).
  * From page to page a sheet turns over (leaf.js); page-flip turns the covers and dragged corners.
  * solo: one page fills the screen. Then every page is shown as a right-hand one, bound at its
- * left, and every step turns it over, with the next one lying under it. So does the cover.
+ * left, and every step turns it over: the next page is on its back, and the view follows it
+ * as it lands (and then, unseen, it is laid on the right-hand side again for the next turn).
  * A short tap opens the cover, or zooms the tapped page when open.
  */
 export default function Book({ pages, spread, side, zoomed, solo, fast, slow, active = [], onOpen, onZoom, onTap, onSwipe, onFlip, onTurn }) {
@@ -160,27 +162,36 @@ export default function Book({ pages, spread, side, zoomed, solo, fast, slow, ac
     }
     leaf.current?.();
     const show = () => shown !== spread && book.turnToPage(spreadToIndex(spread));
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return show();
     const page = (i) => () => host.current.querySelectorAll(".pf-page > .page")[i];
     const W = host.current.offsetWidth / 2;
     const dir = (alone ? to > from : spread > shown) ? 1 : -1;
     const low = Math.min(spread, shown); // the sheet between this open spread and the next
+    const lower = Math.min(from, to);
     setFlipping(true);
     latest.current.onTurn(true);
     leaf.current = () => {};
     leaf.current = turnLeaf({
       host: leafHost.current, W, dir, swap: show,
-      ms: cover ? 1450 : fast ? 480 : 1150,
+      ms: cover ? 1450 : fast ? 480 : alone ? 1350 : 1150,
       stiff: cover,
       ...(alone
         ? {
-            hinge: W, back: () => "left",
-            front: cover ? () => root.current.parentElement.parentElement.querySelector(".flat-cover") : page(Math.min(from, to)),
-            rest: dir < 0 && { page: page(from), x: W },
+            hinge: W,
+            ...(cover
+              ? { back: () => "left", front: () => root.current.parentElement.parentElement.querySelector(".flat-cover") }
+              : {
+                  front: page(lower), back: page(lower + 1), types: { front: "right", back: "left" },
+                  rest: [
+                    { page: lower > 0 ? page(lower - 1) : "left", x: 0, type: "left" },
+                    { page: lower + 2 < pages.length ? page(lower + 2) : "right", x: W, type: "right" },
+                  ],
+                  follow: (k) => camera.follow(k),
+                  fade: dir > 0 ? { page: page(to), x: W, type: "left", at: "end" } : { page: page(from), x: 0, type: "right", at: "start" },
+                }),
           }
         : {
             hinge: W, front: page(2 * low - 1), back: page(2 * low),
-            rest: dir > 0 ? { page: page(2 * low - 2), x: 0 } : { page: page(2 * low + 1), x: W },
+            rest: [dir > 0 ? { page: page(2 * low - 2), x: 0 } : { page: page(2 * low + 1), x: W }],
           }),
       onLate: () => setFlipping(false),
       onDone: () => { leaf.current = null; latest.current.onTurn(false); if (changed && latest.current.spread === spread) latest.current.onFlip(spread); },

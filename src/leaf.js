@@ -34,8 +34,9 @@ function div(cls, css) {
   return el;
 }
 
-// a window of width w on the page, from x; `page` may be a side ("left") for an empty sheet
-function face(page, W, x, w) {
+// a window of width w on the page, from x; `page` may be a side ("left") for an empty sheet.
+// type: bound as a "left" or a "right" page, whatever it is in the book
+function face(page, W, x, w, type) {
   const el = div("leaf-face", `width:${w}px`);
   let copy;
   if (typeof page === "string") copy = div(`page blank ${page}`, "");
@@ -43,6 +44,10 @@ function face(page, W, x, w) {
     copy = page.cloneNode(true);
     if (page.tagName === "IMG") copy.className = ""; // the cover
     copy.classList.remove("pop-on", "pop-keep");
+    if (type) {
+      copy.classList.remove("left", "right");
+      copy.classList.add(type, ...(type === "left" ? ["blank"] : []));
+    }
     copy.querySelectorAll(".pop-canvas").forEach((c) => c.remove());
   }
   copy.style.cssText = `max-width:none;position:absolute;inset:auto;top:0;left:${-x}px;width:${W}px;height:100%`;
@@ -70,33 +75,37 @@ const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2);
  * host: an empty element as large as the open book.
  * hinge: where the sheet is bound, in px from the left. W: width of a page.
  * front: the page on top before the turn; back: the one seen after it ("left": empty).
- * rest: a page that still lies on the other side until the sheet covers it, { page, x }.
+ * rest: pages that lie still meanwhile, [{ page, x, type }].
+ * types: how the two sides of the sheet are bound, { front, back }.
+ * follow: called with 0 … 1 as the view should go from the right half to the left one.
+ * fade: { page, x, type, at } the same page bound the other way, fading away at the "start" or "end".
  * dir: 1 forward, -1 back (the same movement, backwards).
  * stiff: a board (the cover), which does not bend.
  * swap: shows the new pages in the real book, called once the old ones are copied.
  */
-export function turnLeaf({ host, hinge, W, front, back, rest, dir, ms, stiff, swap, onLate, onDone }) {
+export function turnLeaf({ host, hinge, W, front, back, rest = [], types = {}, follow, fade, dir, ms, stiff, swap, onLate, onDone }) {
   const N = stiff ? 1 : W > 300 ? 14 : 10, sw = W / N;
   const at = (i) => (i === N ? W : Math.round(i * sw)); // whole px, so that no letter is cut in two
   host.replaceChildren();
   host.style.perspectiveOrigin = `${hinge + W / 2}px 45%`;
   host.style.perspective = `${W * 3.6}px`;
 
+  const still = (r) => {
+    const f = face(typeof r.page === "string" ? r.page : r.page(), W, 0, W, r.type);
+    f.el.style.left = `${r.x}px`;
+    return f.el;
+  };
+  const fading = fade?.at === "start" ? still(fade) : null;
   const parts = []; // what is copied before the swap, and after it
   const before = () => {
-    if (rest) {
-      const f = face(rest.page(), W, 0, W);
-      f.el.classList.add("leaf-rest");
-      f.el.style.left = `${rest.x}px`;
-      parts.push(f.el);
-    }
+    for (const r of rest) parts.push(still(r));
     return (dir > 0 ? front : back)();
   };
   // strips of the old page are made now, while it can still be measured
   const strips = Array.from({ length: N }, (_, i) => ({ i }));
   const make = (side, page) => strips.forEach((s) => {
     const x = at(s.i), w = at(s.i + 1) - x + (s.i < N - 1 ? 1 : 0); // each a hair over the next
-    s[side] = side === "front" ? face(page, W, x, w) : face(page, W, W - x - w, w);
+    s[side] = side === "front" ? face(page, W, x, w, types.front) : face(page, W, W - x - w, w, types.back);
     s[side].el.classList.add(side);
     s[side].shade = ["a", "b"].map((c) => { const d = div(`leaf-shade ${c}`, ""); s[side].el.append(d); return d; });
   });
@@ -113,10 +122,14 @@ export function turnLeaf({ host, hinge, W, front, back, rest, dir, ms, stiff, sw
     parent ? parent.append(s.el) : (root = s.el);
     parent = s.el;
   }
-  host.append(...parts, under, ...(rest ? [over] : []), root);
+  host.append(...parts, under, ...(rest.length ? [over] : []), root, ...(fading ? [fading] : []));
 
   const pose = (t) => {
     const e = ease(t);
+    if (follow) {
+      follow(e);
+      host.style.perspectiveOrigin = `${hinge + W / 2 - e * W}px 45%`;
+    }
     // the free edge goes first, and is the last to lie down
     const bend = stiff ? 0 : 1.75 * Math.sin(2 * Math.PI * Math.min(1, t * 1.02)) * (t < 0.5 ? 1 : 0.8);
     const angle = (s) => clamp(Math.PI * e + bend * (s ** 1.4 - 0.25), 0, Math.PI);
@@ -138,12 +151,19 @@ export function turnLeaf({ host, hinge, W, front, back, rest, dir, ms, stiff, sw
   };
 
   let raf = 0, t0 = 0, late = false, ended = false;
-  const end = () => {
+  const end = (cut) => {
     if (ended) return;
     ended = true;
     cancelAnimationFrame(raf);
     if (!late) onLate?.();
-    host.replaceChildren();
+    follow?.(0);
+    if (fade?.at === "end" && !cut) {
+      const f = still(fade);
+      host.replaceChildren(f);
+      void f.offsetWidth;
+      f.classList.add("leaf-fade");
+      setTimeout(() => f.remove(), 450);
+    } else host.replaceChildren();
     onDone?.();
   };
   const fresh = dir > 0 ? "back" : "front"; // its picture may be drawn only once the page is shown
@@ -152,11 +172,12 @@ export function turnLeaf({ host, hinge, W, front, back, rest, dir, ms, stiff, sw
     const u = Math.min(1, (now - t0) / ms);
     if (u < 0.5) strips.forEach((s) => s[fresh].redraw());
     pose(dir > 0 ? u : 1 - u);
-    if (u > 0.8 && !late) { late = true; onLate?.(); }
+    if (fading) fading.style.opacity = Math.max(0, 1 - u / 0.14); // gone before the sheet has really lifted
+    if (u > (follow ? 2 : 0.8) && !late) { late = true; onLate?.(); }
     if (u >= 1) return end();
     raf = requestAnimationFrame(step);
   };
   pose(dir > 0 ? 0 : 1);
   raf = requestAnimationFrame(step);
-  return end;
+  return () => end(true);
 }

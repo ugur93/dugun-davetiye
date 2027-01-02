@@ -1004,3 +1004,5 @@ html { background: #1c110a; }
 .book.solo .page.left:not(.blank)::after { --g: to right; --spine: 0%; }
 .book.solo.s0 .pf-page:has(> .page.left) { left: 50% !important; }
 .book.solo.s0 .pf-page:has(> .page.right) { visibility: hidden; }
+.leaf-face { z-index: 0; }
+.leaf-fade { opacity: 0; transition: opacity .4s ease; }
